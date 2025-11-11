@@ -247,7 +247,7 @@ export function AdminDashboard() {
                             <div className="flex justify-between items-center text-sm text-muted-foreground">
                               <div className="flex items-center gap-1 font-semibold">
                                 <Star className="h-4 w-4 text-yellow-500" />
-                                {q.points} Puntos
+                                {`${q.points} Puntos`}
                               </div>
                               <span>{q.timer} seg</span>
                             </div>
