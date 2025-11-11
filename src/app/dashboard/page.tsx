@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Play, BarChart2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import type { User } from '@/lib/types';
-import { Coins } from 'lucide-react';
+import { Coins, Ticket } from 'lucide-react';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 
 
@@ -63,9 +63,15 @@ export default function DashboardHomePage() {
   return (
     <div className="grid gap-8">
       <Card>
-          <CardHeader>
-              <CardTitle className="text-3xl font-headline">¡Hola, {player.username}!</CardTitle>
-              <CardDescription>Bienvenido al panel de EDSAFEST Trivia.</CardDescription>
+          <CardHeader className="flex flex-row justify-between items-start">
+              <div>
+                <CardTitle className="text-3xl font-headline">¡Hola, {player.username}!</CardTitle>
+                <CardDescription>Bienvenido al panel de EDSAFEST Trivia.</CardDescription>
+              </div>
+              <div className="text-right">
+                <p className="font-bold text-sm text-muted-foreground flex items-center justify-end gap-2"><Ticket className="h-4 w-4"/> Tu número del sorteo</p>
+                <p className="text-4xl font-bold text-primary">{player.raffleNumber || '-'}</p>
+              </div>
           </CardHeader>
           <CardContent>
               <p className="text-muted-foreground">Tus EDSACoins</p>

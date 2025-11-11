@@ -28,6 +28,7 @@ export type User = {
     lastLogin: string | null;
     completedTrivias?: string[];
     answers?: UserAnswers;
+    raffleNumber?: number | null;
 };
 
 export type Player = {
@@ -35,6 +36,7 @@ export type Player = {
     score: number;
     answers?: UserAnswers;
     previousScore?: number;
+    raffleNumber?: number | null;
 };
 
 export type Prize = {

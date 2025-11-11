@@ -6,10 +6,10 @@ import type { User, Question, Player, Trivia, UserAnswers, Prize } from '@/lib/t
 import initialPrizesData from '@/lib/placeholder-images.json';
 
 const initialUsers: User[] = [
-  { username: 'juan', password: '123', role: 'user', score: 300, lastLogin: null, completedTrivias: [], answers: {} },
-  { username: 'maria', password: '123', role: 'user', score: 150, lastLogin: null, completedTrivias: [], answers: {} },
-  { username: 'pedro', password: '123', role: 'user', score: 50, lastLogin: null, completedTrivias: [], answers: {} },
-  { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {} },
+  { username: 'juan', password: '123', role: 'user', score: 300, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { username: 'maria', password: '123', role: 'user', score: 150, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { username: 'pedro', password: '123', role: 'user', score: 50, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
 ];
 
 const initialTrivias: Trivia[] = [
@@ -162,6 +162,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
             ...player, 
             score: userProfile.score, 
             answers: userProfile.answers || {},
+            raffleNumber: userProfile.raffleNumber || null,
         });
         if (userProfile.role !== 'admin') {
           updateLastLogin(player.username);
