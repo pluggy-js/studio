@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -90,10 +91,6 @@ export default function DashboardLayout({
               <div className="flex items-center gap-2">
                 <UserIcon className="h-5 w-5 text-muted-foreground" />
                 <span className="font-semibold">{player.username}</span>
-              </div>
-              <div className="flex items-center gap-2 font-bold text-primary">
-                <Coins className="h-5 w-5" />
-                <span>{player.score}</span>
               </div>
            </div>
         </header>
