@@ -51,7 +51,7 @@ export default function PremiosPage() {
                             </div>
                             <Button className="w-full" disabled={!player || player.score < prize.cost}>
                                 <ShoppingCart className="mr-2 h-4 w-4" />
-                                {player && player.score < prize.cost ? 'EDSACoins insuficientes' : 'Canjear'}
+                                Canjear
                             </Button>
                         </CardFooter>
                     </Card>
