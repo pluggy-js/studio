@@ -13,14 +13,9 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { useGame } from '@/context/GameContext';
 import { Logo } from '@/components/Logo';
+import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 
 export default function DashboardLayout({
   children,
@@ -55,38 +50,39 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-muted/40">
-      <aside className="fixed inset-y-0 left-0 z-10 hidden w-60 flex-col border-r bg-background sm:flex">
-        <div className="flex h-16 items-center gap-2 border-b px-6">
-          <Logo />
-          <h1 className="text-xl font-bold text-primary font-headline">EDSAFEST</h1>
+    <SidebarProvider>
+      <Sidebar>
+        <div className="flex h-full flex-col">
+           <div className="flex h-16 items-center gap-2 border-b px-6">
+              <Logo />
+              <h1 className="text-xl font-bold text-primary font-headline">EDSAFEST</h1>
+            </div>
+            <SidebarMenu className="flex-1 p-2">
+                 {navItems.map(item => (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton asChild variant={pathname === item.href ? 'secondary' : 'ghost'}>
+                        <Link href={item.href}>
+                          <item.icon className="mr-2 h-4 w-4" />
+                          {item.label}
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+            </SidebarMenu>
+
+             <SidebarMenu className="p-2">
+                <SidebarMenuItem>
+                  <SidebarMenuButton onClick={handleLogout} variant="ghost">
+                    <LogOut />
+                    Cerrar Sesión
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
         </div>
-        <nav className="flex flex-col gap-1 p-4">
-          {navItems.map(item => (
-            <Link key={item.href} href={item.href}>
-              <Button
-                variant={pathname === item.href ? 'secondary' : 'ghost'}
-                className="w-full justify-start"
-              >
-                <item.icon className="mr-2 h-4 w-4" />
-                {item.label}
-              </Button>
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-auto flex flex-col gap-2 p-4">
-           <Button variant="ghost" onClick={handleLogout} className="w-full justify-start">
-             <LogOut className="mr-2 h-4 w-4" />
-             Cerrar Sesión
-           </Button>
-        </div>
-      </aside>
-      <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-64">
+      </Sidebar>
+      <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-           <div className="sm:hidden">
-             {/* Mobile Menu can be added here if needed */}
-             <Logo />
-           </div>
+           <SidebarTrigger className="sm:hidden" />
            <div className="flex items-center gap-4 ml-auto">
               <div className="flex items-center gap-2">
                 <UserIcon className="h-5 w-5 text-muted-foreground" />
@@ -97,7 +93,7 @@ export default function DashboardLayout({
         <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
             {children}
         </main>
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
