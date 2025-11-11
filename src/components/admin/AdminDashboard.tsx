@@ -78,7 +78,9 @@ export function AdminDashboard() {
       return "Esperando jugadores...";
     }
     return "Iniciar Evento";
-  }
+  };
+  
+  const isStartButtonDisabled = gameState !== 'waiting' || waitingUsers.length === 0;
 
   return (
     <div className="container mx-auto">
@@ -92,7 +94,7 @@ export function AdminDashboard() {
         <Card className="bg-primary text-primary-foreground">
           <CardHeader className="p-4">
             <div className="flex items-center gap-4">
-              <Button onClick={handleStartGame} disabled={gameState !== 'waiting' || waitingUsers.length === 0} variant="secondary">
+              <Button onClick={handleStartGame} disabled={isStartButtonDisabled} variant="secondary">
                 <Play className="mr-2 h-5 w-5" />
                 {getStartButtonText()}
               </Button>
