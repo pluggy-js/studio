@@ -13,6 +13,12 @@ export type Trivia = {
   questions: Question[];
 };
 
+export type UserAnswers = {
+    [triviaId: string]: {
+        [questionId: string]: boolean;
+    };
+};
+
 export type User = {
     username: string;
     password?: string;
@@ -20,16 +26,13 @@ export type User = {
     score: number;
     lastLogin: string | null;
     completedTrivias?: string[];
+    answers?: UserAnswers;
 };
 
 export type Player = {
     username: string;
     score: number;
-    answers?: {
-        [triviaId: string]: {
-            [questionId: string]: boolean;
-        };
-    };
+    answers?: UserAnswers;
 };
 
 export type Prize = {

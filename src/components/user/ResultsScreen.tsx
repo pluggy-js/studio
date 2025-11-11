@@ -20,7 +20,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '..
 import { ScrollArea } from '../ui/scroll-area';
 
 export function ResultsScreen() {
-  const { player, trivias, setCurrentQuestionIndex } = useGame();
+  const { player, trivias, setCurrentQuestionIndex, users } = useGame();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [qrCodeUri, setQrCodeUri] = useState<string | null>(null);
@@ -29,6 +29,11 @@ export function ResultsScreen() {
   const triviaId = searchParams.get('triviaId');
 
   const trivia = useMemo(() => trivias.find(t => t.id === triviaId), [trivias, triviaId]);
+  
+  const currentUser = useMemo(() => {
+    return users.find(u => u.username === player?.username);
+  }, [users, player]);
+
 
   useEffect(() => {
     if (player) {
@@ -54,7 +59,7 @@ export function ResultsScreen() {
     router.push('/dashboard');
   };
 
-  if (!player) {
+  if (!player || !currentUser) {
     // This effect will run on the client side to redirect
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useEffect(() => {
@@ -67,7 +72,7 @@ export function ResultsScreen() {
     );
   }
   
-  const answerResults = player.answers?.[triviaId || ''] || {};
+  const answerResults = currentUser.answers?.[triviaId || ''] || {};
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4 dark:bg-gray-900">
@@ -100,10 +105,14 @@ export function ResultsScreen() {
                           return (
                             <div key={q.id} className="flex items-start justify-between rounded-md border p-3">
                               <p className="flex-1 pr-4 text-sm">{index + 1}. {q.text}</p>
-                              {wasCorrect ? (
+                              {wasCorrect === true && (
                                 <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500" />
-                              ) : (
+                              )}
+                              {wasCorrect === false && (
                                 <XCircle className="h-5 w-5 shrink-0 text-destructive" />
+                              )}
+                              {wasCorrect === undefined && (
+                                 <XCircle className="h-5 w-5 shrink-0 text-muted-foreground" />
                               )}
                             </div>
                           )
