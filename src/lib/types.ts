@@ -17,6 +17,7 @@ export type User = {
     password?: string;
     role: 'user' | 'admin';
     score: number;
+    lastLogin: string | null;
 };
 
 export type Player = {

@@ -5,10 +5,10 @@ import { createContext, useContext, useState, ReactNode, Dispatch, SetStateActio
 import type { User, Question, Player, Trivia } from '@/lib/types';
 
 const initialUsers: User[] = [
-  { username: 'juan', password: '123', role: 'user', score: 0 },
-  { username: 'maria', password: '123', role: 'user', score: 0 },
-  { username: 'pedro', password: '123', role: 'user', score: 0 },
-  { username: 'admin', password: 'admin', role: 'admin', score: 0 },
+  { username: 'juan', password: '123', role: 'user', score: 0, lastLogin: null },
+  { username: 'maria', password: '123', role: 'user', score: 0, lastLogin: null },
+  { username: 'pedro', password: '123', role: 'user', score: 0, lastLogin: null },
+  { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null },
 ];
 
 const initialTrivias: Trivia[] = [
@@ -37,6 +37,7 @@ const initialTrivias: Trivia[] = [
 const TRIVIAS_STORAGE_KEY = 'edsafest_trivias';
 const USERS_STORAGE_KEY = 'edsafest_users';
 const ACTIVE_TRIVIAS_STORAGE_KEY = 'edsafest_active_trivias';
+const PLAYER_STORAGE_KEY = 'edsafest_player';
 
 
 interface GameContextType {
@@ -54,6 +55,7 @@ interface GameContextType {
   currentQuestionIndex: number;
   setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
   submitAnswer: (username: string, triviaId: string, answer: string) => void;
+  updateLastLogin: (username: string) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -84,7 +86,7 @@ const setToStorage = (key: string, value: any) => {
 export function GameProvider({ children }: { children: ReactNode }) {
   const [activeTriviaIds, setActiveTriviaIds] = useState<string[]>(() => getFromStorage(ACTIVE_TRIVIAS_STORAGE_KEY, []));
   const [users, setUsers] = useState<User[]>(() => getFromStorage(USERS_STORAGE_KEY, initialUsers));
-  const [player, setPlayer] = useState<Player | null>(null);
+  const [player, setPlayer] = useState<Player | null>(() => getFromStorage(PLAYER_STORAGE_KEY, null));
   const [trivias, setTrivias] = useState<Trivia[]>(() => getFromStorage(TRIVIAS_STORAGE_KEY, initialTrivias));
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
@@ -99,17 +101,26 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setToStorage(ACTIVE_TRIVIAS_STORAGE_KEY, activeTriviaIds);
   }, [activeTriviaIds]);
+  
+  useEffect(() => {
+    setToStorage(PLAYER_STORAGE_KEY, player);
+  }, [player]);
 
+  const updateLastLogin = useCallback((username: string) => {
+    setUsers(prevUsers => 
+      prevUsers.map(u => 
+        u.username === username ? { ...u, lastLogin: new Date().toISOString() } : u
+      )
+    );
+  }, []);
 
-  const addUser = useCallback((user: User): boolean => {
-    setUsers(prevUsers => {
-      if (prevUsers.some(u => u.username === user.username)) {
-        return prevUsers; // User already exists
-      }
-      return [...prevUsers, user];
-    });
-    return !users.some(u => u.username === user.username);
-  }, [users]);
+  const addUser = (user: User): boolean => {
+    if (users.some(u => u.username === user.username)) {
+      return false; // User already exists
+    }
+    setUsers(prevUsers => [...prevUsers, user]);
+    return true;
+  };
 
   const deleteUser = useCallback((username: string) => {
     setUsers(prevUsers => prevUsers.filter(user => user.username !== username && user.role !== 'admin'));
@@ -145,7 +156,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
         player, setPlayer,
         trivias, setTrivias,
         currentQuestionIndex, setCurrentQuestionIndex,
-        submitAnswer
+        submitAnswer,
+        updateLastLogin
     }}>
       {children}
     </GameContext.Provider>

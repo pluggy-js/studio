@@ -24,6 +24,8 @@ import { UserPlus, Users, Trash2, Coins } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 const newUserSchema = z.object({
     username: z.string().min(1, { message: 'El nombre de usuario es requerido' }),
@@ -31,6 +33,10 @@ const newUserSchema = z.object({
 
 type NewUserFormValues = z.infer<typeof newUserSchema>;
 
+const formatLastLogin = (date: string | null) => {
+    if (!date) return 'Nunca';
+    return formatDistanceToNow(new Date(date), { addSuffix: true, locale: es });
+};
 
 const AddCoinsForm = ({ username }: { username: string }) => {
     const { updateUserScore } = useGame();
@@ -63,7 +69,7 @@ const AddCoinsForm = ({ username }: { username: string }) => {
 
 
 export function UserManagement() {
-  const { users, addUser, deleteUser, setUsers } = useGame();
+  const { users, addUser, deleteUser } = useGame();
   const [error, setError] = useState<string | null>(null);
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<NewUserFormValues>({
@@ -72,29 +78,18 @@ export function UserManagement() {
 
   const handleAddUser = (data: NewUserFormValues) => {
     setError(null);
-    
-    // addUser will now be responsible for checking existence and updating state.
     const success = addUser({
       username: data.username,
       password: "123",
       role: "user",
       score: 0,
+      lastLogin: null
     });
 
-    // The logic inside context's addUser is a bit tricky with react state updates.
-    // A better approach is to check for existence before calling setUsers.
-    // Let's adjust based on the current context implementation.
-    
-    if (users.some(u => u.username === data.username)) {
-         setError(`El usuario '${data.username}' ya existe.`);
-    } else {
-        setUsers(prev => [...prev, {
-            username: data.username,
-            password: "123",
-            role: "user",
-            score: 0,
-        }])
+    if (success) {
         reset();
+    } else {
+        setError(`El usuario '${data.username}' ya existe.`);
     }
   };
 
@@ -153,6 +148,7 @@ export function UserManagement() {
                             <TableRow>
                                 <TableHead>Usuario</TableHead>
                                 <TableHead>EDSACoins</TableHead>
+                                <TableHead>Última Sesión</TableHead>
                                 <TableHead>Rol</TableHead>
                                 <TableHead className="w-[250px]">Añadir EDSACoins</TableHead>
                                 <TableHead className="w-[100px] text-right">Acciones</TableHead>
@@ -164,6 +160,7 @@ export function UserManagement() {
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell>{user.score}</TableCell>
+                                        <TableCell>{formatLastLogin(user.lastLogin)}</TableCell>
                                         <TableCell>{user.role}</TableCell>
                                         <TableCell>
                                             <AddCoinsForm username={user.username} />
@@ -184,7 +181,7 @@ export function UserManagement() {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="h-24 text-center">
+                                    <TableCell colSpan={6} className="h-24 text-center">
                                         No hay usuarios registrados.
                                     </TableCell>
                                 </TableRow>
