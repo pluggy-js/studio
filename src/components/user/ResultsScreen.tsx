@@ -41,14 +41,20 @@ export function ResultsScreen() {
         }
         return totalScore;
     }, 0);
-  }, [triviaResults, trivia]);
+  }, [triviaResults, trivia, player]);
 
   useEffect(() => {
-    if (player && triviaId && triviaResults) {
+    if (player && triviaId && triviaResults !== undefined) {
       finalizeTrivia(player.username, triviaId);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [triviaId, player, finalizeTrivia]);
+  }, [triviaId, player, finalizeTrivia, triviaResults]);
+
+  useEffect(() => {
+    if (!player || !currentUser) {
+      router.replace('/');
+    }
+  }, [player, currentUser, router]);
 
 
   const handleGoToDashboard = () => {
@@ -57,11 +63,6 @@ export function ResultsScreen() {
   };
 
   if (!player || !currentUser) {
-    // This effect will run on the client side to redirect
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    useEffect(() => {
-      router.replace('/');
-    }, [router]);
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p>No hay información del jugador. Volviendo al inicio...</p>
