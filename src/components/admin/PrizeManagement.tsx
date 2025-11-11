@@ -8,6 +8,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +33,7 @@ import { Edit, FilePlus, Trash2, AlertTriangle, Gift, Coins } from "lucide-react
 import Image from "next/image";
 import { PrizeForm } from "./PrizeForm";
 import type { Prize } from "@/lib/types";
+import { Separator } from "../ui/separator";
 
 export function PrizeManagement() {
   const { prizes, setPrizes } = useGame();
@@ -83,20 +85,71 @@ export function PrizeManagement() {
   return (
     <div className="container mx-auto grid gap-8">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
               <CardTitle className="flex items-center gap-2"><Gift /> Gestión de Premios</CardTitle>
               <CardDescription>
                 Añade, edita o elimina los premios del catálogo.
               </CardDescription>
             </div>
-            <Button onClick={openNewPrizeForm}>
+            <Button onClick={openNewPrizeForm} className="w-full md:w-auto">
               <FilePlus className="mr-2 h-4 w-4" />
               Añadir Premio
             </Button>
           </CardHeader>
           <CardContent>
-            <div className="rounded-md border">
+            {/* Mobile View */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:hidden">
+              {prizes.length > 0 ? (
+                prizes.map((prize) => (
+                  <Card key={prize.id} className="flex flex-col">
+                      <CardHeader className="p-0">
+                         <div className="relative aspect-square w-full overflow-hidden rounded-t-lg">
+                              <Image
+                                  src={prize.src}
+                                  alt={prize.alt}
+                                  fill
+                                  className="object-contain"
+                              />
+                         </div>
+                      </CardHeader>
+                      <CardContent className="p-4 flex-grow">
+                          <CardTitle className="text-base">{prize.alt}</CardTitle>
+                           <div className="flex items-center gap-2 font-bold text-base text-primary my-2">
+                                <Coins className="h-4 w-4" />
+                                <span>{prize.cost}</span>
+                            </div>
+                          <CardDescription className="text-xs">{prize.description}</CardDescription>
+                      </CardContent>
+                      <CardFooter className="p-4 pt-0">
+                          <div className="flex w-full justify-end gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => openEditPrizeForm(prize)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => confirmDeletePrize(prize)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                          </div>
+                      </CardFooter>
+                  </Card>
+                ))
+              ) : (
+                  <div className="col-span-full text-center text-muted-foreground py-12">
+                      No hay premios en el catálogo.
+                  </div>
+              )}
+            </div>
+
+            {/* Desktop View */}
+            <div className="hidden md:block rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
