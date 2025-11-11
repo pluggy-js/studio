@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -10,13 +11,11 @@ import {
 } from '@/components/ui/card';
 import Image from 'next/image';
 import { Coins } from 'lucide-react';
-import placeholderData from '@/lib/placeholder-images.json';
 import { useGame } from '@/context/GameContext';
 
 
 export default function PremiosPage() {
-    const { player } = useGame();
-    const prizes = placeholderData.placeholderImages.filter(p => p.type === 'prize');
+    const { prizes } = useGame();
 
     return (
         <div>

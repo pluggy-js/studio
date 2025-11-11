@@ -1,10 +1,57 @@
-import { AdminDashboard } from '@/components/admin/AdminDashboard';
-import { Suspense } from 'react';
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Gamepad2, Gift, Users } from 'lucide-react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 export default function AdminPage() {
   return (
-      <Suspense fallback={<div>Cargando...</div>}>
-        <AdminDashboard />
-      </Suspense>
+    <div className="grid gap-8">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-3xl font-headline">¡Hola, Admin!</CardTitle>
+          <CardDescription>Bienvenido al panel de control de EDSAFEST. Desde aquí puedes gestionar toda la aplicación.</CardDescription>
+        </CardHeader>
+        <CardContent>
+           <p>Utiliza el menú de la izquierda para navegar por las diferentes secciones.</p>
+        </CardContent>
+      </Card>
+      
+      <div className="grid md:grid-cols-3 gap-6">
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Gamepad2/> Juegos</CardTitle>
+                <CardDescription>Crea y gestiona las trivias, activa o desactiva juegos y revisa las preguntas.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button asChild>
+                    <Link href="/admin/juegos">Gestionar Juegos</Link>
+                </Button>
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Users/> Usuarios</CardTitle>
+                <CardDescription>Administra los usuarios, crea nuevas cuentas y asigna EDSACoins manualmente.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button asChild>
+                    <Link href="/admin/usuarios">Gestionar Usuarios</Link>
+                </Button>
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Gift/> Premios</CardTitle>
+                <CardDescription>Configura el catálogo de premios, edita sus costos y actualiza las imágenes.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button asChild>
+                    <Link href="/admin/premios">Gestionar Premios</Link>
+                </Button>
+            </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }

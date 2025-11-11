@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -101,21 +102,9 @@ export function UserManagement() {
 
   return (
     <div className="container mx-auto grid gap-8">
-        <div className="grid md:grid-cols-3 gap-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total de Usuarios</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{users.filter(u => u.role === 'user').length}</div>
-            </CardContent>
-          </Card>
-        </div>
-
         <Card>
             <CardHeader>
-                <CardTitle>Crear Nuevo Usuario</CardTitle>
+                <CardTitle className="flex items-center gap-2"><UserPlus/>Crear Nuevo Usuario</CardTitle>
                 <CardDescription>
                 Crea una nueva cuenta de usuario. La contraseña será '123' por defecto y empezará con 0 EDSACoins.
                 </CardDescription>
@@ -138,8 +127,8 @@ export function UserManagement() {
         
         <Card>
             <CardHeader>
-                <CardTitle>Todos los Usuarios</CardTitle>
-                <CardDescription>Lista de todos los usuarios registrados en el sistema.</CardDescription>
+                <CardTitle className="flex items-center gap-2"><Users/> Todos los Usuarios</CardTitle>
+                <CardDescription>Lista de todos los usuarios registrados en el sistema ({users.filter(u => u.role === 'user').length} en total).</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="rounded-md border">

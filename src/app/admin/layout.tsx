@@ -2,7 +2,7 @@
 'use client';
 
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { LayoutDashboard, Users, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, LogOut, Gamepad2, Gift, UserPlus } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -43,9 +43,25 @@ export default function AdminLayout({
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link href="/admin/users">
+                <Link href="/admin/juegos">
+                  <Gamepad2 />
+                  Juegos
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/admin/usuarios">
                   <Users />
                   Usuarios
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/admin/premios">
+                  <Gift />
+                  Premios
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

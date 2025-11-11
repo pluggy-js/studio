@@ -2,7 +2,8 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback, useEffect } from 'react';
-import type { User, Question, Player, Trivia, UserAnswers } from '@/lib/types';
+import type { User, Question, Player, Trivia, UserAnswers, Prize } from '@/lib/types';
+import initialPrizes from '@/lib/placeholder-images.json';
 
 const initialUsers: User[] = [
   { username: 'juan', password: '123', role: 'user', score: 300, lastLogin: null, completedTrivias: [], answers: {} },
@@ -39,6 +40,7 @@ const USERS_STORAGE_KEY = 'edsafest_users';
 const ACTIVE_TRIVIAS_STORAGE_KEY = 'edsafest_active_trivias';
 const PLAYER_STORAGE_KEY = 'edsafest_player';
 const RAFFLE_ENABLED_STORAGE_KEY = 'edsafest_raffle_enabled';
+const PRIZES_STORAGE_KEY = 'edsafest_prizes';
 
 
 interface GameContextType {
@@ -53,6 +55,8 @@ interface GameContextType {
   setPlayer: (player: Player | null) => void;
   trivias: Trivia[];
   setTrivias: Dispatch<SetStateAction<Trivia[]>>;
+  prizes: Prize[];
+  setPrizes: Dispatch<SetStateAction<Prize[]>>;
   currentQuestionIndex: number;
   setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
   submitAnswer: (username: string, triviaId: string, questionId: string, answer: string | null) => void;
@@ -72,9 +76,8 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
     }
     try {
         const item = window.localStorage.getItem(key);
-        // If the item doesn't exist, use fallback, which sets initial data.
         if (item === null) {
-            setToStorage(key, fallback); // Set initial data if not present
+            setToStorage(key, fallback); 
             return fallback;
         }
         return JSON.parse(item);
@@ -99,6 +102,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(() => getFromStorage(USERS_STORAGE_KEY, initialUsers));
   const [player, _setPlayer] = useState<Player | null>(() => getFromStorage(PLAYER_STORAGE_KEY, null));
   const [trivias, setTrivias] = useState<Trivia[]>(() => getFromStorage(TRIVIAS_STORAGE_KEY, initialTrivias));
+  const [prizes, setPrizes] = useState<Prize[]>(() => getFromStorage(PRIZES_STORAGE_KEY, initialPrizes.placeholderImages));
   const [currentQuestionIndex, _setCurrentQuestionIndex] = useState(0);
   const [raffleEnabled, setRaffleEnabled] = useState<boolean>(() => getFromStorage(RAFFLE_ENABLED_STORAGE_KEY, false));
 
@@ -121,6 +125,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setToStorage(RAFFLE_ENABLED_STORAGE_KEY, raffleEnabled);
   }, [raffleEnabled]);
+
+  useEffect(() => {
+    setToStorage(PRIZES_STORAGE_KEY, prizes);
+  }, [prizes]);
+
 
   const setCurrentQuestionIndex = (value: number | ((prevState: number) => number)) => {
     _setCurrentQuestionIndex(value);
@@ -148,7 +157,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
             ...player, 
             score: userProfile.score, 
             answers: userProfile.answers || {},
-            previousScore: player.previousScore // Preserve previous score if it exists
+            previousScore: player.previousScore 
         };
         _setPlayer(playerWithAnswers);
         updateLastLogin(player.username);
@@ -246,6 +255,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         users, setUsers, addUser, deleteUser, updateUserScore,
         player, setPlayer,
         trivias, setTrivias,
+        prizes, setPrizes,
         currentQuestionIndex, setCurrentQuestionIndex,
         submitAnswer,
         updateLastLogin,
