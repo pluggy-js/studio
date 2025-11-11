@@ -13,9 +13,9 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Trophy, Home, CheckCircle2, XCircle } from 'lucide-react';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { ScrollArea } from '../ui/scroll-area';
 import { cn } from '@/lib/utils';
+import { Separator } from '../ui/separator';
 
 export function ResultsScreen() {
   const { player, trivias, setCurrentQuestionIndex, users } = useGame();
@@ -71,45 +71,42 @@ export function ResultsScreen() {
           </div>
           
            {trivia && triviaResults && (
-             <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="item-1">
-                  <AccordionTrigger className="text-base">Ver resumen de respuestas</AccordionTrigger>
-                  <AccordionContent>
-                    <ScrollArea className="h-60">
-                      <div className="space-y-3 pr-4 text-left">
-                        {trivia.questions.map((q, index) => {
-                          const wasCorrect = triviaResults[q.id];
-                          return (
-                            <div key={q.id} className={cn("flex items-start justify-between rounded-md border p-3",
-                                wasCorrect === true && "bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-800",
-                                wasCorrect === false && "bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800",
-                            )}>
-                              <p className={cn("flex-1 pr-4 text-sm",
-                                wasCorrect === true && "text-green-800 dark:text-green-200",
-                                wasCorrect === false && "text-red-800 dark:text-red-200",
-                              )}>{index + 1}. {q.text}</p>
-                              <div className="flex items-center gap-2 shrink-0">
-                                {wasCorrect === true && (
-                                    <>
-                                        <span className="text-xs font-bold text-green-600">+10</span>
-                                        <CheckCircle2 className="h-5 w-5 text-green-500" />
-                                    </>
-                                )}
-                                {wasCorrect === false && (
-                                    <XCircle className="h-5 w-5 text-destructive" />
-                                )}
-                                {wasCorrect === undefined && (
-                                    <XCircle className="h-5 w-5 text-muted-foreground" />
-                                )}
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </ScrollArea>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
+             <div className="w-full text-left">
+                <Separator className="my-4" />
+                <h3 className="text-base font-semibold mb-2">Resumen de respuestas</h3>
+                <ScrollArea className="h-60">
+                  <div className="space-y-3 pr-4">
+                    {trivia.questions.map((q, index) => {
+                      const wasCorrect = triviaResults[q.id];
+                      return (
+                        <div key={q.id} className={cn("flex items-start justify-between rounded-md border p-3",
+                            wasCorrect === true && "bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-800",
+                            wasCorrect === false && "bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800",
+                        )}>
+                          <p className={cn("flex-1 pr-4 text-sm",
+                            wasCorrect === true && "text-green-800 dark:text-green-200",
+                            wasCorrect === false && "text-red-800 dark:text-red-200",
+                          )}>{index + 1}. {q.text}</p>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {wasCorrect === true && (
+                                <>
+                                    <span className="text-xs font-bold text-green-600">+10</span>
+                                    <CheckCircle2 className="h-5 w-5 text-green-500" />
+                                </>
+                            )}
+                            {wasCorrect === false && (
+                                <XCircle className="h-5 w-5 text-destructive" />
+                            )}
+                            {wasCorrect === undefined && (
+                                <XCircle className="h-5 w-5 text-muted-foreground" />
+                            )}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </ScrollArea>
+              </div>
            )}
 
         </CardContent>
