@@ -5,9 +5,9 @@ import { createContext, useContext, useState, ReactNode, Dispatch, SetStateActio
 import type { User, Question, Player, Trivia } from '@/lib/types';
 
 const initialUsers: User[] = [
-  { username: 'juan', password: '123', role: 'user', score: 0, lastLogin: null },
-  { username: 'maria', password: '123', role: 'user', score: 0, lastLogin: null },
-  { username: 'pedro', password: '123', role: 'user', score: 0, lastLogin: null },
+  { username: 'juan', password: '123', role: 'user', score: 300, lastLogin: null },
+  { username: 'maria', password: '123', role: 'user', score: 150, lastLogin: null },
+  { username: 'pedro', password: '123', role: 'user', score: 50, lastLogin: null },
   { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null },
 ];
 
@@ -56,6 +56,8 @@ interface GameContextType {
   setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
   submitAnswer: (username: string, triviaId: string, answer: string) => void;
   updateLastLogin: (username: string) => void;
+  raffleEnabled: boolean;
+  setRaffleEnabled: Dispatch<SetStateAction<boolean>>;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -84,11 +86,12 @@ const setToStorage = (key: string, value: any) => {
 
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [activeTriviaIds, setActiveTriviaIds] = useState<string[]>(() => getFromStorage(ACTIVE_TRIVIAS_STORAGE_KEY, []));
+  const [activeTriviaIds, setActiveTriviaIds] = useState<string[]>(() => getFromStorage(ACTIVE_TRIVIAS_STORAGE_KEY, ["1"]));
   const [users, setUsers] = useState<User[]>(() => getFromStorage(USERS_STORAGE_KEY, initialUsers));
   const [player, setPlayer] = useState<Player | null>(() => getFromStorage(PLAYER_STORAGE_KEY, null));
   const [trivias, setTrivias] = useState<Trivia[]>(() => getFromStorage(TRIVIAS_STORAGE_KEY, initialTrivias));
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [raffleEnabled, setRaffleEnabled] = useState(false); // New state for raffle
 
   useEffect(() => {
     setToStorage(TRIVIAS_STORAGE_KEY, trivias);
@@ -114,17 +117,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  const addUser = (user: User): boolean => {
-    let userExists = false;
+  const addUser = useCallback((user: User): boolean => {
+    let success = false;
     setUsers(prevUsers => {
-        if (prevUsers.some(u => u.username === user.username)) {
-            userExists = true;
-            return prevUsers;
-        }
-        return [...prevUsers, user];
+      if (prevUsers.some(u => u.username === user.username)) {
+        success = false;
+        return prevUsers;
+      }
+      success = true;
+      return [...prevUsers, user];
     });
-    return !userExists;
-  };
+    return success;
+  }, []);
 
   const deleteUser = useCallback((username: string) => {
     setUsers(prevUsers => prevUsers.filter(user => user.username !== username && user.role !== 'admin'));
@@ -161,7 +165,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
         trivias, setTrivias,
         currentQuestionIndex, setCurrentQuestionIndex,
         submitAnswer,
-        updateLastLogin
+        updateLastLogin,
+        raffleEnabled, setRaffleEnabled,
     }}>
       {children}
     </GameContext.Provider>

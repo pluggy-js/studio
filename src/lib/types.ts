@@ -24,3 +24,13 @@ export type Player = {
     username: string;
     score: number;
 };
+
+export type Prize = {
+    id: string;
+    src: string;
+    alt: string;
+    description: string;
+    cost: number;
+    'data-ai-hint'?: string;
+    type?: string;
+}
