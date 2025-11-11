@@ -1,6 +1,7 @@
+
 "use client";
 
-import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback } from 'react';
+import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback, useEffect } from 'react';
 import type { User, Question, Player, Trivia } from '@/lib/types';
 
 const initialUsers: User[] = [
@@ -33,6 +34,7 @@ const initialTrivias: Trivia[] = [
   }
 ];
 
+const TRIVIAS_STORAGE_KEY = 'edsafest_trivias';
 
 interface GameContextType {
   activeTriviaId: string | null;
@@ -51,12 +53,34 @@ interface GameContextType {
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
+const getInitialTrivias = (): Trivia[] => {
+    if (typeof window === 'undefined') {
+        return initialTrivias;
+    }
+    try {
+        const item = window.localStorage.getItem(TRIVIAS_STORAGE_KEY);
+        return item ? JSON.parse(item) : initialTrivias;
+    } catch (error) {
+        console.warn(`Error reading localStorage key “${TRIVIAS_STORAGE_KEY}”:`, error);
+        return initialTrivias;
+    }
+};
+
 export function GameProvider({ children }: { children: ReactNode }) {
   const [activeTriviaId, setActiveTriviaId] = useState<string | null>(null);
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [player, setPlayer] = useState<Player | null>(null);
-  const [trivias, setTrivias] = useState<Trivia[]>(initialTrivias);
+  const [trivias, setTrivias] = useState<Trivia[]>(getInitialTrivias);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+
+  useEffect(() => {
+    try {
+        window.localStorage.setItem(TRIVIAS_STORAGE_KEY, JSON.stringify(trivias));
+    } catch (error) {
+        console.warn(`Error setting localStorage key “${TRIVIAS_STORAGE_KEY}”:`, error);
+    }
+  }, [trivias]);
+
 
   const addUser = useCallback((user: User): boolean => {
     if (users.some(u => u.username === user.username)) {
