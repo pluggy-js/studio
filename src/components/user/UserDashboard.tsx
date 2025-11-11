@@ -74,53 +74,7 @@ export function UserDashboard() {
                     <p className="mt-4 text-muted-foreground">El administrador no ha activado ninguna trivia en este momento. Vuelve a intentarlo más tarde.</p>
                 </div>
             )}
-
-
-            <SeparatorWithText text="Otras Trivias" />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {trivias.filter(t => t.id !== activeTriviaId).length > 0 ? (
-                    trivias.filter(t => t.id !== activeTriviaId).map(trivia => (
-                        <Card key={trivia.id} className="flex flex-col">
-                            <CardHeader>
-                                <CardTitle>{trivia.name}</CardTitle>
-                                <CardDescription>{trivia.questions.length} preguntas</CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex-grow">
-                                <p className="text-sm text-muted-foreground">Completa esta trivia para ganar más EDSACoins.</p>
-                            </CardContent>
-                            <CardFooter>
-                                <Button onClick={() => handlePlay(trivia.id)} variant="secondary" className="w-full">
-                                    <Play className="mr-2 h-4 w-4" />
-                                    Jugar
-                                </Button>
-                            </CardFooter>
-                        </Card>
-                    ))
-                ) : (
-                    <div className="col-span-full text-center text-muted-foreground py-10">
-                        No hay otras trivias disponibles por ahora.
-                    </div>
-                )}
-            </div>
         </main>
     </div>
   );
 }
-
-
-function SeparatorWithText({ text }: { text: string }) {
-    return (
-        <div className="relative my-8">
-            <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-gray-100 px-2 text-muted-foreground dark:bg-gray-900">
-                {text}
-                </span>
-            </div>
-        </div>
-    );
-}
-

@@ -42,9 +42,9 @@ export function ResultsScreen() {
     }
   }, [player]);
 
-  const handleGoHome = () => {
+  const handleGoToDashboard = () => {
     setCurrentQuestionIndex(0); // Reset for next game
-    router.push('/');
+    router.push('/dashboard');
   };
 
   if (!player) {
@@ -96,9 +96,9 @@ export function ResultsScreen() {
           </div>
         </CardContent>
         <CardFooter>
-          <Button className="w-full" onClick={handleGoHome}>
+          <Button className="w-full" onClick={handleGoToDashboard}>
             <Home className="mr-2 h-4 w-4" />
-            Volver al Inicio
+            Volver al Panel
           </Button>
         </CardFooter>
       </Card>
