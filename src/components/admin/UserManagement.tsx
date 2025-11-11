@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo } from "react";
@@ -20,8 +19,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -77,6 +86,8 @@ export function UserManagement() {
   const { users, addUser, deleteUser, resetUserPassword } = useGame();
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [actionToConfirm, setActionToConfirm] = useState<{ type: 'delete' | 'reset', username: string } | null>(null);
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<NewUserFormValues>({
     resolver: zodResolver(newUserSchema),
@@ -99,19 +110,24 @@ export function UserManagement() {
     }
   };
 
-  const handleDeleteUser = (username: string) => {
-    if (window.confirm(`¿Estás seguro que deseas eliminar al usuario '${username}'?`)) {
-        deleteUser(username);
-    }
-  }
-
-  const handleResetPassword = (username: string) => {
-    if (window.confirm(`¿Estás seguro que deseas restablecer la contraseña de '${username}' a "123"?`)) {
-        resetUserPassword(username);
-        alert(`La contraseña de ${username} ha sido restablecida.`);
-    }
-  }
+  const openConfirmationDialog = (type: 'delete' | 'reset', username: string) => {
+    setActionToConfirm({ type, username });
+    setIsAlertOpen(true);
+  };
   
+  const handleConfirmAction = () => {
+    if (!actionToConfirm) return;
+    
+    if (actionToConfirm.type === 'delete') {
+      deleteUser(actionToConfirm.username);
+    } else if (actionToConfirm.type === 'reset') {
+      resetUserPassword(actionToConfirm.username);
+    }
+    
+    setIsAlertOpen(false);
+    setActionToConfirm(null);
+  };
+
   const filteredUsers = useMemo(() => {
     return users
       .filter(user => user.role === 'user')
@@ -200,14 +216,14 @@ export function UserManagement() {
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => handleResetPassword(user.username)}
+                                        onClick={() => openConfirmationDialog('reset', user.username)}
                                     >
                                         <KeyRound className="h-4 w-4"/>
                                     </Button>
                                     <Button
                                         variant="destructive"
                                         size="sm"
-                                        onClick={() => handleDeleteUser(user.username)}
+                                        onClick={() => openConfirmationDialog('delete', user.username)}
                                     >
                                         <Trash2 className="h-4 w-4" />
                                     </Button>
@@ -247,7 +263,7 @@ export function UserManagement() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        onClick={() => handleResetPassword(user.username)}
+                                                        onClick={() => openConfirmationDialog('reset', user.username)}
                                                         title="Restablecer contraseña"
                                                     >
                                                         <KeyRound className="h-4 w-4" />
@@ -256,7 +272,7 @@ export function UserManagement() {
                                                         variant="ghost"
                                                         size="icon"
                                                         className="text-destructive hover:text-destructive"
-                                                        onClick={() => handleDeleteUser(user.username)}
+                                                        onClick={() => openConfirmationDialog('delete', user.username)}
                                                         title="Eliminar usuario"
                                                     >
                                                         <Trash2 className="h-4 w-4" />
@@ -278,6 +294,28 @@ export function UserManagement() {
                 </div>
             </CardContent>
         </Card>
+
+        <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <AlertDialogTitle className="flex items-center gap-2">
+                    <AlertTriangle className="text-destructive"/>
+                    ¿Estás seguro?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                    {actionToConfirm?.type === 'delete'
+                    ? `Esta acción eliminará permanentemente al usuario '${actionToConfirm.username}'. No se puede deshacer.`
+                    : `La contraseña del usuario '${actionToConfirm?.username}' se restablecerá a "123".`}
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setActionToConfirm(null)}>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleConfirmAction} className={actionToConfirm?.type === 'delete' ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : ''}>
+                    {actionToConfirm?.type === 'delete' ? 'Sí, eliminar' : 'Sí, restablecer'}
+                </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
     </div>
   );
 }
