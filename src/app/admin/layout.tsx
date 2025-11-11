@@ -2,7 +2,7 @@
 'use client';
 
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar } from '@/components/ui/sidebar';
-import { LayoutDashboard, Users, LogOut, Gamepad2, Gift, UserPlus } from 'lucide-react';
+import { LayoutDashboard, Users, LogOut, Gamepad2, Gift, UserPlus, Ticket } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -74,6 +74,12 @@ export default function AdminLayout({
                 <NavLink href="/admin/premios">
                   <Gift />
                   <span>Premios</span>
+                </NavLink>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <NavLink href="/admin/raffle">
+                  <Ticket />
+                  <span>Sorteo</span>
                 </NavLink>
             </SidebarMenuItem>
           </SidebarMenu>

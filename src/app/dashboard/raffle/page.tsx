@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useGame } from '@/context/GameContext';
@@ -38,10 +39,9 @@ export default function RafflePage() {
       {!raffleEnabled ? (
         <Card>
           <CardHeader>
-            <CardTitle>Sorteo no disponible</CardTitle>
+            <CardTitle>¡Atentos!</CardTitle>
             <CardDescription>
-              El sorteo aún no ha sido activado por el administrador.
-              ¡Vuelve más tarde!
+                El sorteo aún no se ha abierto, pero pronto vendrán grandes premios.
             </CardDescription>
           </CardHeader>
         </Card>

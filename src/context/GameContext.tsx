@@ -142,26 +142,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setToStorage(PRIZES_STORAGE_KEY, prizes);
   }, [prizes]);
 
-
-  const setCurrentQuestionIndex = useCallback((value: number | ((prevState: number) => number)) => {
-    _setCurrentQuestionIndex(value);
-  }, []);
-  
-  const setInitialScore = useCallback(() => {
-    _setPlayer(p => {
-        if (!p) return null;
-        return { ...p, previousScore: p.score };
-    });
-  }, []);
-
-  const clearPreviousScore = useCallback(() => {
-    _setPlayer(p => {
-        if (!p || p.previousScore === undefined) return p;
-        const { previousScore, ...rest } = p;
-        return rest;
-    });
-  }, []);
-
   const updateLastLogin = useCallback((username: string) => {
     setUsers(prevUsers => 
       prevUsers.map(u => 
@@ -190,6 +170,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
         _setPlayer(player);
     }
   }, [users, updateLastLogin]);
+
+  const setCurrentQuestionIndex = useCallback((value: number | ((prevState: number) => number)) => {
+    _setCurrentQuestionIndex(value);
+  }, []);
+  
+  const setInitialScore = useCallback(() => {
+    _setPlayer(p => {
+        if (!p) return null;
+        return { ...p, previousScore: p.score };
+    });
+  }, []);
+
+  const clearPreviousScore = useCallback(() => {
+    _setPlayer(p => {
+        if (!p || p.previousScore === undefined) return p;
+        const { previousScore, ...rest } = p;
+        return rest;
+    });
+  }, []);
 
   const addUser = useCallback((user: User): boolean => {
     let success = false;
