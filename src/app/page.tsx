@@ -1,3 +1,17 @@
-export default function Home() {
-  return <></>;
+import { LoginForm } from '@/components/auth/LoginForm';
+import { Logo } from '@/components/Logo';
+
+export default function LoginPage() {
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center p-8">
+      <div className="flex flex-col items-center gap-4 mb-8">
+        <Logo />
+        <h1 className="text-4xl font-headline font-bold text-primary">
+          EDSAFEST Trivia
+        </h1>
+        <p className="text-muted-foreground">Inicia sesión para unirte al evento</p>
+      </div>
+      <LoginForm />
+    </main>
+  );
 }
