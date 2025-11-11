@@ -1,3 +1,4 @@
+
 export type Question = {
   id: string;
   text: string;
@@ -36,6 +37,7 @@ export type Player = {
     score: number;
     answers?: UserAnswers;
     previousScore?: number;
+    completedTrivias?: string[];
     raffleNumber?: number | null;
 };
 

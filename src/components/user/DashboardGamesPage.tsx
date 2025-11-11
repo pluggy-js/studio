@@ -1,0 +1,100 @@
+
+'use client';
+
+import { useGame } from '@/context/GameContext';
+import { useRouter } from 'next/navigation';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Play, BarChart2 } from 'lucide-react';
+import { useMemo } from 'react';
+import type { User } from '@/lib/types';
+
+export default function DashboardGamesPage() {
+  const { player, trivias, activeTriviaIds, setCurrentQuestionIndex, setInitialScore } = useGame();
+  const router = useRouter();
+
+  const handlePlay = (triviaId: string) => {
+    if (!player) return;
+    setInitialScore();
+    setCurrentQuestionIndex(0);
+    router.push(`/game?user=${player.username}&triviaId=${triviaId}`);
+  };
+
+  const handleViewResults = (triviaId: string) => {
+    router.push(`/results?triviaId=${triviaId}`);
+  };
+
+  const activeTrivias = trivias.filter(t => activeTriviaIds.includes(t.id));
+
+  return (
+    <div>
+        <div className="mb-6">
+            <h1 className="text-3xl font-bold font-headline">Juegos Activos</h1>
+            <p className="text-muted-foreground">¡Demuestra lo que sabes y gana EDSACoins!</p>
+        </div>
+
+        {activeTrivias.length > 0 ? (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {activeTrivias.map(trivia => {
+                const isCompleted = player?.completedTrivias?.includes(trivia.id);
+                return (
+                    <Card key={trivia.id} className={`flex flex-col ${isCompleted ? 'bg-muted/70' : ''}`}>
+                        <CardHeader>
+                            <CardTitle>{trivia.name}</CardTitle>
+                            <CardDescription>{trivia.questions.length} preguntas</CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow">
+                            {isCompleted ? (
+                                <p className="text-sm font-semibold text-muted-foreground">
+                                    Ya completaste esta trivia.
+                                </p>
+                            ) : (
+                                <p className="text-sm font-semibold text-green-600 dark:text-green-400">
+                                ¡Esta trivia está activa ahora mismo!
+                                </p>
+                            )}
+                        </CardContent>
+                        <CardFooter className="flex flex-col gap-2">
+                            <Button 
+                                onClick={() => handlePlay(trivia.id)} 
+                                className="w-full"
+                                disabled={isCompleted}
+                            >
+                            <Play className="mr-2 h-4 w-4" />
+                            Jugar Trivia
+                            </Button>
+                            {isCompleted && (
+                                <Button
+                                    onClick={() => handleViewResults(trivia.id)}
+                                    variant="secondary"
+                                    className="w-full"
+                                >
+                                    <BarChart2 className="mr-2 h-4 w-4" />
+                                    Ver Resultados
+                                </Button>
+                            )}
+                        </CardFooter>
+                    </Card>
+                )
+            })}
+            </div>
+        ) : (
+            <div className="text-center py-12 px-6 bg-card rounded-lg shadow-sm">
+                <CardHeader>
+                    <CardTitle>No hay juegos por ahora</CardTitle>
+                    <CardDescription>
+                        El administrador no ha activado ninguna trivia en este momento. Vuelve a intentarlo más tarde.
+                    </CardDescription>
+                </CardHeader>
+            </div>
+        )}
+    </div>
+  );
+}

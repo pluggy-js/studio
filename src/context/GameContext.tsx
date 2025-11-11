@@ -165,6 +165,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
             ...player, 
             score: userProfile.score, 
             answers: userProfile.answers || {},
+            completedTrivias: userProfile.completedTrivias || [],
             raffleNumber: userProfile.raffleNumber || null,
         });
         if (userProfile.role !== 'admin') {
@@ -286,7 +287,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const isCorrect = currentQuestion.correctAnswer === answer;
 
     // Update player state immediately with answer
-    let updatedPlayerState: Player | null = null;
     _setPlayer(p => {
         if (!p) return null;
         const newAnswers = { ...(p.answers || {}) };
@@ -294,8 +294,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
             newAnswers[triviaId] = {};
         }
         newAnswers[triviaId][questionId] = isCorrect;
-        updatedPlayerState = { ...p, answers: newAnswers };
-        return updatedPlayerState;
+        return { ...p, answers: newAnswers };
     });
 
     if (isCorrect) {
@@ -311,34 +310,30 @@ export function GameProvider({ children }: { children: ReactNode }) {
         return;
     }
 
-    let updatedUser: User | null = null;
+    let updatedUserForPlayerState: User | null = null;
     
     setUsers(prevUsers => {
-        const newUsers = prevUsers.map(u => {
+        return prevUsers.map(u => {
             if (u.username === username) {
                 const completed = u.completedTrivias || [];
                 if (!completed.includes(triviaId)) {
-                    const userWithCompletion = {
+                    updatedUserForPlayerState = {
                         ...u,
                         completedTrivias: [...completed, triviaId],
                         answers: { ...(u.answers || {}), [triviaId]: playerAnswers[triviaId] }
                     };
-                    updatedUser = userWithCompletion;
-                    return userWithCompletion;
+                    return updatedUserForPlayerState;
                 }
             }
             return u;
         });
-        return newUsers;
     });
     
-    if (updatedUser) {
-        _setPlayer(p => {
-            if (!p || !updatedUser) return p;
-            return {
-                ...p,
-                answers: updatedUser.answers,
-            };
+    if (updatedUserForPlayerState && player) {
+        _setPlayer({
+            ...player,
+            answers: updatedUserForPlayerState.answers,
+            completedTrivias: updatedUserForPlayerState.completedTrivias,
         });
     }
   }, [player]);
