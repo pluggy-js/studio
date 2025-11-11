@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -34,7 +35,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function AdminDashboard() {
-  const { trivias, setTrivias, activeTriviaId, setActiveTriviaId } = useGame();
+  const { trivias, setTrivias, activeTriviaIds, setActiveTriviaIds } = useGame();
   
   const [editingTrivia, setEditingTrivia] = useState<Trivia | null>(null);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
@@ -87,9 +88,8 @@ export function AdminDashboard() {
 
   const handleDeleteTrivia = () => {
     if (triviaToDelete) {
-      if(activeTriviaId === triviaToDelete.id) {
-        setActiveTriviaId(null);
-      }
+      // Also remove from active trivias if it's there
+      setActiveTriviaIds(ids => ids.filter(id => id !== triviaToDelete.id));
       setTrivias(trivias.filter((t) => t.id !== triviaToDelete.id));
     }
     setIsDeleteConfirmOpen(false);
@@ -142,11 +142,11 @@ export function AdminDashboard() {
   };
   
   const toggleTriviaState = (triviaId: string) => {
-    if (activeTriviaId === triviaId) {
-      setActiveTriviaId(null); // Deactivate
-    } else {
-      setActiveTriviaId(triviaId); // Activate
-    }
+    setActiveTriviaIds(prevIds => 
+      prevIds.includes(triviaId) 
+        ? prevIds.filter(id => id !== triviaId) // Deactivate
+        : [...prevIds, triviaId] // Activate
+    );
   };
 
 
@@ -167,7 +167,9 @@ export function AdminDashboard() {
           </CardHeader>
           <CardContent>
             {trivias.length > 0 ? (
-              trivias.map((trivia) => (
+              trivias.map((trivia) => {
+                const isActive = activeTriviaIds.includes(trivia.id);
+                return (
                 <Card key={trivia.id} className="mb-6">
                   <CardHeader>
                     <div className="flex justify-between items-center">
@@ -175,9 +177,9 @@ export function AdminDashboard() {
                            <Gamepad2 /> {trivia.name}
                         </CardTitle>
                         <div className="flex items-center gap-2">
-                            <Button onClick={() => toggleTriviaState(trivia.id)} variant={activeTriviaId === trivia.id ? 'destructive' : 'default'} size="sm" disabled={trivia.questions.length === 0}>
-                                {activeTriviaId === trivia.id ? <PowerOff className="mr-2 h-4 w-4" /> : <Power className="mr-2 h-4 w-4" />}
-                                {activeTriviaId === trivia.id ? 'Desactivar' : 'Activar'}
+                            <Button onClick={() => toggleTriviaState(trivia.id)} variant={isActive ? 'destructive' : 'default'} size="sm" disabled={trivia.questions.length === 0}>
+                                {isActive ? <PowerOff className="mr-2 h-4 w-4" /> : <Power className="mr-2 h-4 w-4" />}
+                                {isActive ? 'Desactivar' : 'Activar'}
                             </Button>
                             <Button variant="outline" size="sm" onClick={() => openEditTriviaForm(trivia)}>
                                 <Edit className="mr-2 h-4 w-4" /> Editar Nombre
@@ -187,7 +189,7 @@ export function AdminDashboard() {
                             </Button>
                         </div>
                     </div>
-                     {activeTriviaId === trivia.id && <CardDescription className="text-green-600 font-bold pt-2">Esta trivia está activa.</CardDescription>}
+                     {isActive && <CardDescription className="text-green-600 font-bold pt-2">Esta trivia está activa.</CardDescription>}
                      {trivia.questions.length === 0 && <CardDescription className="text-yellow-600 font-bold pt-2">Añade preguntas para poder activar esta trivia.</CardDescription>}
                   </CardHeader>
                   <CardContent>
@@ -244,7 +246,7 @@ export function AdminDashboard() {
                     </div>
                   </CardContent>
                 </Card>
-              ))
+              )})
             ) : (
                 <div className="text-center text-muted-foreground py-12">No hay trivias creadas. ¡Crea una para empezar!</div>
             )}

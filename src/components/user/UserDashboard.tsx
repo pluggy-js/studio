@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useGame } from "@/context/GameContext";
@@ -8,7 +9,7 @@ import { Gamepad2, Medal, Play } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export function UserDashboard() {
-  const { player, trivias, activeTriviaId, setCurrentQuestionIndex } = useGame();
+  const { player, trivias, activeTriviaIds, setCurrentQuestionIndex } = useGame();
   const router = useRouter();
 
   if (!player) {
@@ -24,7 +25,7 @@ export function UserDashboard() {
     router.push(`/game?user=${player.username}&triviaId=${triviaId}`);
   };
 
-  const activeTrivia = trivias.find(t => t.id === activeTriviaId);
+  const activeTrivias = trivias.filter(t => activeTriviaIds.includes(t.id));
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-gray-100 p-4 dark:bg-gray-900">
@@ -52,22 +53,24 @@ export function UserDashboard() {
                 <p className="text-muted-foreground">Selecciona una trivia para empezar a jugar.</p>
             </div>
             
-            {activeTrivia ? (
-                 <Card key={activeTrivia.id} className="mb-6 bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
-                    <CardHeader>
-                        <CardTitle>{activeTrivia.name}</CardTitle>
-                        <CardDescription>{activeTrivia.questions.length} preguntas</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-sm font-bold text-green-600 dark:text-green-400">¡Esta es la trivia activa ahora mismo!</p>
-                    </CardContent>
-                    <CardFooter>
-                         <Button onClick={() => handlePlay(activeTrivia.id)} className="w-full md:w-auto">
-                            <Play className="mr-2 h-4 w-4" />
-                            Jugar Trivia Activa
-                        </Button>
-                    </CardFooter>
-                </Card>
+            {activeTrivias.length > 0 ? (
+                 activeTrivias.map(trivia => (
+                    <Card key={trivia.id} className="mb-6 bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
+                        <CardHeader>
+                            <CardTitle>{trivia.name}</CardTitle>
+                            <CardDescription>{trivia.questions.length} preguntas</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm font-bold text-green-600 dark:text-green-400">¡Esta trivia está activa ahora mismo!</p>
+                        </CardContent>
+                        <CardFooter>
+                             <Button onClick={() => handlePlay(trivia.id)} className="w-full md:w-auto">
+                                <Play className="mr-2 h-4 w-4" />
+                                Jugar Trivia
+                            </Button>
+                        </CardFooter>
+                    </Card>
+                 ))
             ) : (
                 <div className="text-center py-12 px-6 bg-card rounded-lg shadow-sm">
                     <Logo/>

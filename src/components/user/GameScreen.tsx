@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useGame } from "@/context/GameContext";
@@ -75,11 +76,11 @@ export function GameScreen() {
   };
   
   const handleAnswerClick = (option: string) => {
-    if (isAnswered || !player) return;
+    if (isAnswered || !player || !triviaId) return;
 
     setIsAnswered(true);
     setSelectedAnswer(option);
-    submitAnswer(player.username, option); 
+    submitAnswer(player.username, triviaId, option); 
 
     setTimeout(goToNextQuestion, 2000); // Wait 2s before showing next question
   };

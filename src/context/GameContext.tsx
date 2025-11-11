@@ -37,8 +37,8 @@ const initialTrivias: Trivia[] = [
 const TRIVIAS_STORAGE_KEY = 'edsafest_trivias';
 
 interface GameContextType {
-  activeTriviaId: string | null;
-  setActiveTriviaId: Dispatch<SetStateAction<string | null>>;
+  activeTriviaIds: string[];
+  setActiveTriviaIds: Dispatch<SetStateAction<string[]>>;
   users: User[];
   addUser: (user: User) => boolean;
   deleteUser: (username: string) => void;
@@ -48,7 +48,7 @@ interface GameContextType {
   setTrivias: Dispatch<SetStateAction<Trivia[]>>;
   currentQuestionIndex: number;
   setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
-  submitAnswer: (username: string, answer: string) => void;
+  submitAnswer: (username: string, triviaId: string, answer: string) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -67,7 +67,7 @@ const getInitialTrivias = (): Trivia[] => {
 };
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [activeTriviaId, setActiveTriviaId] = useState<string | null>(null);
+  const [activeTriviaIds, setActiveTriviaIds] = useState<string[]>([]);
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [player, setPlayer] = useState<Player | null>(null);
   const [trivias, setTrivias] = useState<Trivia[]>(getInitialTrivias);
@@ -94,8 +94,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setUsers(prevUsers => prevUsers.filter(user => user.username !== username && user.role !== 'admin'));
   }, []);
 
-  const submitAnswer = useCallback((username: string, answer: string) => {
-    const activeTrivia = trivias.find(t => t.id === activeTriviaId);
+  const submitAnswer = useCallback((username: string, triviaId: string, answer: string) => {
+    const activeTrivia = trivias.find(t => t.id === triviaId);
     if (!activeTrivia || !player || player.username !== username) return;
 
     const currentQuestion = activeTrivia.questions[currentQuestionIndex];
@@ -104,11 +104,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
             prevPlayer ? { ...prevPlayer, score: prevPlayer.score + 10 } : null
         );
     }
-  }, [trivias, activeTriviaId, currentQuestionIndex, player]);
+  }, [trivias, currentQuestionIndex, player]);
 
   return (
     <GameContext.Provider value={{ 
-        activeTriviaId, setActiveTriviaId,
+        activeTriviaIds, setActiveTriviaIds,
         users, addUser, deleteUser, 
         player, setPlayer,
         trivias, setTrivias,
