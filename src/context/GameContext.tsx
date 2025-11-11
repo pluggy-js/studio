@@ -38,6 +38,7 @@ const TRIVIAS_STORAGE_KEY = 'edsafest_trivias';
 const USERS_STORAGE_KEY = 'edsafest_users';
 const ACTIVE_TRIVIAS_STORAGE_KEY = 'edsafest_active_trivias';
 const PLAYER_STORAGE_KEY = 'edsafest_player';
+const RAFFLE_ENABLED_STORAGE_KEY = 'edsafest_raffle_enabled';
 
 
 interface GameContextType {
@@ -49,7 +50,7 @@ interface GameContextType {
   deleteUser: (username: string) => void;
   updateUserScore: (username: string, amount: number) => void;
   player: Player | null;
-  setPlayer: Dispatch<SetStateAction<Player | null>>;
+  setPlayer: (player: Player | null) => void;
   trivias: Trivia[];
   setTrivias: Dispatch<SetStateAction<Trivia[]>>;
   currentQuestionIndex: number;
@@ -89,10 +90,10 @@ const setToStorage = (key: string, value: any) => {
 export function GameProvider({ children }: { children: ReactNode }) {
   const [activeTriviaIds, setActiveTriviaIds] = useState<string[]>(() => getFromStorage(ACTIVE_TRIVIAS_STORAGE_KEY, ["1"]));
   const [users, setUsers] = useState<User[]>(() => getFromStorage(USERS_STORAGE_KEY, initialUsers));
-  const [player, setPlayer] = useState<Player | null>(() => getFromStorage(PLAYER_STORAGE_KEY, null));
+  const [player, _setPlayer] = useState<Player | null>(() => getFromStorage(PLAYER_STORAGE_KEY, null));
   const [trivias, setTrivias] = useState<Trivia[]>(() => getFromStorage(TRIVIAS_STORAGE_KEY, initialTrivias));
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [raffleEnabled, setRaffleEnabled] = useState(false); // New state for raffle
+  const [raffleEnabled, setRaffleEnabled] = useState<boolean>(() => getFromStorage(RAFFLE_ENABLED_STORAGE_KEY, false));
 
   useEffect(() => {
     setToStorage(TRIVIAS_STORAGE_KEY, trivias);
@@ -110,6 +111,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setToStorage(PLAYER_STORAGE_KEY, player);
   }, [player]);
 
+  useEffect(() => {
+    setToStorage(RAFFLE_ENABLED_STORAGE_KEY, raffleEnabled);
+  }, [raffleEnabled]);
+
+
+  const setPlayer = (player: Player | null) => {
+    _setPlayer(player);
+    if(player) {
+        updateLastLogin(player.username);
+    }
+  }
+
   const updateLastLogin = useCallback((username: string) => {
     setUsers(prevUsers => 
       prevUsers.map(u => 
@@ -120,13 +133,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const addUser = useCallback((user: User): boolean => {
     let success = false;
-    setUsers(prevUsers => {
-      if (prevUsers.some(u => u.username === user.username)) {
+    setUsers(currentUsers => {
+      if (currentUsers.some(u => u.username === user.username)) {
         success = false;
-        return prevUsers;
+        return currentUsers;
       }
       success = true;
-      return [...prevUsers, { ...user, completedTrivias: [] }];
+      return [...currentUsers, { ...user, completedTrivias: user.completedTrivias || [] }];
     });
     return success;
   }, []);
@@ -143,7 +156,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       );
        // Also update player score if they are the one being updated
       if (player && player.username === username) {
-        setPlayer(prevPlayer => prevPlayer ? { ...prevPlayer, score: prevPlayer.score + amount } : null);
+        _setPlayer(prevPlayer => prevPlayer ? { ...prevPlayer, score: prevPlayer.score + amount } : null);
       }
   }, [player]);
 
@@ -196,3 +209,5 @@ export function useGame() {
   }
   return context;
 }
+
+    

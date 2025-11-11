@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -23,7 +24,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const { users, setPlayer } = useGame();
+  const { users, setPlayer, updateLastLogin } = useGame();
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -37,6 +38,7 @@ export function LoginForm() {
 
     if (user) {
       setPlayer({ username: user.username, score: user.score });
+      updateLastLogin(user.username);
       if (user.role === 'admin') {
         router.push('/admin');
       } else {
@@ -78,3 +80,5 @@ export function LoginForm() {
     </Card>
   );
 }
+
+    
