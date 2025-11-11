@@ -20,7 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2 } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -30,6 +30,37 @@ const newUserSchema = z.object({
 });
 
 type NewUserFormValues = z.infer<typeof newUserSchema>;
+
+
+const AddCoinsForm = ({ username }: { username: string }) => {
+    const { updateUserScore } = useGame();
+    const [amount, setAmount] = useState(0);
+
+    const handleAddCoins = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (amount > 0) {
+            updateUserScore(username, amount);
+            setAmount(0);
+        }
+    };
+
+    return (
+        <form onSubmit={handleAddCoins} className="flex items-center gap-2">
+            <Input
+                type="number"
+                value={amount || ''}
+                onChange={(e) => setAmount(parseInt(e.target.value, 10))}
+                className="h-8 w-24"
+                placeholder="Puntos"
+            />
+            <Button type="submit" size="sm" className="h-8">
+                <Coins className="mr-1 h-4 w-4" />
+                Añadir
+            </Button>
+        </form>
+    );
+};
+
 
 export function UserManagement() {
   const { users, addUser, deleteUser } = useGame();
@@ -45,6 +76,7 @@ export function UserManagement() {
       username: data.username,
       password: "123",
       role: "user",
+      score: 0,
     });
 
     if (success) {
@@ -69,7 +101,7 @@ export function UserManagement() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{users.length}</div>
+              <div className="text-2xl font-bold">{users.filter(u => u.role === 'user').length}</div>
             </CardContent>
           </Card>
         </div>
@@ -78,7 +110,7 @@ export function UserManagement() {
             <CardHeader>
                 <CardTitle>Crear Nuevo Usuario</CardTitle>
                 <CardDescription>
-                Crea una nueva cuenta de usuario. La contraseña será '123' por defecto.
+                Crea una nueva cuenta de usuario. La contraseña será '123' por defecto y empezará con 0 EDSACoins.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -108,16 +140,22 @@ export function UserManagement() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Usuario</TableHead>
+                                <TableHead>EDSACoins</TableHead>
                                 <TableHead>Rol</TableHead>
+                                <TableHead className="w-[250px]">Añadir EDSACoins</TableHead>
                                 <TableHead className="w-[100px] text-right">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {users.length > 0 ? (
-                                users.map((user) => (
+                                users.filter(user => user.role === 'user').map((user) => (
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.username}</TableCell>
+                                        <TableCell>{user.score}</TableCell>
                                         <TableCell>{user.role}</TableCell>
+                                        <TableCell>
+                                            <AddCoinsForm username={user.username} />
+                                        </TableCell>
                                         <TableCell className="text-right">
                                             {user.role !== 'admin' && (
                                                 <Button
@@ -134,7 +172,7 @@ export function UserManagement() {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={3} className="h-24 text-center">
+                                    <TableCell colSpan={5} className="h-24 text-center">
                                         No hay usuarios registrados.
                                     </TableCell>
                                 </TableRow>

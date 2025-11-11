@@ -36,7 +36,7 @@ export function LoginForm() {
     );
 
     if (user) {
-      setPlayer({ username: user.username, score: 0 });
+      setPlayer({ username: user.username, score: user.score });
       if (user.role === 'admin') {
         router.push('/admin');
       } else {

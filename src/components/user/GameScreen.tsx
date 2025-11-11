@@ -17,20 +17,19 @@ export function GameScreen() {
     setCurrentQuestionIndex,
     submitAnswer,
     player,
-    setPlayer,
+    setPlayer
   } = useGame();
   const router = useRouter();
   const searchParams = useSearchParams();
   
-  const username = searchParams.get('user');
   const triviaId = searchParams.get('triviaId');
 
+  // If there's no player, redirect to login
   useEffect(() => {
-    if (username && (!player || player.username !== username)) {
-      setPlayer({ username, score: 0 });
+    if (!player) {
+      router.replace('/');
     }
-  }, [username, player, setPlayer]);
-
+  }, [player, router]);
 
   const [timeLeft, setTimeLeft] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -41,7 +40,6 @@ export function GameScreen() {
 
   useEffect(() => {
     if (!triviaId || !activeTrivia) {
-      // If no active trivia, go back to dashboard
       router.push('/dashboard');
     }
   }, [triviaId, activeTrivia, router]);

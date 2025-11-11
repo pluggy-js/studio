@@ -5,10 +5,10 @@ import { createContext, useContext, useState, ReactNode, Dispatch, SetStateActio
 import type { User, Question, Player, Trivia } from '@/lib/types';
 
 const initialUsers: User[] = [
-  { username: 'juan', password: '123', role: 'user' },
-  { username: 'maria', password: '123', role: 'user' },
-  { username: 'pedro', password: '123', role: 'user' },
-  { username: 'admin', password: 'admin', role: 'admin' },
+  { username: 'juan', password: '123', role: 'user', score: 0 },
+  { username: 'maria', password: '123', role: 'user', score: 0 },
+  { username: 'pedro', password: '123', role: 'user', score: 0 },
+  { username: 'admin', password: 'admin', role: 'admin', score: 0 },
 ];
 
 const initialTrivias: Trivia[] = [
@@ -35,6 +35,7 @@ const initialTrivias: Trivia[] = [
 ];
 
 const TRIVIAS_STORAGE_KEY = 'edsafest_trivias';
+const USERS_STORAGE_KEY = 'edsafest_users';
 
 interface GameContextType {
   activeTriviaIds: string[];
@@ -42,6 +43,7 @@ interface GameContextType {
   users: User[];
   addUser: (user: User) => boolean;
   deleteUser: (username: string) => void;
+  updateUserScore: (username: string, amount: number) => void;
   player: Player | null;
   setPlayer: Dispatch<SetStateAction<Player | null>>;
   trivias: Trivia[];
@@ -53,33 +55,43 @@ interface GameContextType {
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
-const getInitialTrivias = (): Trivia[] => {
+const getFromStorage = <T>(key: string, fallback: T): T => {
     if (typeof window === 'undefined') {
-        return initialTrivias;
+        return fallback;
     }
     try {
-        const item = window.localStorage.getItem(TRIVIAS_STORAGE_KEY);
-        return item ? JSON.parse(item) : initialTrivias;
+        const item = window.localStorage.getItem(key);
+        return item ? JSON.parse(item) : fallback;
     } catch (error) {
-        console.warn(`Error reading localStorage key “${TRIVIAS_STORAGE_KEY}”:`, error);
-        return initialTrivias;
+        console.warn(`Error reading localStorage key “${key}”:`, error);
+        return fallback;
     }
 };
 
+const setToStorage = (key: string, value: any) => {
+    if (typeof window === 'undefined') return;
+    try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+        console.warn(`Error setting localStorage key “${key}”:`, error);
+    }
+};
+
+
 export function GameProvider({ children }: { children: ReactNode }) {
   const [activeTriviaIds, setActiveTriviaIds] = useState<string[]>([]);
-  const [users, setUsers] = useState<User[]>(initialUsers);
+  const [users, setUsers] = useState<User[]>(() => getFromStorage(USERS_STORAGE_KEY, initialUsers));
   const [player, setPlayer] = useState<Player | null>(null);
-  const [trivias, setTrivias] = useState<Trivia[]>(getInitialTrivias);
+  const [trivias, setTrivias] = useState<Trivia[]>(() => getFromStorage(TRIVIAS_STORAGE_KEY, initialTrivias));
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
   useEffect(() => {
-    try {
-        window.localStorage.setItem(TRIVIAS_STORAGE_KEY, JSON.stringify(trivias));
-    } catch (error) {
-        console.warn(`Error setting localStorage key “${TRIVIAS_STORAGE_KEY}”:`, error);
-    }
+    setToStorage(TRIVIAS_STORAGE_KEY, trivias);
   }, [trivias]);
+
+  useEffect(() => {
+    setToStorage(USERS_STORAGE_KEY, users);
+  }, [users]);
 
 
   const addUser = useCallback((user: User): boolean => {
@@ -94,22 +106,33 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setUsers(prevUsers => prevUsers.filter(user => user.username !== username && user.role !== 'admin'));
   }, []);
 
+  const updateUserScore = useCallback((username: string, amount: number) => {
+      setUsers(prevUsers => 
+          prevUsers.map(u => 
+              u.username === username ? { ...u, score: u.score + amount } : u
+          )
+      );
+       // Also update player score if they are the one being updated
+      if (player && player.username === username) {
+        setPlayer(prevPlayer => prevPlayer ? { ...prevPlayer, score: prevPlayer.score + amount } : null);
+      }
+  }, [player]);
+
   const submitAnswer = useCallback((username: string, triviaId: string, answer: string) => {
     const activeTrivia = trivias.find(t => t.id === triviaId);
     if (!activeTrivia || !player || player.username !== username) return;
 
     const currentQuestion = activeTrivia.questions[currentQuestionIndex];
     if (currentQuestion && currentQuestion.correctAnswer === answer) {
-        setPlayer(prevPlayer => 
-            prevPlayer ? { ...prevPlayer, score: prevPlayer.score + 10 } : null
-        );
+        const points = 10;
+        updateUserScore(username, points);
     }
-  }, [trivias, currentQuestionIndex, player]);
+  }, [trivias, currentQuestionIndex, player, updateUserScore]);
 
   return (
     <GameContext.Provider value={{ 
         activeTriviaIds, setActiveTriviaIds,
-        users, addUser, deleteUser, 
+        users, addUser, deleteUser, updateUserScore,
         player, setPlayer,
         trivias, setTrivias,
         currentQuestionIndex, setCurrentQuestionIndex,
