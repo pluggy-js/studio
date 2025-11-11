@@ -81,7 +81,6 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
     try {
         const item = window.localStorage.getItem(key);
         if (item === null) {
-            // setToStorage(key, fallback); // Avoid writing on first load
             return fallback;
         }
         return JSON.parse(item);
@@ -116,9 +115,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // On initial load, ensure admin user exists.
-    const hasAdmin = users.some(u => u.username === 'admin');
+    const hasAdmin = users.some(u => u.username === 'admin' && u.password === 'admin');
     if (!hasAdmin) {
-      setUsers(prev => [...prev, { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {} }]);
+       const otherUsers = users.filter(u => u.username !== 'admin');
+       setUsers([...otherUsers, { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {} }]);
     }
     setToStorage(USERS_STORAGE_KEY, users);
   }, [users]);
@@ -140,42 +140,45 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [prizes]);
 
 
-  const setCurrentQuestionIndex = (value: number | ((prevState: number) => number)) => {
+  const setCurrentQuestionIndex = useCallback((value: number | ((prevState: number) => number)) => {
     _setCurrentQuestionIndex(value);
-  };
+  }, []);
   
-  const setInitialScore = () => {
+  const setInitialScore = useCallback(() => {
     _setPlayer(p => {
         if (!p) return null;
         return { ...p, previousScore: p.score };
     });
-  };
+  }, []);
 
-  const clearPreviousScore = () => {
+  const clearPreviousScore = useCallback(() => {
     _setPlayer(p => {
         if (!p || p.previousScore === undefined) return p;
         const { previousScore, ...rest } = p;
         return rest;
     });
-  };
+  }, []);
 
-  const setPlayer = (player: Player | null) => {
-    const userProfile = users.find(u => u.username === player?.username);
-    if(player && userProfile) {
-        const playerWithAnswers = { 
+  const setPlayer = useCallback((player: Player | null) => {
+    if (player === null) {
+      _setPlayer(null);
+      return;
+    }
+    
+    const userProfile = users.find(u => u.username === player.username);
+    if (userProfile) {
+        _setPlayer({ 
             ...player, 
             score: userProfile.score, 
             answers: userProfile.answers || {},
-            previousScore: player.previousScore 
-        };
-        _setPlayer(playerWithAnswers);
+        });
         if (userProfile.role !== 'admin') {
           updateLastLogin(player.username);
         }
     } else {
         _setPlayer(player);
     }
-  }
+  }, [users]);
 
   const updateLastLogin = useCallback((username: string) => {
     setUsers(prevUsers => 
@@ -208,10 +211,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
               u.username === username ? { ...u, score: u.score + amount } : u
           )
       );
-      if (player && player.username === username) {
-        _setPlayer(prevPlayer => prevPlayer ? { ...prevPlayer, score: prevPlayer.score + amount } : null);
-      }
-  }, [player]);
+      // Also update player state if it's the current player
+      _setPlayer(prevPlayer => 
+        (prevPlayer && prevPlayer.username === username) 
+          ? { ...prevPlayer, score: prevPlayer.score + amount } 
+          : prevPlayer
+      );
+  }, []);
 
   const submitAnswer = useCallback((username: string, triviaId: string, questionId: string, answer: string | null) => {
     const activeTrivia = trivias.find(t => t.id === triviaId);
@@ -271,21 +277,23 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   }, [player]);
 
+  const value = {
+    activeTriviaIds, setActiveTriviaIds,
+    users, setUsers, addUser, deleteUser, updateUserScore,
+    player, setPlayer,
+    trivias, setTrivias,
+    prizes, setPrizes,
+    currentQuestionIndex, setCurrentQuestionIndex,
+    submitAnswer,
+    updateLastLogin,
+    raffleEnabled, setRaffleEnabled,
+    markTriviaAsCompleted,
+    setInitialScore,
+    clearPreviousScore
+  };
+
   return (
-    <GameContext.Provider value={{ 
-        activeTriviaIds, setActiveTriviaIds,
-        users, setUsers, addUser, deleteUser, updateUserScore,
-        player, setPlayer,
-        trivias, setTrivias,
-        prizes, setPrizes,
-        currentQuestionIndex, setCurrentQuestionIndex,
-        submitAnswer,
-        updateLastLogin,
-        raffleEnabled, setRaffleEnabled,
-        markTriviaAsCompleted,
-        setInitialScore,
-        clearPreviousScore
-    }}>
+    <GameContext.Provider value={value}>
       {children}
     </GameContext.Provider>
   );

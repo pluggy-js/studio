@@ -19,6 +19,8 @@ import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarMenu, Si
 
 const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
     const { setOpenMobile, isMobile } = useSidebar();
+    const pathname = usePathname();
+    const isActive = pathname === href;
 
     const handleClick = () => {
         if (isMobile) {
@@ -27,9 +29,11 @@ const NavLink = ({ href, children }: { href: string, children: React.ReactNode }
     };
 
     return (
-        <Link href={href} onClick={handleClick}>
-            {children}
-        </Link>
+        <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'}>
+            <Link href={href} onClick={handleClick}>
+                {children}
+            </Link>
+        </SidebarMenuButton>
     );
 };
 
@@ -41,7 +45,6 @@ export default function DashboardLayout({
 }) {
   const { player, setPlayer } = useGame();
   const router = useRouter();
-  const pathname = usePathname();
 
   const handleLogout = () => {
     setPlayer(null);
@@ -77,12 +80,10 @@ export default function DashboardLayout({
             <SidebarMenu className="flex-1 p-2">
                  {navItems.map(item => (
                     <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton asChild variant={pathname === item.href ? 'secondary' : 'ghost'}>
-                        <NavLink href={item.href}>
-                          <item.icon className="mr-2 h-4 w-4" />
+                      <NavLink href={item.href}>
+                          <item.icon />
                           {item.label}
-                        </NavLink>
-                      </SidebarMenuButton>
+                      </NavLink>
                     </SidebarMenuItem>
                   ))}
             </SidebarMenu>
