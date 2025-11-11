@@ -40,7 +40,7 @@ export function LoginForm() {
       if (user.role === 'admin') {
         router.push('/admin');
       } else {
-        router.push('/waiting-room');
+        router.push('/dashboard');
       }
     } else {
       setError('Credenciales incorrectas. Por favor, inténtalo de nuevo.');

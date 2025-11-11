@@ -12,7 +12,6 @@ import { CheckCircle2, XCircle } from "lucide-react";
 export function GameScreen() {
   const {
     trivias,
-    activeTriviaId,
     currentQuestionIndex,
     setCurrentQuestionIndex,
     submitAnswer,
@@ -23,6 +22,7 @@ export function GameScreen() {
   const searchParams = useSearchParams();
   
   const username = searchParams.get('user');
+  const triviaId = searchParams.get('triviaId');
 
   useEffect(() => {
     if (username && (!player || player.username !== username)) {
@@ -35,14 +35,15 @@ export function GameScreen() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
 
-  const activeTrivia = useMemo(() => trivias.find(t => t.id === activeTriviaId), [trivias, activeTriviaId]);
+  const activeTrivia = useMemo(() => trivias.find(t => t.id === triviaId), [trivias, triviaId]);
   const currentQuestion = useMemo(() => activeTrivia?.questions[currentQuestionIndex], [activeTrivia, currentQuestionIndex]);
 
   useEffect(() => {
-    if (!activeTriviaId || !activeTrivia) {
-      router.push('/waiting-room');
+    if (!triviaId || !activeTrivia) {
+      // If no active trivia, go back to dashboard
+      router.push('/dashboard');
     }
-  }, [activeTriviaId, activeTrivia, router]);
+  }, [triviaId, activeTrivia, router]);
   
   useEffect(() => {
     if (!currentQuestion) return;
@@ -109,6 +110,7 @@ export function GameScreen() {
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4 dark:bg-gray-900">
       <Card className="w-full max-w-2xl">
         <CardHeader>
+           <p className="text-sm text-center text-muted-foreground font-bold mb-2">{activeTrivia?.name}</p>
           <div className="mb-4">
             <p className="text-sm text-muted-foreground">Pregunta {currentQuestionIndex + 1} de {questions.length}</p>
             <Progress value={progressPercentage} className="w-full mt-2" />
