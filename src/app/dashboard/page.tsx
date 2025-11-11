@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useGame } from '@/context/GameContext';
@@ -11,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Play } from 'lucide-react';
+import { Play, BarChart2 } from 'lucide-react';
 import { useMemo } from 'react';
 import type { User } from '@/lib/types';
 import { Coins } from 'lucide-react';
@@ -24,6 +25,10 @@ export default function DashboardHomePage() {
     if (!player) return;
     setCurrentQuestionIndex(0);
     router.push(`/game?user=${player.username}&triviaId=${triviaId}`);
+  };
+
+  const handleViewResults = (triviaId: string) => {
+    router.push(`/results?triviaId=${triviaId}`);
   };
 
   const activeTrivias = trivias.filter(t => activeTriviaIds.includes(t.id));
@@ -75,15 +80,25 @@ export default function DashboardHomePage() {
                                 </p>
                             )}
                         </CardContent>
-                        <CardFooter>
+                        <CardFooter className="flex flex-col gap-2">
                             <Button 
                                 onClick={() => handlePlay(trivia.id)} 
                                 className="w-full"
                                 disabled={isCompleted}
                             >
                             <Play className="mr-2 h-4 w-4" />
-                            {isCompleted ? 'Trivia Completada' : 'Jugar Trivia'}
+                            Jugar Trivia
                             </Button>
+                             {isCompleted && (
+                                <Button
+                                    onClick={() => handleViewResults(trivia.id)}
+                                    variant="secondary"
+                                    className="w-full"
+                                >
+                                    <BarChart2 className="mr-2 h-4 w-4" />
+                                    Ver Resultados
+                                </Button>
+                            )}
                         </CardFooter>
                     </Card>
                 )
