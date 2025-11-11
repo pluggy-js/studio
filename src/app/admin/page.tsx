@@ -54,7 +54,7 @@ export default function AdminPage() {
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Ticket/> Sorteo</CardTitle>
-                <CardDescription>Activa el sorteo y visualiza los números de los participantes.</CardDescription>
+                <CardDescription>Activa el sorteo, visualiza los números de los participantes y asigna Edsacoins.</CardDescription>
             </CardHeader>
             <CardContent>
                 <Button asChild>
