@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CheckCircle2, XCircle } from "lucide-react";
+import Image from 'next/image';
 
 export function GameScreen() {
   const {
@@ -118,6 +119,16 @@ export function GameScreen() {
             <Progress value={progressPercentage} className="w-full mt-2" />
             <p className="text-center font-bold text-lg mt-2">{timeLeft}s</p>
           </div>
+          {currentQuestion.imageUrl && (
+            <div className="relative w-full h-64 mb-4 rounded-lg overflow-hidden">
+                <Image 
+                    src={currentQuestion.imageUrl}
+                    alt={`Imagen para la pregunta: ${currentQuestion.text}`}
+                    fill
+                    className="object-contain"
+                />
+            </div>
+           )}
           <CardTitle className="text-2xl md:text-3xl text-center font-headline">
             {currentQuestion.text}
           </CardTitle>

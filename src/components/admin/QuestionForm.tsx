@@ -27,6 +27,7 @@ import { PlusCircle, Trash2 } from "lucide-react";
 const questionSchema = z.object({
   id: z.string().optional(),
   text: z.string().min(10, "La pregunta debe tener al menos 10 caracteres."),
+  imageUrl: z.string().url("Debe ser una URL válida.").optional().or(z.literal('')),
   options: z.array(z.string().min(1, "La opción no puede estar vacía.")).min(2, "Debe haber al menos 2 opciones.").max(4, "No puede haber más de 4 opciones."),
   correctAnswer: z.string().min(1, "Debes seleccionar una respuesta correcta."),
   timer: z.coerce.number().min(5, "El tiempo mínimo es 5 segundos.").max(120, "El tiempo máximo es 120 segundos."),
@@ -45,6 +46,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     ? { ...question, options: question.options.slice(0, 4) }
     : {
         text: "",
+        imageUrl: "",
         options: ["", ""],
         correctAnswer: "",
         timer: 30,
@@ -81,6 +83,20 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
               <FormLabel>Texto de la Pregunta</FormLabel>
               <FormControl>
                 <Textarea placeholder="Ej: ¿Cuál es el producto estrella de la compañía?" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="imageUrl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>URL de la Imagen (Opcional)</FormLabel>
+              <FormControl>
+                <Input placeholder="https://ejemplo.com/imagen.png" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
