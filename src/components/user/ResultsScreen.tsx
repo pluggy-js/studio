@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Trophy, Home, CheckCircle2, XCircle } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { ScrollArea } from '../ui/scroll-area';
+import { cn } from '@/lib/utils';
 
 export function ResultsScreen() {
   const { player, trivias, setCurrentQuestionIndex, users } = useGame();
@@ -79,8 +80,14 @@ export function ResultsScreen() {
                         {trivia.questions.map((q, index) => {
                           const wasCorrect = triviaResults[q.id];
                           return (
-                            <div key={q.id} className="flex items-start justify-between rounded-md border p-3">
-                              <p className="flex-1 pr-4 text-sm">{index + 1}. {q.text}</p>
+                            <div key={q.id} className={cn("flex items-start justify-between rounded-md border p-3",
+                                wasCorrect === true && "bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-800",
+                                wasCorrect === false && "bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800",
+                            )}>
+                              <p className={cn("flex-1 pr-4 text-sm",
+                                wasCorrect === true && "text-green-800 dark:text-green-200",
+                                wasCorrect === false && "text-red-800 dark:text-red-200",
+                              )}>{index + 1}. {q.text}</p>
                               <div className="flex items-center gap-2 shrink-0">
                                 {wasCorrect === true && (
                                     <>
