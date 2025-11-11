@@ -213,7 +213,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
             render={({ field }) => (
                 <FormItem>
                 <FormLabel>Respuesta Correcta</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
                     <FormControl>
                     <SelectTrigger>
                         <SelectValue placeholder="Selecciona la respuesta correcta" />
@@ -221,7 +221,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
                     </FormControl>
                     <SelectContent>
                     {watchedOptions?.map((option, index) => (
-                        option && <SelectItem key={index} value={option}>{option}</SelectItem>
+                        option.trim() && <SelectItem key={index} value={option}>{option}</SelectItem>
                     ))}
                     </SelectContent>
                 </Select>
@@ -261,7 +261,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
         />
 
 
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="ghost" onClick={onCancel}>
             Cancelar
           </Button>
@@ -271,7 +271,5 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     </Form>
   );
 }
-
-    
 
     

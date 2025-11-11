@@ -34,6 +34,7 @@ import { Edit, FilePlus, Trash2, Power, PowerOff, Gamepad2, AlertTriangle, Star 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "../ui/separator";
+import { ScrollArea } from "../ui/scroll-area";
 
 export function AdminDashboard() {
   const { trivias, setTrivias, activeTriviaIds, setActiveTriviaIds } = useGame();
@@ -360,11 +361,13 @@ export function AdminDashboard() {
               Añadiendo pregunta a la trivia: <span className="font-bold">{editingTrivia?.name}</span>
             </DialogDescription>
           </DialogHeader>
-          <QuestionForm
-            question={editingQuestion}
-            onSave={handleSaveQuestion}
-            onCancel={() => setIsQuestionFormOpen(false)}
-          />
+          <ScrollArea className="max-h-[70vh] pr-6">
+            <QuestionForm
+              question={editingQuestion}
+              onSave={handleSaveQuestion}
+              onCancel={() => setIsQuestionFormOpen(false)}
+            />
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </div>

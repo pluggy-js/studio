@@ -285,11 +285,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
     const isCorrect = currentQuestion.correctAnswer === answer;
 
-    if (isCorrect) {
-        const points = currentQuestion.points || 10;
-        updateUserScore(username, points);
-    }
-
+    // Update player state immediately with answer
+    let updatedPlayerState: Player | null = null;
     _setPlayer(p => {
         if (!p) return null;
         const newAnswers = { ...(p.answers || {}) };
@@ -297,8 +294,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
             newAnswers[triviaId] = {};
         }
         newAnswers[triviaId][questionId] = isCorrect;
-        return { ...p, answers: newAnswers };
+        updatedPlayerState = { ...p, answers: newAnswers };
+        return updatedPlayerState;
     });
+
+    if (isCorrect) {
+        const points = currentQuestion.points || 10;
+        updateUserScore(username, points);
+    }
 
   }, [trivias, player, updateUserScore]);
 
@@ -308,37 +311,36 @@ export function GameProvider({ children }: { children: ReactNode }) {
         return;
     }
 
-    let updatedUser: User | undefined;
+    let updatedUser: User | null = null;
     
     setUsers(prevUsers => {
         const newUsers = prevUsers.map(u => {
             if (u.username === username) {
                 const completed = u.completedTrivias || [];
                 if (!completed.includes(triviaId)) {
-                    updatedUser = {
+                    const userWithCompletion = {
                         ...u,
                         completedTrivias: [...completed, triviaId],
                         answers: { ...(u.answers || {}), [triviaId]: playerAnswers[triviaId] }
                     };
-                    return updatedUser;
+                    updatedUser = userWithCompletion;
+                    return userWithCompletion;
                 }
             }
             return u;
         });
-        
-        // If an update happened, also update the player state
-        if (updatedUser) {
-            _setPlayer(p => {
-                if (!p || !updatedUser) return p;
-                return {
-                    ...p,
-                    answers: updatedUser.answers,
-                };
-            });
-        }
-        
         return newUsers;
     });
+    
+    if (updatedUser) {
+        _setPlayer(p => {
+            if (!p || !updatedUser) return p;
+            return {
+                ...p,
+                answers: updatedUser.answers,
+            };
+        });
+    }
   }, [player]);
 
 
