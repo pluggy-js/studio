@@ -25,6 +25,11 @@ export type User = {
 export type Player = {
     username: string;
     score: number;
+    answers?: {
+        [triviaId: string]: {
+            [questionId: string]: boolean;
+        };
+    };
 };
 
 export type Prize = {

@@ -1,8 +1,8 @@
 'use client';
 
 import { useGame } from '@/context/GameContext';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -12,20 +12,27 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Trophy, Home } from 'lucide-react';
+import { Trophy, Home, CheckCircle2, XCircle } from 'lucide-react';
 import { generateUniqueQRCode } from '@/ai/flows/generate-unique-qr-codes';
 import Image from 'next/image';
 import { Skeleton } from '../ui/skeleton';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
+import { ScrollArea } from '../ui/scroll-area';
 
 export function ResultsScreen() {
-  const { player, setCurrentQuestionIndex } = useGame();
+  const { player, trivias, setCurrentQuestionIndex } = useGame();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [qrCodeUri, setQrCodeUri] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingQr, setIsLoadingQr] = useState(true);
+
+  const triviaId = searchParams.get('triviaId');
+
+  const trivia = useMemo(() => trivias.find(t => t.id === triviaId), [trivias, triviaId]);
 
   useEffect(() => {
     if (player) {
-      setIsLoading(true);
+      setIsLoadingQr(true);
       generateUniqueQRCode({
         userId: player.username,
         score: player.score,
@@ -37,7 +44,7 @@ export function ResultsScreen() {
           console.error('Error generating QR code:', error);
         })
         .finally(() => {
-          setIsLoading(false);
+          setIsLoadingQr(false);
         });
     }
   }, [player]);
@@ -48,19 +55,23 @@ export function ResultsScreen() {
   };
 
   if (!player) {
+    // This effect will run on the client side to redirect
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useEffect(() => {
+      router.replace('/');
+    }, [router]);
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p>No hay información del jugador. Volviendo al inicio...</p>
-        {useEffect(() => {
-          router.replace('/');
-        }, [router])}
       </div>
     );
   }
+  
+  const answerResults = player.answers?.[triviaId || ''] || {};
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4 dark:bg-gray-900">
-      <Card className="w-full max-w-md text-center">
+      <Card className="w-full max-w-lg text-center">
         <CardHeader>
           <Trophy className="mx-auto h-16 w-16 text-yellow-500" />
           <CardTitle className="mt-4 text-3xl font-headline">
@@ -76,11 +87,39 @@ export function ResultsScreen() {
             <p className="text-5xl font-bold text-primary">{player.score}</p>
             <p className="font-semibold">EDSACoins</p>
           </div>
+          
+           {trivia && (
+             <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="item-1">
+                  <AccordionTrigger className="text-base">Ver resumen de respuestas</AccordionTrigger>
+                  <AccordionContent>
+                    <ScrollArea className="h-60">
+                      <div className="space-y-3 pr-4 text-left">
+                        {trivia.questions.map((q, index) => {
+                          const wasCorrect = answerResults[q.id];
+                          return (
+                            <div key={q.id} className="flex items-start justify-between rounded-md border p-3">
+                              <p className="flex-1 pr-4 text-sm">{index + 1}. {q.text}</p>
+                              {wasCorrect ? (
+                                <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500" />
+                              ) : (
+                                <XCircle className="h-5 w-5 shrink-0 text-destructive" />
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </ScrollArea>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+           )}
+
           <div className="flex flex-col items-center justify-center space-y-2">
             <p className="text-sm text-muted-foreground">
               ¡Escanea este código para canjear tus puntos!
             </p>
-            {isLoading ? (
+            {isLoadingQr ? (
               <Skeleton className="h-48 w-48" />
             ) : qrCodeUri ? (
               <Image

@@ -42,7 +42,10 @@ export function GameScreen() {
 
   useEffect(() => {
     if (!triviaId || !activeTrivia) {
-      router.push('/dashboard');
+      // Redirect if trivia is not found, but only on client side after mount
+      if (typeof window !== 'undefined') {
+        router.push('/dashboard');
+      }
     }
   }, [triviaId, activeTrivia, router]);
   
@@ -65,22 +68,26 @@ export function GameScreen() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [currentQuestion, currentQuestionIndex]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentQuestion]);
 
 
   const handleTimeUp = () => {
     if (!isAnswered) {
       setIsAnswered(true); // Mark as answered to show feedback
+      if(player && triviaId && currentQuestion) {
+        submitAnswer(player.username, triviaId, currentQuestion.id, null);
+      }
       setTimeout(goToNextQuestion, 2000); // Wait 2s before next question
     }
   };
   
   const handleAnswerClick = (option: string) => {
-    if (isAnswered || !player || !triviaId) return;
+    if (isAnswered || !player || !triviaId || !currentQuestion) return;
 
     setIsAnswered(true);
     setSelectedAnswer(option);
-    submitAnswer(player.username, triviaId, option); 
+    submitAnswer(player.username, triviaId, currentQuestion.id, option); 
 
     setTimeout(goToNextQuestion, 2000); // Wait 2s before showing next question
   };
@@ -89,7 +96,7 @@ export function GameScreen() {
     if (activeTrivia && player && triviaId && currentQuestionIndex >= activeTrivia.questions.length - 1) {
       // This is the last question, mark as completed before showing results
       markTriviaAsCompleted(player.username, triviaId);
-      router.push('/results');
+      router.push(`/results?triviaId=${triviaId}`);
     } else {
       setCurrentQuestionIndex(prevIndex => prevIndex + 1);
     }

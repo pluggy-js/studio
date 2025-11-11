@@ -55,7 +55,7 @@ interface GameContextType {
   setTrivias: Dispatch<SetStateAction<Trivia[]>>;
   currentQuestionIndex: number;
   setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
-  submitAnswer: (username: string, triviaId: string, answer: string) => void;
+  submitAnswer: (username: string, triviaId: string, questionId: string, answer: string | null) => void;
   updateLastLogin: (username: string) => void;
   raffleEnabled: boolean;
   setRaffleEnabled: Dispatch<SetStateAction<boolean>>;
@@ -92,7 +92,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(() => getFromStorage(USERS_STORAGE_KEY, initialUsers));
   const [player, _setPlayer] = useState<Player | null>(() => getFromStorage(PLAYER_STORAGE_KEY, null));
   const [trivias, setTrivias] = useState<Trivia[]>(() => getFromStorage(TRIVIAS_STORAGE_KEY, initialTrivias));
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [currentQuestionIndex, _setCurrentQuestionIndex] = useState(0);
   const [raffleEnabled, setRaffleEnabled] = useState<boolean>(() => getFromStorage(RAFFLE_ENABLED_STORAGE_KEY, false));
 
   useEffect(() => {
@@ -115,6 +115,26 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setToStorage(RAFFLE_ENABLED_STORAGE_KEY, raffleEnabled);
   }, [raffleEnabled]);
 
+  const setCurrentQuestionIndex = (value: number | ((prevState: number) => number)) => {
+    if (typeof value === 'function') {
+      _setCurrentQuestionIndex(prevState => {
+        if(prevState === 0 && value(prevState) !== 0) {
+            // New game is starting, reset answers.
+            _setPlayer(p => p ? { ...p, answers: {} } : null);
+        } else if (value(prevState) === 0) {
+            // Game is resetting
+            _setPlayer(p => p ? { ...p, answers: {} } : null);
+        }
+        return value(prevState);
+      });
+    } else {
+        if (value === 0) {
+             // Game is resetting
+            _setPlayer(p => p ? { ...p, answers: {} } : null);
+        }
+      _setCurrentQuestionIndex(value);
+    }
+};
 
   const setPlayer = (player: Player | null) => {
     _setPlayer(player);
@@ -160,16 +180,30 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
   }, [player]);
 
-  const submitAnswer = useCallback((username: string, triviaId: string, answer: string) => {
+  const submitAnswer = useCallback((username: string, triviaId: string, questionId: string, answer: string | null) => {
     const activeTrivia = trivias.find(t => t.id === triviaId);
     if (!activeTrivia || !player || player.username !== username) return;
 
-    const currentQuestion = activeTrivia.questions[currentQuestionIndex];
-    if (currentQuestion && currentQuestion.correctAnswer === answer) {
+    const currentQuestion = activeTrivia.questions.find(q => q.id === questionId);
+    const isCorrect = currentQuestion ? currentQuestion.correctAnswer === answer : false;
+
+    if (isCorrect) {
         const points = 10;
         updateUserScore(username, points);
     }
-  }, [trivias, currentQuestionIndex, player, updateUserScore]);
+
+     // Store answer result for the current player
+    _setPlayer(p => {
+        if (!p) return null;
+        const newAnswers = { ...(p.answers || {}) };
+        if (!newAnswers[triviaId]) {
+            newAnswers[triviaId] = {};
+        }
+        newAnswers[triviaId][questionId] = isCorrect;
+        return { ...p, answers: newAnswers };
+    });
+
+  }, [trivias, player, updateUserScore]);
 
   const markTriviaAsCompleted = useCallback((username: string, triviaId: string) => {
     setUsers(prevUsers =>
@@ -209,5 +243,3 @@ export function useGame() {
   }
   return context;
 }
-
-    
