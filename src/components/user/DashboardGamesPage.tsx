@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Play, BarChart2 } from 'lucide-react';
-import { useMemo } from 'react';
 import type { User } from '@/lib/types';
 
 export default function DashboardGamesPage() {

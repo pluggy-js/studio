@@ -68,7 +68,7 @@ interface GameContextType {
   updateLastLogin: (username: string) => void;
   raffleEnabled: boolean;
   setRaffleEnabled: Dispatch<SetStateAction<boolean>>;
-  markTriviaAsCompleted: (username: string, triviaId: string) => void;
+  finalizeTrivia: (username: string, triviaId: string) => void;
   selectRaffleNumber: (username: string, number: number) => boolean;
   setInitialScore: () => void;
   clearPreviousScore: () => void;
@@ -294,47 +294,54 @@ export function GameProvider({ children }: { children: ReactNode }) {
             newAnswers[triviaId] = {};
         }
         newAnswers[triviaId][questionId] = isCorrect;
-        return { ...p, answers: newAnswers };
+        
+        let newScore = p.score;
+        if(isCorrect) {
+          newScore += (currentQuestion.points || 10);
+        }
+
+        return { ...p, answers: newAnswers, score: newScore };
     });
 
     if (isCorrect) {
         const points = currentQuestion.points || 10;
-        updateUserScore(username, points);
+        setUsers(prevUsers => 
+          prevUsers.map(u => 
+              u.username === username ? { ...u, score: u.score + points } : u
+          )
+        );
     }
+  }, [trivias, player]);
 
-  }, [trivias, player, updateUserScore]);
-
-  const markTriviaAsCompleted = useCallback((username: string, triviaId: string) => {
-    const playerAnswers = player?.answers;
-    if (!playerAnswers || !playerAnswers[triviaId]) {
-        return;
-    }
-
-    let updatedUserForPlayerState: User | null = null;
+  const finalizeTrivia = useCallback((username: string, triviaId: string) => {
+    let updatedUser: User | null = null;
     
-    setUsers(prevUsers => {
-        return prevUsers.map(u => {
-            if (u.username === username) {
-                const completed = u.completedTrivias || [];
-                if (!completed.includes(triviaId)) {
-                    updatedUserForPlayerState = {
-                        ...u,
-                        completedTrivias: [...completed, triviaId],
-                        answers: { ...(u.answers || {}), [triviaId]: playerAnswers[triviaId] }
-                    };
-                    return updatedUserForPlayerState;
-                }
-            }
+    setUsers(prevUsers =>
+      prevUsers.map(u => {
+        if (u.username === username) {
+          const completed = u.completedTrivias || [];
+          if (completed.includes(triviaId)) {
+            updatedUser = u;
             return u;
-        });
-    });
-    
-    if (updatedUserForPlayerState && player) {
-        _setPlayer({
-            ...player,
-            answers: updatedUserForPlayerState.answers,
-            completedTrivias: updatedUserForPlayerState.completedTrivias,
-        });
+          }
+          const newUser = {
+            ...u,
+            completedTrivias: [...completed, triviaId],
+            answers: player?.answers,
+          };
+          updatedUser = newUser;
+          return newUser;
+        }
+        return u;
+      })
+    );
+
+    if (updatedUser && player) {
+      _setPlayer({
+        ...player,
+        completedTrivias: updatedUser.completedTrivias,
+        answers: updatedUser.answers,
+      });
     }
   }, [player]);
 
@@ -376,7 +383,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     submitAnswer,
     updateLastLogin,
     raffleEnabled, setRaffleEnabled,
-    markTriviaAsCompleted,
+    finalizeTrivia,
     selectRaffleNumber,
     setInitialScore,
     clearPreviousScore,
@@ -398,5 +405,3 @@ export function useGame() {
   }
   return context;
 }
-
-    

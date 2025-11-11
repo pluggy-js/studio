@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 import { Separator } from '../ui/separator';
 
 export function ResultsScreen() {
-  const { player, trivias, setCurrentQuestionIndex, users } = useGame();
+  const { player, trivias, setCurrentQuestionIndex, users, finalizeTrivia } = useGame();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -42,6 +42,13 @@ export function ResultsScreen() {
         return totalScore;
     }, 0);
   }, [triviaResults, trivia]);
+
+  useEffect(() => {
+    if (player && triviaId && triviaResults) {
+      finalizeTrivia(player.username, triviaId);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [triviaId, player, finalizeTrivia]);
 
 
   const handleGoToDashboard = () => {
