@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useMemo } from 'react';
 import { User, Ticket } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function AdminRafflePage() {
   const { users, raffleEnabled, setRaffleEnabled } = useGame();
@@ -78,7 +79,10 @@ export default function AdminRafflePage() {
                     return (
                       <div
                           key={num}
-                          className="flex flex-col items-center justify-center aspect-square border rounded-lg bg-secondary/50 p-2 text-center"
+                          className={cn(
+                            "flex flex-col items-center justify-center aspect-square border rounded-lg bg-secondary/50 p-2 text-center",
+                            userName && "border-green-500 border-2"
+                          )}
                       >
                           <span className="text-lg font-bold">{num}</span>
                           {userName ? (
