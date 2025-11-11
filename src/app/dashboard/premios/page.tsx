@@ -8,9 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import { Coins, ShoppingCart } from 'lucide-react';
+import { Coins } from 'lucide-react';
 import placeholderData from '@/lib/placeholder-images.json';
 import { useGame } from '@/context/GameContext';
 
@@ -49,10 +48,6 @@ export default function PremiosPage() {
                                 <Coins className="h-5 w-5" />
                                 <span>{prize.cost}</span>
                             </div>
-                            <Button className="w-full" disabled={!player || player.score < prize.cost}>
-                                <ShoppingCart className="mr-2 h-4 w-4" />
-                                Canjear
-                            </Button>
                         </CardFooter>
                     </Card>
                 ))}
