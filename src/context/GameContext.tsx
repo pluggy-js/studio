@@ -70,7 +70,9 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
     }
     try {
         const item = window.localStorage.getItem(key);
-        return item ? JSON.parse(item) : fallback;
+        // If the item doesn't exist, return the fallback to ensure initial data is set.
+        if (item === null) return fallback;
+        return JSON.parse(item);
     } catch (error) {
         console.warn(`Error reading localStorage key “${key}”:`, error);
         return fallback;
