@@ -17,7 +17,8 @@ export function GameScreen() {
     setCurrentQuestionIndex,
     submitAnswer,
     player,
-    setPlayer
+    setPlayer,
+    markTriviaAsCompleted,
   } = useGame();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -84,10 +85,12 @@ export function GameScreen() {
   };
 
   const goToNextQuestion = () => {
-    if (activeTrivia && currentQuestionIndex < activeTrivia.questions.length - 1) {
-      setCurrentQuestionIndex(prevIndex => prevIndex + 1);
-    } else {
+    if (activeTrivia && player && triviaId && currentQuestionIndex >= activeTrivia.questions.length - 1) {
+      // This is the last question, mark as completed before showing results
+      markTriviaAsCompleted(player.username, triviaId);
       router.push('/results');
+    } else {
+      setCurrentQuestionIndex(prevIndex => prevIndex + 1);
     }
   };
 

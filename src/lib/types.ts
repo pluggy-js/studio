@@ -18,6 +18,7 @@ export type User = {
     role: 'user' | 'admin';
     score: number;
     lastLogin: string | null;
+    completedTrivias?: string[];
 };
 
 export type Player = {

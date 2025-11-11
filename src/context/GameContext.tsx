@@ -5,10 +5,10 @@ import { createContext, useContext, useState, ReactNode, Dispatch, SetStateActio
 import type { User, Question, Player, Trivia } from '@/lib/types';
 
 const initialUsers: User[] = [
-  { username: 'juan', password: '123', role: 'user', score: 300, lastLogin: null },
-  { username: 'maria', password: '123', role: 'user', score: 150, lastLogin: null },
-  { username: 'pedro', password: '123', role: 'user', score: 50, lastLogin: null },
-  { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null },
+  { username: 'juan', password: '123', role: 'user', score: 300, lastLogin: null, completedTrivias: [] },
+  { username: 'maria', password: '123', role: 'user', score: 150, lastLogin: null, completedTrivias: [] },
+  { username: 'pedro', password: '123', role: 'user', score: 50, lastLogin: null, completedTrivias: [] },
+  { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [] },
 ];
 
 const initialTrivias: Trivia[] = [
@@ -58,6 +58,7 @@ interface GameContextType {
   updateLastLogin: (username: string) => void;
   raffleEnabled: boolean;
   setRaffleEnabled: Dispatch<SetStateAction<boolean>>;
+  markTriviaAsCompleted: (username: string, triviaId: string) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -125,7 +126,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         return prevUsers;
       }
       success = true;
-      return [...prevUsers, user];
+      return [...prevUsers, { ...user, completedTrivias: [] }];
     });
     return success;
   }, []);
@@ -157,6 +158,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
   }, [trivias, currentQuestionIndex, player, updateUserScore]);
 
+  const markTriviaAsCompleted = useCallback((username: string, triviaId: string) => {
+    setUsers(prevUsers =>
+      prevUsers.map(u => {
+        if (u.username === username) {
+          const completed = u.completedTrivias || [];
+          if (!completed.includes(triviaId)) {
+            return { ...u, completedTrivias: [...completed, triviaId] };
+          }
+        }
+        return u;
+      })
+    );
+  }, []);
+
   return (
     <GameContext.Provider value={{ 
         activeTriviaIds, setActiveTriviaIds,
@@ -167,6 +182,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         submitAnswer,
         updateLastLogin,
         raffleEnabled, setRaffleEnabled,
+        markTriviaAsCompleted,
     }}>
       {children}
     </GameContext.Provider>

@@ -12,10 +12,11 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Play } from 'lucide-react';
+import { useMemo } from 'react';
+import type { User } from '@/lib/types';
 
 export default function DashboardGamesPage() {
-  const { player, trivias, activeTriviaIds, setCurrentQuestionIndex } =
-    useGame();
+  const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex } = useGame();
   const router = useRouter();
 
   const handlePlay = (triviaId: string) => {
@@ -26,6 +27,11 @@ export default function DashboardGamesPage() {
 
   const activeTrivias = trivias.filter(t => activeTriviaIds.includes(t.id));
 
+  const currentUser = useMemo((): User | undefined => {
+    if (!player) return undefined;
+    return users.find(u => u.username === player.username);
+  }, [player, users]);
+
   return (
     <div>
         <div className="mb-6">
@@ -35,25 +41,38 @@ export default function DashboardGamesPage() {
 
         {activeTrivias.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {activeTrivias.map(trivia => (
-                <Card key={trivia.id}>
-                <CardHeader>
-                    <CardTitle>{trivia.name}</CardTitle>
-                    <CardDescription>{trivia.questions.length} preguntas</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm font-semibold text-green-600 dark:text-green-400">
-                    ¡Esta trivia está activa ahora mismo!
-                    </p>
-                </CardContent>
-                <CardFooter>
-                    <Button onClick={() => handlePlay(trivia.id)} className="w-full">
-                    <Play className="mr-2 h-4 w-4" />
-                    Jugar Trivia
-                    </Button>
-                </CardFooter>
-                </Card>
-            ))}
+            {activeTrivias.map(trivia => {
+                const isCompleted = currentUser?.completedTrivias?.includes(trivia.id);
+                return (
+                    <Card key={trivia.id} className={isCompleted ? 'bg-muted/70' : ''}>
+                        <CardHeader>
+                            <CardTitle>{trivia.name}</CardTitle>
+                            <CardDescription>{trivia.questions.length} preguntas</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {isCompleted ? (
+                                <p className="text-sm font-semibold text-muted-foreground">
+                                    Ya completaste esta trivia.
+                                </p>
+                            ) : (
+                                <p className="text-sm font-semibold text-green-600 dark:text-green-400">
+                                ¡Esta trivia está activa ahora mismo!
+                                </p>
+                            )}
+                        </CardContent>
+                        <CardFooter>
+                            <Button 
+                                onClick={() => handlePlay(trivia.id)} 
+                                className="w-full"
+                                disabled={isCompleted}
+                            >
+                            <Play className="mr-2 h-4 w-4" />
+                            {isCompleted ? 'Trivia Completada' : 'Jugar Trivia'}
+                            </Button>
+                        </CardFooter>
+                    </Card>
+                )
+            })}
             </div>
         ) : (
             <div className="text-center py-12 px-6 bg-card rounded-lg shadow-sm">
