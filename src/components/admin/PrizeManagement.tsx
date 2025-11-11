@@ -113,7 +113,7 @@ export function PrizeManagement() {
                               />
                          </div>
                       </CardHeader>
-                      <CardContent className="p-4 flex-grow">
+                      <CardContent className="p-4 flex-grow flex flex-col">
                           <CardTitle className="text-base">{prize.alt}</CardTitle>
                            <div className="flex items-center gap-2 font-bold text-base text-primary my-2">
                                 <Coins className="h-4 w-4" />
