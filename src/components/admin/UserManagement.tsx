@@ -21,7 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -40,38 +40,41 @@ const formatLastLogin = (date: string | null) => {
     return formatDistanceToNow(new Date(date), { addSuffix: true, locale: es });
 };
 
-const AddCoinsForm = ({ username }: { username: string }) => {
+const ManageCoinsForm = ({ username }: { username: string }) => {
     const { updateUserScore } = useGame();
-    const [amount, setAmount] = useState(0);
+    const [amount, setAmount] = useState<number | ''>('');
 
-    const handleAddCoins = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (amount > 0) {
-            updateUserScore(username, amount);
-            setAmount(0);
+    const handleUpdateCoins = (operation: 'add' | 'subtract') => {
+        const value = Number(amount);
+        if (value > 0) {
+            updateUserScore(username, operation === 'add' ? value : -value);
+            setAmount('');
         }
     };
 
     return (
-        <form onSubmit={handleAddCoins} className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
             <Input
                 type="number"
-                value={amount || ''}
-                onChange={(e) => setAmount(parseInt(e.target.value, 10))}
+                value={amount}
+                onChange={(e) => setAmount(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
                 className="h-8 w-24"
                 placeholder="Puntos"
+                min="1"
             />
-            <Button type="submit" size="sm" className="h-8">
-                <Coins className="mr-1 h-4 w-4" />
+            <Button type="button" size="sm" className="h-8" onClick={() => handleUpdateCoins('add')} disabled={!amount}>
                 Añadir
             </Button>
-        </form>
+            <Button type="button" variant="destructive" size="sm" className="h-8" onClick={() => handleUpdateCoins('subtract')} disabled={!amount}>
+                Quitar
+            </Button>
+        </div>
     );
 };
 
 
 export function UserManagement() {
-  const { users, addUser, deleteUser } = useGame();
+  const { users, addUser, deleteUser, resetUserPassword } = useGame();
   const [error, setError] = useState<string | null>(null);
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<NewUserFormValues>({
@@ -98,6 +101,13 @@ export function UserManagement() {
   const handleDeleteUser = (username: string) => {
     if (window.confirm(`¿Estás seguro que deseas eliminar al usuario '${username}'?`)) {
         deleteUser(username);
+    }
+  }
+
+  const handleResetPassword = (username: string) => {
+    if (window.confirm(`¿Estás seguro que deseas restablecer la contraseña de '${username}' a "123"?`)) {
+        resetUserPassword(username);
+        alert(`La contraseña de ${username} ha sido restablecida.`);
     }
   }
   
@@ -134,10 +144,10 @@ export function UserManagement() {
                 <div className="flex justify-between items-center">
                     <CardTitle className="flex items-center gap-2"><Users/> Todos los Usuarios</CardTitle>
                     <span className="text-sm text-muted-foreground font-medium">
-                        {activeUsersCount} activos
+                        {activeUsersCount} / {userList.length} activos
                     </span>
                 </div>
-                <CardDescription>Lista de todos los usuarios registrados en el sistema ({userList.length} en total).</CardDescription>
+                <CardDescription>Lista de todos los usuarios registrados en el sistema.</CardDescription>
             </CardHeader>
             <CardContent>
                 {/* Mobile View */}
@@ -145,37 +155,38 @@ export function UserManagement() {
                     {userList.length > 0 ? (
                         userList.map((user) => (
                             <Card key={user.username} className="p-4">
-                                <div className="flex justify-between items-start">
-                                    <p className="font-bold text-lg">{user.username}</p>
-                                    {user.role !== 'admin' && (
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="text-destructive hover:text-destructive h-8 w-8 -mt-2 -mr-2"
-                                            onClick={() => handleDeleteUser(user.username)}
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    )}
-                                </div>
+                                <p className="font-bold text-lg">{user.username}</p>
                                 <Separator className="my-2" />
                                 <div className="space-y-3 text-sm">
                                     <div className="flex justify-between">
                                         <span className="text-muted-foreground">EDSACoins:</span>
-                                        <span className="font-medium">{user.score}</span>
+                                        <span className="font-medium flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <span className="text-muted-foreground">Última Sesión:</span>
                                         <span className="font-medium">{formatLastLogin(user.lastLogin)}</span>
                                     </div>
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Rol:</span>
-                                        <span className="font-medium">{user.role}</span>
-                                    </div>
                                     <div className="flex flex-col items-start gap-2 pt-2">
-                                        <span className="text-muted-foreground">Añadir EDSACoins:</span>
-                                        <AddCoinsForm username={user.username} />
+                                        <span className="text-muted-foreground font-semibold">Gestionar Puntos:</span>
+                                        <ManageCoinsForm username={user.username} />
                                     </div>
+                                </div>
+                                <Separator className="my-3" />
+                                <div className="flex items-center justify-end gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handleResetPassword(user.username)}
+                                    >
+                                        <KeyRound className="h-4 w-4"/>
+                                    </Button>
+                                    <Button
+                                        variant="destructive"
+                                        size="sm"
+                                        onClick={() => handleDeleteUser(user.username)}
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
                                 </div>
                             </Card>
                         ))
@@ -192,9 +203,8 @@ export function UserManagement() {
                                 <TableHead>Usuario</TableHead>
                                 <TableHead>EDSACoins</TableHead>
                                 <TableHead>Última Sesión</TableHead>
-                                <TableHead>Rol</TableHead>
-                                <TableHead className="w-[250px]">Añadir EDSACoins</TableHead>
-                                <TableHead className="w-[100px] text-right">Acciones</TableHead>
+                                <TableHead className="w-[300px]">Gestionar Puntos</TableHead>
+                                <TableHead className="text-right">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -202,29 +212,39 @@ export function UserManagement() {
                                 userList.map((user) => (
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.username}</TableCell>
-                                        <TableCell>{user.score}</TableCell>
+                                        <TableCell className="flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</TableCell>
                                         <TableCell>{formatLastLogin(user.lastLogin)}</TableCell>
-                                        <TableCell>{user.role}</TableCell>
                                         <TableCell>
-                                            <AddCoinsForm username={user.username} />
+                                            <ManageCoinsForm username={user.username} />
                                         </TableCell>
                                         <TableCell className="text-right">
                                             {user.role !== 'admin' && (
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="text-destructive hover:text-destructive"
-                                                    onClick={() => handleDeleteUser(user.username)}
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </Button>
+                                                <div className="flex gap-1 justify-end">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() => handleResetPassword(user.username)}
+                                                        title="Restablecer contraseña"
+                                                    >
+                                                        <KeyRound className="h-4 w-4" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() => handleDeleteUser(user.username)}
+                                                        title="Eliminar usuario"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
                                             )}
                                         </TableCell>
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="h-24 text-center">
+                                    <TableCell colSpan={5} className="h-24 text-center">
                                         No hay usuarios registrados.
                                     </TableCell>
                                 </TableRow>

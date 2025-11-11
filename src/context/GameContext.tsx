@@ -55,6 +55,7 @@ interface GameContextType {
   addUser: (user: User) => boolean;
   deleteUser: (username: string) => void;
   updateUserScore: (username: string, amount: number) => void;
+  resetUserPassword: (username: string) => void;
   player: Player | null;
   setPlayer: (player: Player | null) => void;
   trivias: Trivia[];
@@ -82,6 +83,14 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
         const item = window.localStorage.getItem(key);
         if (item === null) {
             return fallback;
+        }
+        // Special handling for initial users to ensure admin exists.
+        if (key === USERS_STORAGE_KEY) {
+            const parsedUsers = JSON.parse(item) as User[];
+            if (!parsedUsers.some(u => u.username === 'admin')) {
+                return fallback;
+            }
+            return parsedUsers as T;
         }
         return JSON.parse(item);
     } catch (error) {
@@ -114,12 +123,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [trivias]);
 
   useEffect(() => {
-    // On initial load, ensure admin user exists.
-    const hasAdmin = users.some(u => u.username === 'admin' && u.password === 'admin');
-    if (!hasAdmin) {
-       const otherUsers = users.filter(u => u.username !== 'admin');
-       setUsers([...otherUsers, { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {} }]);
-    }
     setToStorage(USERS_STORAGE_KEY, users);
   }, [users]);
   
@@ -159,6 +162,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const updateLastLogin = useCallback((username: string) => {
+    setUsers(prevUsers => 
+      prevUsers.map(u => 
+        u.username === username ? { ...u, lastLogin: new Date().toISOString() } : u
+      )
+    );
+  }, []);
+
   const setPlayer = useCallback((player: Player | null) => {
     if (player === null) {
       _setPlayer(null);
@@ -178,15 +189,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     } else {
         _setPlayer(player);
     }
-  }, [users]);
-
-  const updateLastLogin = useCallback((username: string) => {
-    setUsers(prevUsers => 
-      prevUsers.map(u => 
-        u.username === username ? { ...u, lastLogin: new Date().toISOString() } : u
-      )
-    );
-  }, []);
+  }, [users, updateLastLogin]);
 
   const addUser = useCallback((user: User): boolean => {
     let success = false;
@@ -208,15 +211,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const updateUserScore = useCallback((username: string, amount: number) => {
       setUsers(prevUsers => 
           prevUsers.map(u => 
-              u.username === username ? { ...u, score: u.score + amount } : u
+              u.username === username ? { ...u, score: Math.max(0, u.score + amount) } : u // Prevent negative scores
           )
       );
-      // Also update player state if it's the current player
       _setPlayer(prevPlayer => 
         (prevPlayer && prevPlayer.username === username) 
-          ? { ...prevPlayer, score: prevPlayer.score + amount } 
+          ? { ...prevPlayer, score: Math.max(0, prevPlayer.score + amount) } 
           : prevPlayer
       );
+  }, []);
+
+  const resetUserPassword = useCallback((username: string) => {
+    setUsers(prevUsers =>
+      prevUsers.map(u =>
+        u.username === username ? { ...u, password: "123" } : u
+      )
+    );
   }, []);
 
   const submitAnswer = useCallback((username: string, triviaId: string, questionId: string, answer: string | null) => {
@@ -270,7 +280,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       })
     );
       
-    // Also update the player state to have the latest answers available for the results screen
     if (updatedUser) {
         _setPlayer(p => p ? { ...p, answers: updatedUser!.answers } : null);
     }
@@ -279,7 +288,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const value = {
     activeTriviaIds, setActiveTriviaIds,
-    users, setUsers, addUser, deleteUser, updateUserScore,
+    users, setUsers, addUser, deleteUser, updateUserScore, resetUserPassword,
     player, setPlayer,
     trivias, setTrivias,
     prizes, setPrizes,
