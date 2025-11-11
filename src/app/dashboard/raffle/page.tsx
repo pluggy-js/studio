@@ -11,13 +11,16 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Ticket } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 
-const TOTAL_NUMBERS = 100;
 
 export default function RafflePage() {
-  const { raffleEnabled, player } = useGame();
+  const { raffleEnabled, users } = useGame();
   const [selectedNumber, setSelectedNumber] = useState<number | null>(null);
+
+  const activeUsersCount = useMemo(() => {
+    return users.filter(user => user.role === 'user' && user.lastLogin !== null).length;
+  }, [users]);
 
   // This would come from context/state in a real app
   const takenNumbers = [5, 23, 58, 77]; 
@@ -55,7 +58,7 @@ export default function RafflePage() {
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-10 lg:grid-cols-10 gap-2">
-                    {Array.from({ length: TOTAL_NUMBERS }, (_, i) => i + 1).map(num => {
+                    {Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
                         const isTaken = takenNumbers.includes(num);
                         const isSelected = selectedNumber === num;
                         return (
@@ -71,6 +74,11 @@ export default function RafflePage() {
                         )
                     })}
                 </div>
+                 {activeUsersCount === 0 && (
+                    <p className="text-center text-muted-foreground py-8">
+                        No hay usuarios activos para mostrar en el sorteo.
+                    </p>
+                )}
             </CardContent>
             <CardContent>
                 <Button className="w-full" disabled={!selectedNumber}>
