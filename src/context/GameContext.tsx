@@ -209,22 +209,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const deleteUser = useCallback((username: string) => {
     setUsers(prevUsers => {
-        // Filter out the user to be deleted
         const updatedUsers = prevUsers.filter(user => user.username !== username);
-
-        // Recalculate the number of active users
         const newActiveUsersCount = updatedUsers.filter(u => u.role === 'user' && u.lastLogin !== null).length;
 
-        // Check if any remaining user has a raffle number that is now out of bounds
         const finalUsers = updatedUsers.map(user => {
             if (user.raffleNumber && user.raffleNumber > newActiveUsersCount) {
-                // This user's number is now invalid, so reset it
                 return { ...user, raffleNumber: null };
             }
             return user;
         });
 
-        // Also check if the current player is affected
         _setPlayer(p => {
             if (p && p.raffleNumber && p.raffleNumber > newActiveUsersCount) {
                 return { ...p, raffleNumber: null };
@@ -310,34 +304,43 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const markTriviaAsCompleted = useCallback((username: string, triviaId: string) => {
     const playerAnswers = player?.answers;
-    if (!playerAnswers || !playerAnswers[triviaId]) return;
-
-    let updatedUser: User | undefined;
-
-    setUsers(prevUsers =>
-      prevUsers.map(u => {
-        if (u.username === username) {
-          const completed = u.completedTrivias || [];
-          const userAnswers = u.answers || {};
-          
-          if (!completed.includes(triviaId)) {
-            updatedUser = { 
-                ...u, 
-                completedTrivias: [...completed, triviaId],
-                answers: { ...userAnswers, [triviaId]: playerAnswers[triviaId] }
-            };
-            return updatedUser;
-          }
-        }
-        return u;
-      })
-    );
-      
-    if (updatedUser) {
-        _setPlayer(p => p ? { ...p, answers: updatedUser!.answers } : null);
+    if (!playerAnswers || !playerAnswers[triviaId]) {
+        return;
     }
 
+    let updatedUser: User | undefined;
+    
+    setUsers(prevUsers => {
+        const newUsers = prevUsers.map(u => {
+            if (u.username === username) {
+                const completed = u.completedTrivias || [];
+                if (!completed.includes(triviaId)) {
+                    updatedUser = {
+                        ...u,
+                        completedTrivias: [...completed, triviaId],
+                        answers: { ...(u.answers || {}), [triviaId]: playerAnswers[triviaId] }
+                    };
+                    return updatedUser;
+                }
+            }
+            return u;
+        });
+        
+        // If an update happened, also update the player state
+        if (updatedUser) {
+            _setPlayer(p => {
+                if (!p || !updatedUser) return p;
+                return {
+                    ...p,
+                    answers: updatedUser.answers,
+                };
+            });
+        }
+        
+        return newUsers;
+    });
   }, [player]);
+
 
   const resetRaffle = useCallback(() => {
     setUsers(prevUsers =>
@@ -398,3 +401,5 @@ export function useGame() {
   }
   return context;
 }
+
+    
