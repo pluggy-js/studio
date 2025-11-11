@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -21,7 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -76,6 +76,7 @@ const ManageCoinsForm = ({ username }: { username: string }) => {
 export function UserManagement() {
   const { users, addUser, deleteUser, resetUserPassword } = useGame();
   const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<NewUserFormValues>({
     resolver: zodResolver(newUserSchema),
@@ -111,8 +112,15 @@ export function UserManagement() {
     }
   }
   
-  const activeUsersCount = users.filter(user => user.lastLogin !== null).length;
-  const userList = users.filter(user => user.role === 'user');
+  const filteredUsers = useMemo(() => {
+    return users
+      .filter(user => user.role === 'user')
+      .filter(user => user.username.toLowerCase().startsWith(searchTerm.toLowerCase()));
+  }, [users, searchTerm]);
+  
+  const activeUsersCount = users.filter(user => user.role === 'user' && user.lastLogin !== null).length;
+  const totalUsersCount = users.filter(user => user.role === 'user').length;
+
 
   return (
     <div className="container mx-auto grid gap-8">
@@ -141,10 +149,26 @@ export function UserManagement() {
         
         <Card>
             <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Search /> Buscar Usuario</CardTitle>
+                <CardDescription>
+                    Filtra la lista de usuarios por su nombre de usuario.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Input 
+                    placeholder="Escribe un nombre de usuario para buscar..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
                 <div className="flex justify-between items-center">
                     <CardTitle className="flex items-center gap-2"><Users/> Todos los Usuarios</CardTitle>
                     <span className="text-sm text-muted-foreground font-medium">
-                        {activeUsersCount} / {userList.length} activos
+                        {activeUsersCount} / {totalUsersCount} activos
                     </span>
                 </div>
                 <CardDescription>Lista de todos los usuarios registrados en el sistema.</CardDescription>
@@ -152,8 +176,8 @@ export function UserManagement() {
             <CardContent>
                 {/* Mobile View */}
                 <div className="md:hidden space-y-4">
-                    {userList.length > 0 ? (
-                        userList.map((user) => (
+                    {filteredUsers.length > 0 ? (
+                        filteredUsers.map((user) => (
                             <Card key={user.username} className="p-4">
                                 <p className="font-bold text-lg">{user.username}</p>
                                 <Separator className="my-2" />
@@ -191,7 +215,7 @@ export function UserManagement() {
                             </Card>
                         ))
                     ) : (
-                         <p className="text-center text-muted-foreground py-8">No hay usuarios registrados.</p>
+                         <p className="text-center text-muted-foreground py-8">No se encontraron usuarios.</p>
                     )}
                 </div>
 
@@ -208,8 +232,8 @@ export function UserManagement() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {userList.length > 0 ? (
-                                userList.map((user) => (
+                            {filteredUsers.length > 0 ? (
+                                filteredUsers.map((user) => (
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell className="flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</TableCell>
@@ -245,7 +269,7 @@ export function UserManagement() {
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={5} className="h-24 text-center">
-                                        No hay usuarios registrados.
+                                        No se encontraron usuarios con ese nombre.
                                     </TableCell>
                                 </TableRow>
                             )}
