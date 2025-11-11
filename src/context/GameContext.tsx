@@ -60,6 +60,8 @@ interface GameContextType {
   raffleEnabled: boolean;
   setRaffleEnabled: Dispatch<SetStateAction<boolean>>;
   markTriviaAsCompleted: (username: string, triviaId: string) => void;
+  setInitialScore: () => void;
+  clearPreviousScore: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -70,8 +72,11 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
     }
     try {
         const item = window.localStorage.getItem(key);
-        // If the item doesn't exist, return the fallback to ensure initial data is set.
-        if (item === null) return fallback;
+        // If the item doesn't exist, use fallback, which sets initial data.
+        if (item === null) {
+            setToStorage(key, fallback); // Set initial data if not present
+            return fallback;
+        }
         return JSON.parse(item);
     } catch (error) {
         console.warn(`Error reading localStorage key “${key}”:`, error);
@@ -118,28 +123,33 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [raffleEnabled]);
 
   const setCurrentQuestionIndex = (value: number | ((prevState: number) => number)) => {
-    const isFunction = typeof value === 'function';
-    const nextIndex = isFunction ? value(currentQuestionIndex) : value;
-
-    if (currentQuestionIndex !== 0 && nextIndex === 0) {
-      // Game is resetting, clear temporary answers from player
-      _setPlayer(p => {
+    _setCurrentQuestionIndex(value);
+  };
+  
+  const setInitialScore = () => {
+    _setPlayer(p => {
         if (!p) return null;
-        const { answers, ...rest } = p;
-        const newPlayer = { ...rest, answers: { ...answers } };
-        // We don't clear the trivia-specific answers here anymore,
-        // but ensure the object exists.
-        return newPlayer;
-      });
-    }
+        return { ...p, previousScore: p.score };
+    });
+  };
 
-    _setCurrentQuestionIndex(nextIndex);
+  const clearPreviousScore = () => {
+    _setPlayer(p => {
+        if (!p || p.previousScore === undefined) return p;
+        const { previousScore, ...rest } = p;
+        return rest;
+    });
   };
 
   const setPlayer = (player: Player | null) => {
     const userProfile = users.find(u => u.username === player?.username);
     if(player && userProfile) {
-        const playerWithAnswers = { ...player, score: userProfile.score, answers: userProfile.answers || {} };
+        const playerWithAnswers = { 
+            ...player, 
+            score: userProfile.score, 
+            answers: userProfile.answers || {},
+            previousScore: player.previousScore // Preserve previous score if it exists
+        };
         _setPlayer(playerWithAnswers);
         updateLastLogin(player.username);
     } else {
@@ -178,7 +188,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
               u.username === username ? { ...u, score: u.score + amount } : u
           )
       );
-       // Also update player score if they are the one being updated
       if (player && player.username === username) {
         _setPlayer(prevPlayer => prevPlayer ? { ...prevPlayer, score: prevPlayer.score + amount } : null);
       }
@@ -242,6 +251,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
         updateLastLogin,
         raffleEnabled, setRaffleEnabled,
         markTriviaAsCompleted,
+        setInitialScore,
+        clearPreviousScore
     }}>
       {children}
     </GameContext.Provider>

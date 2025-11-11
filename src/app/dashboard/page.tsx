@@ -13,16 +13,19 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Play, BarChart2 } from 'lucide-react';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { User } from '@/lib/types';
 import { Coins } from 'lucide-react';
+import { AnimatedCounter } from '@/components/ui/animated-counter';
+
 
 export default function DashboardHomePage() {
-  const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex } = useGame();
+  const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex, setInitialScore, clearPreviousScore } = useGame();
   const router = useRouter();
 
   const handlePlay = (triviaId: string) => {
     if (!player) return;
+    setInitialScore();
     setCurrentQuestionIndex(0);
     router.push(`/game?user=${player.username}&triviaId=${triviaId}`);
   };
@@ -30,6 +33,18 @@ export default function DashboardHomePage() {
   const handleViewResults = (triviaId: string) => {
     router.push(`/results?triviaId=${triviaId}`);
   };
+  
+  useEffect(() => {
+    // Clear the previous score after a short delay to allow animation to complete
+    // and prevent re-animating on re-renders.
+    if (player?.previousScore !== undefined) {
+      const timer = setTimeout(() => {
+        clearPreviousScore();
+      }, 2000); // Duration should be slightly longer than animation
+      return () => clearTimeout(timer);
+    }
+  }, [player, clearPreviousScore]);
+
 
   const activeTrivias = trivias.filter(t => activeTriviaIds.includes(t.id));
 
@@ -41,6 +56,9 @@ export default function DashboardHomePage() {
   if (!player) {
     return null;
   }
+  
+  const fromScore = player.previousScore ?? player.score;
+  const toScore = player.score;
 
   return (
     <div className="grid gap-8">
@@ -53,7 +71,9 @@ export default function DashboardHomePage() {
               <p className="text-muted-foreground">Tus EDSACoins</p>
               <div className="flex items-center gap-2">
                 <Coins className="h-8 w-8 text-primary" />
-                <p className="text-4xl font-bold">{player.score}</p>
+                <p className="text-4xl font-bold">
+                    <AnimatedCounter from={fromScore} to={toScore} />
+                </p>
               </div>
           </CardContent>
       </Card>

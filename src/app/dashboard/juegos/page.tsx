@@ -17,11 +17,12 @@ import { useMemo } from 'react';
 import type { User } from '@/lib/types';
 
 export default function DashboardGamesPage() {
-  const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex } = useGame();
+  const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex, setInitialScore } = useGame();
   const router = useRouter();
 
   const handlePlay = (triviaId: string) => {
     if (!player) return;
+    setInitialScore();
     setCurrentQuestionIndex(0);
     router.push(`/game?user=${player.username}&triviaId=${triviaId}`);
   };

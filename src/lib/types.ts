@@ -33,6 +33,7 @@ export type Player = {
     username: string;
     score: number;
     answers?: UserAnswers;
+    previousScore?: number;
 };
 
 export type Prize = {
