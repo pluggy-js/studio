@@ -1,12 +1,30 @@
 
 'use client';
 
-import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar } from '@/components/ui/sidebar';
 import { LayoutDashboard, Users, LogOut, Gamepad2, Gift, UserPlus } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { useEffect } from 'react';
+
+const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
+    const { setOpenMobile, isMobile } = useSidebar();
+
+    const handleClick = () => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+    };
+
+    return (
+        <Link href={href} onClick={handleClick}>
+            {children}
+        </Link>
+    );
+};
+
 
 export default function AdminLayout({
   children,
@@ -16,8 +34,6 @@ export default function AdminLayout({
   const router = useRouter();
 
   const handleLogout = () => {
-    // En una aplicación real, aquí invalidarías la sesión del servidor.
-    // Por ahora, simplemente redirigimos al login.
     router.push('/');
   };
 
@@ -35,34 +51,34 @@ export default function AdminLayout({
           <SidebarMenu className="flex-1 p-2">
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link href="/admin">
+                <NavLink href="/admin">
                   <LayoutDashboard />
                   Dashboard
-                </Link>
+                </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link href="/admin/juegos">
+                <NavLink href="/admin/juegos">
                   <Gamepad2 />
                   Juegos
-                </Link>
+                </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link href="/admin/usuarios">
+                <NavLink href="/admin/usuarios">
                   <Users />
                   Usuarios
-                </Link>
+                </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link href="/admin/premios">
+                <NavLink href="/admin/premios">
                   <Gift />
                   Premios
-                </Link>
+                </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

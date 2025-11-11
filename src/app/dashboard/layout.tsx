@@ -15,7 +15,24 @@ import {
 import { Button } from '@/components/ui/button';
 import { useGame } from '@/context/GameContext';
 import { Logo } from '@/components/Logo';
-import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar } from '@/components/ui/sidebar';
+
+const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
+    const { setOpenMobile, isMobile } = useSidebar();
+
+    const handleClick = () => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+    };
+
+    return (
+        <Link href={href} onClick={handleClick}>
+            {children}
+        </Link>
+    );
+};
+
 
 export default function DashboardLayout({
   children,
@@ -61,10 +78,10 @@ export default function DashboardLayout({
                  {navItems.map(item => (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton asChild variant={pathname === item.href ? 'secondary' : 'ghost'}>
-                        <Link href={item.href}>
+                        <NavLink href={item.href}>
                           <item.icon className="mr-2 h-4 w-4" />
                           {item.label}
-                        </Link>
+                        </NavLink>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}

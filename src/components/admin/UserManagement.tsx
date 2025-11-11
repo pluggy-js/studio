@@ -27,6 +27,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { Separator } from "@/components/ui/separator";
 
 const newUserSchema = z.object({
     username: z.string().min(1, { message: 'El nombre de usuario es requerido' }),
@@ -101,6 +102,7 @@ export function UserManagement() {
   }
   
   const activeUsersCount = users.filter(user => user.lastLogin !== null).length;
+  const userList = users.filter(user => user.role === 'user');
 
   return (
     <div className="container mx-auto grid gap-8">
@@ -135,10 +137,55 @@ export function UserManagement() {
                         {activeUsersCount} activos
                     </span>
                 </div>
-                <CardDescription>Lista de todos los usuarios registrados en el sistema ({users.filter(u => u.role === 'user').length} en total).</CardDescription>
+                <CardDescription>Lista de todos los usuarios registrados en el sistema ({userList.length} en total).</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="rounded-md border">
+                {/* Mobile View */}
+                <div className="md:hidden space-y-4">
+                    {userList.length > 0 ? (
+                        userList.map((user) => (
+                            <Card key={user.username} className="p-4">
+                                <div className="flex justify-between items-start">
+                                    <p className="font-bold text-lg">{user.username}</p>
+                                    {user.role !== 'admin' && (
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="text-destructive hover:text-destructive h-8 w-8 -mt-2 -mr-2"
+                                            onClick={() => handleDeleteUser(user.username)}
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    )}
+                                </div>
+                                <Separator className="my-2" />
+                                <div className="space-y-3 text-sm">
+                                    <div className="flex justify-between">
+                                        <span className="text-muted-foreground">EDSACoins:</span>
+                                        <span className="font-medium">{user.score}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-muted-foreground">Última Sesión:</span>
+                                        <span className="font-medium">{formatLastLogin(user.lastLogin)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-muted-foreground">Rol:</span>
+                                        <span className="font-medium">{user.role}</span>
+                                    </div>
+                                    <div className="flex flex-col items-start gap-2 pt-2">
+                                        <span className="text-muted-foreground">Añadir EDSACoins:</span>
+                                        <AddCoinsForm username={user.username} />
+                                    </div>
+                                </div>
+                            </Card>
+                        ))
+                    ) : (
+                         <p className="text-center text-muted-foreground py-8">No hay usuarios registrados.</p>
+                    )}
+                </div>
+
+                {/* Desktop View */}
+                <div className="hidden md:block rounded-md border">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -151,8 +198,8 @@ export function UserManagement() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {users.length > 0 ? (
-                                users.filter(user => user.role === 'user').map((user) => (
+                            {userList.length > 0 ? (
+                                userList.map((user) => (
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell>{user.score}</TableCell>
