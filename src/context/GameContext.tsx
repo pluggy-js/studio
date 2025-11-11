@@ -59,7 +59,7 @@ interface GameContextType {
   updateLastLogin: (username: string) => void;
   raffleEnabled: boolean;
   setRaffleEnabled: Dispatch<SetStateAction<boolean>>;
-  markTriviaAsCompleted: (username: string, triviaId: string, answers: UserAnswers) => void;
+  markTriviaAsCompleted: (username: string, triviaId: string) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -121,7 +121,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
     if (currentQuestionIndex !== 0 && nextIndex === 0) {
       // Game is resetting, clear temporary answers from player
-      _setPlayer(p => p ? { ...p, answers: {} } : null);
+      _setPlayer(p => {
+        if (!p) return null;
+        const { answers, ...rest } = p;
+        const newPlayer = { ...rest, answers: { ...answers } };
+        // We don't clear the trivia-specific answers here anymore,
+        // but ensure the object exists.
+        return newPlayer;
+      });
     }
 
     _setCurrentQuestionIndex(nextIndex);
@@ -130,7 +137,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const setPlayer = (player: Player | null) => {
     const userProfile = users.find(u => u.username === player?.username);
     if(player && userProfile) {
-        const playerWithAnswers = { ...player, answers: userProfile.answers || {} };
+        const playerWithAnswers = { ...player, score: userProfile.score, answers: userProfile.answers || {} };
         _setPlayer(playerWithAnswers);
         updateLastLogin(player.username);
     } else {
@@ -199,7 +206,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   }, [trivias, player, updateUserScore]);
 
-  const markTriviaAsCompleted = useCallback((username: string, triviaId: string, currentAnswers: UserAnswers) => {
+  const markTriviaAsCompleted = useCallback((username: string, triviaId: string) => {
+    const playerAnswers = player?.answers;
+    if (!playerAnswers) return;
+
     setUsers(prevUsers =>
       prevUsers.map(u => {
         if (u.username === username) {
@@ -210,14 +220,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
             return { 
                 ...u, 
                 completedTrivias: [...completed, triviaId],
-                answers: { ...userAnswers, ...currentAnswers }
+                answers: { ...userAnswers, [triviaId]: playerAnswers[triviaId] }
             };
           }
         }
         return u;
       })
     );
-  }, []);
+  }, [player]);
 
   return (
     <GameContext.Provider value={{ 

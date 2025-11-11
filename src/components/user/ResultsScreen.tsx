@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Trophy, Home, CheckCircle2, XCircle } from 'lucide-react';
+import { Trophy, Home, CheckCircle2, XCircle, Coins } from 'lucide-react';
 import { generateUniqueQRCode } from '@/ai/flows/generate-unique-qr-codes';
 import Image from 'next/image';
 import { Skeleton } from '../ui/skeleton';
@@ -72,7 +72,7 @@ export function ResultsScreen() {
     );
   }
   
-  const answerResults = currentUser.answers?.[triviaId || ''] || {};
+  const triviaResults = currentUser.answers?.[triviaId || ''];
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4 dark:bg-gray-900">
@@ -89,11 +89,11 @@ export function ResultsScreen() {
         <CardContent className="space-y-6">
           <div className="space-y-2">
             <p className="text-muted-foreground">Tu Puntuación Final</p>
-            <p className="text-5xl font-bold text-primary">{player.score}</p>
+            <p className="text-5xl font-bold text-primary">{currentUser.score}</p>
             <p className="font-semibold">EDSACoins</p>
           </div>
           
-           {trivia && (
+           {trivia && triviaResults && (
              <Accordion type="single" collapsible className="w-full">
                 <AccordionItem value="item-1">
                   <AccordionTrigger className="text-base">Ver resumen de respuestas</AccordionTrigger>
@@ -101,19 +101,24 @@ export function ResultsScreen() {
                     <ScrollArea className="h-60">
                       <div className="space-y-3 pr-4 text-left">
                         {trivia.questions.map((q, index) => {
-                          const wasCorrect = answerResults[q.id];
+                          const wasCorrect = triviaResults[q.id];
                           return (
                             <div key={q.id} className="flex items-start justify-between rounded-md border p-3">
                               <p className="flex-1 pr-4 text-sm">{index + 1}. {q.text}</p>
-                              {wasCorrect === true && (
-                                <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500" />
-                              )}
-                              {wasCorrect === false && (
-                                <XCircle className="h-5 w-5 shrink-0 text-destructive" />
-                              )}
-                              {wasCorrect === undefined && (
-                                 <XCircle className="h-5 w-5 shrink-0 text-muted-foreground" />
-                              )}
+                              <div className="flex items-center gap-2 shrink-0">
+                                {wasCorrect === true && (
+                                    <>
+                                        <span className="text-xs font-bold text-green-600">+10</span>
+                                        <CheckCircle2 className="h-5 w-5 text-green-500" />
+                                    </>
+                                )}
+                                {wasCorrect === false && (
+                                    <XCircle className="h-5 w-5 text-destructive" />
+                                )}
+                                {wasCorrect === undefined && (
+                                    <XCircle className="h-5 w-5 text-muted-foreground" />
+                                )}
+                              </div>
                             </div>
                           )
                         })}

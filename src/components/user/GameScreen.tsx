@@ -96,7 +96,7 @@ export function GameScreen() {
     if (activeTrivia && player && triviaId && currentQuestionIndex >= activeTrivia.questions.length - 1) {
       // This is the last question, mark as completed before showing results
       if (player.answers) {
-        markTriviaAsCompleted(player.username, triviaId, player.answers);
+        markTriviaAsCompleted(player.username, triviaId);
       }
       router.push(`/results?triviaId=${triviaId}`);
     } else {
