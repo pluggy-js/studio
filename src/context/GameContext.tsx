@@ -72,6 +72,7 @@ interface GameContextType {
   selectRaffleNumber: (username: string, number: number) => boolean;
   setInitialScore: () => void;
   clearPreviousScore: () => void;
+  resetRaffle: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -312,6 +313,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   }, [player]);
 
+  const resetRaffle = useCallback(() => {
+    setUsers(prevUsers =>
+      prevUsers.map(u => ({ ...u, raffleNumber: null }))
+    );
+    // Also update the current player if they are in the list
+    _setPlayer(prevPlayer => 
+      prevPlayer ? { ...prevPlayer, raffleNumber: null } : null
+    );
+  }, []);
+
+
   const value = {
     activeTriviaIds, setActiveTriviaIds,
     users, setUsers, addUser, deleteUser, updateUserScore, resetUserPassword,
@@ -325,7 +337,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     markTriviaAsCompleted,
     selectRaffleNumber,
     setInitialScore,
-    clearPreviousScore
+    clearPreviousScore,
+    resetRaffle,
   };
 
   return (

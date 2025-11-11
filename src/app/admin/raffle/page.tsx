@@ -11,9 +11,51 @@ import {
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { useMemo } from 'react';
-import { User, Ticket } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { User, Ticket, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
+function RaffleAdminActions() {
+    const { resetRaffle } = useGame();
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Acciones de Administrador</CardTitle>
+                <CardDescription>
+                    Herramientas para gestionar el estado del sorteo.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive">Reiniciar Sorteo</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle className="flex items-center gap-2">
+                                <AlertTriangle />
+                                ¿Estás seguro?
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Esta acción es irreversible. Se eliminarán todos los números de sorteo
+                                asignados a los usuarios. Deberán volver a elegir su número.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                           <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                           <AlertDialogAction onClick={resetRaffle}>
+                             Sí, reiniciar sorteo
+                           </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </CardContent>
+        </Card>
+    );
+}
 
 export default function AdminRafflePage() {
   const { users, raffleEnabled, setRaffleEnabled } = useGame();
@@ -27,7 +69,7 @@ export default function AdminRafflePage() {
   const raffleSelections = useMemo(() => {
     const selections = new Map<number, string>();
     users.forEach(user => {
-      if (user.raffleNumber) {
+      if (user.raffleNumber !== null) {
         selections.set(user.raffleNumber, user.username);
       }
     });
@@ -64,6 +106,8 @@ export default function AdminRafflePage() {
           </div>
         </CardContent>
       </Card>
+      
+      <RaffleAdminActions />
       
       <Card>
         <CardHeader>
