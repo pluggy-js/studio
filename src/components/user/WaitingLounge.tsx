@@ -13,9 +13,7 @@ export function WaitingLounge() {
 
   useEffect(() => {
     if (gameState === 'started') {
-      alert("¡El juego ha comenzado!");
-      // In a future step, this would redirect to the game page:
-      // router.push('/game');
+      router.push('/game');
     }
   }, [gameState, router]);
 

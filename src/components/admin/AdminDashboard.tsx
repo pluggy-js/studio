@@ -29,28 +29,14 @@ import { useGame } from "@/context/GameContext";
 import { Edit, FilePlus, Play, Trash2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
-const initialQuestions: Question[] = [
-  {
-    id: "1",
-    text: "¿Cuál es el valor principal de EDSA?",
-    options: ["Innovación", "Integridad", "Colaboración", "Todas las anteriores"],
-    correctAnswer: "Todas las anteriores",
-    timer: 30,
-  },
-  {
-    id: "2",
-    text: "¿En qué año se fundó la empresa?",
-    options: ["2005", "2010", "2015", "2020"],
-    correctAnswer: "2010",
-    timer: 20,
-  },
-];
-
 export function AdminDashboard() {
-  const [questions, setQuestions] = useState<Question[]>(initialQuestions);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const { gameState, setGameState } = useGame();
+  const { 
+    gameState, setGameState, 
+    questions, setQuestions,
+    waitingUsers, setPlayers
+  } = useGame();
 
   const handleAddQuestion = () => {
     setEditingQuestion(null);
@@ -77,6 +63,8 @@ export function AdminDashboard() {
 
   const handleStartGame = () => {
     if (gameState === 'waiting') {
+      const gamePlayers = waitingUsers.map(user => ({ username: user.username, score: 0 }));
+      setPlayers(gamePlayers);
       setGameState('started');
       alert("¡El juego ha comenzado para todos los usuarios!");
     }
@@ -94,7 +82,7 @@ export function AdminDashboard() {
         <Card className="bg-primary text-primary-foreground">
           <CardHeader className="p-4">
             <div className="flex items-center gap-4">
-              <Button onClick={handleStartGame} disabled={gameState !== 'waiting'} variant="secondary">
+              <Button onClick={handleStartGame} disabled={gameState !== 'waiting' || waitingUsers.length === 0} variant="secondary">
                 <Play className="mr-2 h-5 w-5" />
                 {gameState === 'waiting' ? "Iniciar Evento" : "Juego en curso"}
               </Button>

@@ -11,3 +11,8 @@ export type User = {
     password?: string;
     role: 'user' | 'admin';
 };
+
+export type Player = {
+    username: string;
+    score: number;
+};

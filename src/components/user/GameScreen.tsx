@@ -1,0 +1,150 @@
+"use client";
+
+import { useGame } from "@/context/GameContext";
+import { useEffect, useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { CheckCircle2, XCircle } from "lucide-react";
+
+export function GameScreen() {
+  const {
+    questions,
+    currentQuestionIndex,
+    setCurrentQuestionIndex,
+    submitAnswer,
+    gameState,
+  } = useGame();
+  const router = useRouter();
+
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [isAnswered, setIsAnswered] = useState(false);
+
+  const currentQuestion = useMemo(() => questions[currentQuestionIndex], [questions, currentQuestionIndex]);
+
+  useEffect(() => {
+    if (gameState !== 'started') {
+      router.push('/waiting-room');
+    }
+  }, [gameState, router]);
+  
+  useEffect(() => {
+    if (!currentQuestion) return;
+
+    setTimeLeft(currentQuestion.timer);
+    setSelectedAnswer(null);
+    setIsAnswered(false);
+
+    const timer = setInterval(() => {
+      setTimeLeft(prevTime => {
+        if (prevTime <= 1) {
+          clearInterval(timer);
+          handleTimeUp();
+          return 0;
+        }
+        return prevTime - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [currentQuestion, currentQuestionIndex]);
+
+
+  const handleTimeUp = () => {
+    if (!isAnswered) {
+      setIsAnswered(true); // Mark as answered to show feedback
+      setTimeout(goToNextQuestion, 2000); // Wait 2s before next question
+    }
+  };
+  
+  const handleAnswerClick = (option: string) => {
+    if (isAnswered) return;
+
+    setIsAnswered(true);
+    setSelectedAnswer(option);
+    // This is a simplified approach. In a real app, you'd get the current user.
+    // For now, we'll pretend the user is 'juan' for scoring.
+    submitAnswer('juan', option); 
+
+    setTimeout(goToNextQuestion, 2000); // Wait 2s before showing next question
+  };
+
+  const goToNextQuestion = () => {
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(prevIndex => prevIndex + 1);
+    } else {
+      // Game finished, redirect to a results page in the future
+      alert("¡Trivia finalizada!");
+      router.push('/');
+    }
+  };
+
+  const getButtonVariant = (option: string) => {
+    if (!isAnswered) return "outline";
+    if (option === currentQuestion.correctAnswer) return "default";
+    if (option === selectedAnswer) return "destructive";
+    return "outline";
+  };
+  
+  if (!currentQuestion) {
+    return <div className="flex min-h-screen items-center justify-center">Cargando trivia...</div>;
+  }
+
+  const progressPercentage = (timeLeft / currentQuestion.timer) * 100;
+
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4 dark:bg-gray-900">
+      <Card className="w-full max-w-2xl">
+        <CardHeader>
+          <div className="mb-4">
+            <p className="text-sm text-muted-foreground">Pregunta {currentQuestionIndex + 1} de {questions.length}</p>
+            <Progress value={progressPercentage} className="w-full mt-2" />
+            <p className="text-center font-bold text-lg mt-2">{timeLeft}s</p>
+          </div>
+          <CardTitle className="text-2xl md:text-3xl text-center font-headline">
+            {currentQuestion.text}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {currentQuestion.options.map((option, index) => (
+              <Button
+                key={index}
+                variant={getButtonVariant(option)}
+                className="h-auto min-h-[4rem] whitespace-normal text-lg justify-start p-4"
+                onClick={() => handleAnswerClick(option)}
+                disabled={isAnswered}
+              >
+                {option}
+              </Button>
+            ))}
+          </div>
+            {isAnswered && (
+                <div className="mt-6">
+                {selectedAnswer === currentQuestion.correctAnswer ? (
+                    <Alert>
+                        <CheckCircle2 className="h-4 w-4" />
+                        <AlertTitle>¡Correcto!</AlertTitle>
+                        <AlertDescription>
+                            Ganaste 10 EDSACoins.
+                        </AlertDescription>
+                    </Alert>
+                ) : (
+                    <Alert variant="destructive">
+                        <XCircle className="h-4 w-4" />
+                        <AlertTitle>¡Incorrecto!</AlertTitle>
+                         <AlertDescription>
+                            La respuesta correcta era: <strong>{currentQuestion.correctAnswer}</strong>
+                        </AlertDescription>
+                    </Alert>
+                )}
+                </div>
+            )}
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
