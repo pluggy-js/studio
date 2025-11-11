@@ -64,12 +64,12 @@ export default function DashboardHomePage() {
             {activeTrivias.map(trivia => {
                 const isCompleted = currentUser?.completedTrivias?.includes(trivia.id);
                 return (
-                    <Card key={trivia.id} className={isCompleted ? 'bg-muted/70' : ''}>
+                    <Card key={trivia.id} className={`flex flex-col ${isCompleted ? 'bg-muted/70' : ''}`}>
                         <CardHeader>
                             <CardTitle>{trivia.name}</CardTitle>
                             <CardDescription>{trivia.questions.length} preguntas</CardDescription>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="flex-grow">
                             {isCompleted ? (
                                 <p className="text-sm font-semibold text-muted-foreground">
                                     Ya completaste esta trivia.
