@@ -10,24 +10,58 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Ticket } from 'lucide-react';
+import { Ticket, PartyPopper } from 'lucide-react';
 import { useState, useMemo } from 'react';
 
 
 export default function RafflePage() {
-  const { raffleEnabled, users } = useGame();
+  const { raffleEnabled, users, player, selectRaffleNumber } = useGame();
   const [selectedNumber, setSelectedNumber] = useState<number | null>(null);
 
   const activeUsersCount = useMemo(() => {
     return users.filter(user => user.role === 'user' && user.lastLogin !== null).length;
   }, [users]);
-
-  // This would come from context/state in a real app
-  const takenNumbers = [5, 23, 58, 77]; 
+  
+  const takenNumbers = useMemo(() => {
+    return users.map(u => u.raffleNumber).filter((n): n is number => n !== null);
+  }, [users]);
 
   const handleSelectNumber = (num: number) => {
     if (takenNumbers.includes(num)) return;
     setSelectedNumber(num === selectedNumber ? null : num);
+  }
+  
+  const handleConfirmNumber = () => {
+    if (!selectedNumber || !player) return;
+    
+    const success = selectRaffleNumber(player.username, selectedNumber);
+    if (!success) {
+      alert("Este número acaba de ser tomado. Por favor, elige otro.");
+      // The context will update the `takenNumbers`, re-rendering the component
+    }
+  }
+  
+  if (player?.raffleNumber) {
+    return (
+       <div>
+        <div className="mb-6">
+            <h1 className="text-3xl font-bold font-headline">Sorteo Especial</h1>
+        </div>
+        <Card className="text-center">
+            <CardHeader>
+                <PartyPopper className="mx-auto h-16 w-16 text-primary"/>
+                <CardTitle className="text-2xl mt-4">¡Ya estás participando!</CardTitle>
+                <CardDescription>
+                   Ya elegiste tu número para el sorteo. ¡Mucha suerte!
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground">Tu número para el sorteo es:</p>
+                <p className="text-6xl font-bold text-primary mt-2">{player.raffleNumber}</p>
+            </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   return (
@@ -81,7 +115,7 @@ export default function RafflePage() {
                 )}
             </CardContent>
             <CardContent>
-                <Button className="w-full" disabled={!selectedNumber}>
+                <Button className="w-full" disabled={!selectedNumber} onClick={handleConfirmNumber}>
                     <Ticket className="mr-2 h-4 w-4" />
                     {selectedNumber ? `Confirmar número ${selectedNumber}` : 'Elige un número'}
                 </Button>

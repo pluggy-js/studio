@@ -69,6 +69,7 @@ interface GameContextType {
   raffleEnabled: boolean;
   setRaffleEnabled: Dispatch<SetStateAction<boolean>>;
   markTriviaAsCompleted: (username: string, triviaId: string) => void;
+  selectRaffleNumber: (username: string, number: number) => boolean;
   setInitialScore: () => void;
   clearPreviousScore: () => void;
 }
@@ -229,6 +230,31 @@ export function GameProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const selectRaffleNumber = useCallback((username: string, number: number): boolean => {
+    let success = false;
+    setUsers(prevUsers => {
+        const numberIsTaken = prevUsers.some(u => u.raffleNumber === number);
+        if (numberIsTaken) {
+            success = false;
+            return prevUsers;
+        }
+
+        success = true;
+        return prevUsers.map(u =>
+            u.username === username ? { ...u, raffleNumber: number } : u
+        );
+    });
+
+    if (success) {
+        _setPlayer(prevPlayer => 
+            prevPlayer && prevPlayer.username === username 
+            ? { ...prevPlayer, raffleNumber: number } 
+            : prevPlayer
+        );
+    }
+    return success;
+  }, []);
+
   const submitAnswer = useCallback((username: string, triviaId: string, questionId: string, answer: string | null) => {
     const activeTrivia = trivias.find(t => t.id === triviaId);
     if (!activeTrivia || !player || player.username !== username) return;
@@ -297,6 +323,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     updateLastLogin,
     raffleEnabled, setRaffleEnabled,
     markTriviaAsCompleted,
+    selectRaffleNumber,
     setInitialScore,
     clearPreviousScore
   };
