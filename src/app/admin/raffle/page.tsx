@@ -23,6 +23,17 @@ export default function AdminRafflePage() {
 
   const activeUsersCount = activeUsers.length;
 
+  const raffleSelections = useMemo(() => {
+    const selections = new Map<number, string>();
+    users.forEach(user => {
+      if (user.raffleNumber) {
+        selections.set(user.raffleNumber, user.username);
+      }
+    });
+    return selections;
+  }, [users]);
+
+
   return (
     <div className="grid gap-8">
         <div className="mb-6">
@@ -62,15 +73,22 @@ export default function AdminRafflePage() {
         </CardHeader>
         <CardContent>
             <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-4">
-                {Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => (
-                    <div
-                        key={num}
-                        className="flex flex-col items-center justify-center aspect-square border rounded-lg bg-secondary/50"
-                    >
-                        <span className="text-lg font-bold">{num}</span>
-                        <User className="h-4 w-4 text-muted-foreground"/>
-                    </div>
-                ))}
+                {Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
+                    const userName = raffleSelections.get(num);
+                    return (
+                      <div
+                          key={num}
+                          className="flex flex-col items-center justify-center aspect-square border rounded-lg bg-secondary/50 p-2 text-center"
+                      >
+                          <span className="text-lg font-bold">{num}</span>
+                          {userName ? (
+                              <span className="text-xs font-semibold text-primary truncate">{userName}</span>
+                          ) : (
+                              <User className="h-4 w-4 text-muted-foreground"/>
+                          )}
+                      </div>
+                    );
+                })}
             </div>
             {activeUsersCount === 0 && (
                 <p className="text-center text-muted-foreground py-8">
