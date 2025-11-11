@@ -99,6 +99,8 @@ export function UserManagement() {
         deleteUser(username);
     }
   }
+  
+  const activeUsersCount = users.filter(user => user.lastLogin !== null).length;
 
   return (
     <div className="container mx-auto grid gap-8">
@@ -127,7 +129,12 @@ export function UserManagement() {
         
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Users/> Todos los Usuarios</CardTitle>
+                <div className="flex justify-between items-center">
+                    <CardTitle className="flex items-center gap-2"><Users/> Todos los Usuarios</CardTitle>
+                    <span className="text-sm text-muted-foreground font-medium">
+                        {activeUsersCount} activos
+                    </span>
+                </div>
                 <CardDescription>Lista de todos los usuarios registrados en el sistema ({users.filter(u => u.role === 'user').length} en total).</CardDescription>
             </CardHeader>
             <CardContent>
