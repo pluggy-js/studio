@@ -23,7 +23,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const { users } = useGame();
+  const { users, setPlayer } = useGame();
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -36,6 +36,7 @@ export function LoginForm() {
     );
 
     if (user) {
+      setPlayer({ username: user.username, score: 0 });
       if (user.role === 'admin') {
         router.push('/admin');
       } else {

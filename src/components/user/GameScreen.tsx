@@ -2,7 +2,7 @@
 
 import { useGame } from "@/context/GameContext";
 import { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -16,8 +16,20 @@ export function GameScreen() {
     currentQuestionIndex,
     setCurrentQuestionIndex,
     submitAnswer,
+    player,
+    setPlayer,
   } = useGame();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  
+  const username = searchParams.get('user');
+
+  useEffect(() => {
+    if (username && (!player || player.username !== username)) {
+      setPlayer({ username, score: 0 });
+    }
+  }, [username, player, setPlayer]);
+
 
   const [timeLeft, setTimeLeft] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -62,11 +74,11 @@ export function GameScreen() {
   };
   
   const handleAnswerClick = (option: string) => {
-    if (isAnswered) return;
+    if (isAnswered || !player) return;
 
     setIsAnswered(true);
     setSelectedAnswer(option);
-    submitAnswer('juan', option); 
+    submitAnswer(player.username, option); 
 
     setTimeout(goToNextQuestion, 2000); // Wait 2s before showing next question
   };
@@ -75,8 +87,7 @@ export function GameScreen() {
     if (activeTrivia && currentQuestionIndex < activeTrivia.questions.length - 1) {
       setCurrentQuestionIndex(prevIndex => prevIndex + 1);
     } else {
-      alert("¡Trivia finalizada!");
-      router.push('/');
+      router.push('/results');
     }
   };
 
@@ -87,7 +98,7 @@ export function GameScreen() {
     return "outline";
   };
   
-  if (!currentQuestion) {
+  if (!currentQuestion || !player) {
     return <div className="flex min-h-screen items-center justify-center">Cargando trivia...</div>;
   }
   

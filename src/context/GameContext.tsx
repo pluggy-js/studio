@@ -40,8 +40,8 @@ interface GameContextType {
   users: User[];
   addUser: (user: User) => boolean;
   deleteUser: (username: string) => void;
-  players: Player[];
-  setPlayers: Dispatch<SetStateAction<Player[]>>;
+  player: Player | null;
+  setPlayer: Dispatch<SetStateAction<Player | null>>;
   trivias: Trivia[];
   setTrivias: Dispatch<SetStateAction<Trivia[]>>;
   currentQuestionIndex: number;
@@ -54,7 +54,7 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 export function GameProvider({ children }: { children: ReactNode }) {
   const [activeTriviaId, setActiveTriviaId] = useState<string | null>(null);
   const [users, setUsers] = useState<User[]>(initialUsers);
-  const [players, setPlayers] = useState<Player[]>([]);
+  const [player, setPlayer] = useState<Player | null>(null);
   const [trivias, setTrivias] = useState<Trivia[]>(initialTrivias);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
@@ -72,23 +72,21 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const submitAnswer = useCallback((username: string, answer: string) => {
     const activeTrivia = trivias.find(t => t.id === activeTriviaId);
-    if (!activeTrivia) return;
+    if (!activeTrivia || !player || player.username !== username) return;
 
     const currentQuestion = activeTrivia.questions[currentQuestionIndex];
     if (currentQuestion && currentQuestion.correctAnswer === answer) {
-        setPlayers(prevPlayers => 
-            prevPlayers.map(p => 
-                p.username === username ? { ...p, score: p.score + 10 } : p
-            )
+        setPlayer(prevPlayer => 
+            prevPlayer ? { ...prevPlayer, score: prevPlayer.score + 10 } : null
         );
     }
-  }, [trivias, activeTriviaId, currentQuestionIndex]);
+  }, [trivias, activeTriviaId, currentQuestionIndex, player]);
 
   return (
     <GameContext.Provider value={{ 
         activeTriviaId, setActiveTriviaId,
         users, addUser, deleteUser, 
-        players, setPlayers,
+        player, setPlayer,
         trivias, setTrivias,
         currentQuestionIndex, setCurrentQuestionIndex,
         submitAnswer

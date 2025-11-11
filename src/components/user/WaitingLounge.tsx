@@ -8,14 +8,14 @@ import { ShieldX, Play } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export function WaitingLounge() {
-  const { activeTriviaId } = useGame();
+  const { activeTriviaId, player } = useGame();
   const router = useRouter();
 
   const isGameEnabled = activeTriviaId !== null;
 
   const handlePlay = () => {
-    if (isGameEnabled) {
-      router.push('/game');
+    if (isGameEnabled && player) {
+      router.push(`/game?user=${player.username}`);
     }
   };
 
@@ -38,7 +38,7 @@ export function WaitingLounge() {
                 <p className="text-muted-foreground">
                   Presiona el botón para comenzar a responder las preguntas. ¡Mucha suerte!
                 </p>
-                <Button onClick={handlePlay} size="lg">
+                <Button onClick={handlePlay} size="lg" disabled={!player}>
                   <Play className="mr-2 h-5 w-5" />
                   Jugar Ahora
                 </Button>
