@@ -22,157 +22,297 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose
 } from "@/components/ui/dialog";
 import { QuestionForm } from "./QuestionForm";
-import type { Question } from "@/lib/types";
+import type { Question, Trivia } from "@/lib/types";
 import { useGame } from "@/context/GameContext";
-import { Edit, FilePlus, Play, Trash2, Power, PowerOff } from "lucide-react";
-import { Logo } from "@/components/Logo";
+import { Edit, FilePlus, Trash2, Power, PowerOff, Gamepad2, AlertTriangle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function AdminDashboard() {
+  const { trivias, setTrivias, activeTriviaId, setActiveTriviaId } = useGame();
+  
+  const [editingTrivia, setEditingTrivia] = useState<Trivia | null>(null);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const { 
-    gameState, setGameState, 
-    questions, setQuestions,
-  } = useGame();
+  
+  const [isTriviaFormOpen, setIsTriviaFormOpen] = useState(false);
+  const [isQuestionFormOpen, setIsQuestionFormOpen] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [triviaToDelete, setTriviaToDelete] = useState<Trivia | null>(null);
+  const [newTriviaName, setNewTriviaName] = useState("");
 
-  const handleAddQuestion = () => {
+  // TRIVIA MANAGEMENT
+  const handleSaveTrivia = () => {
+    if (editingTrivia) {
+      // Edit existing trivia
+      setTrivias(trivias.map(t => t.id === editingTrivia.id ? { ...t, name: newTriviaName } : t));
+    } else {
+      // Add new trivia
+      const newTrivia: Trivia = {
+        id: Date.now().toString(),
+        name: newTriviaName,
+        questions: []
+      };
+      setTrivias([...trivias, newTrivia]);
+    }
+    closeTriviaForm();
+  };
+
+  const openNewTriviaForm = () => {
+    setEditingTrivia(null);
+    setNewTriviaName("");
+    setIsTriviaFormOpen(true);
+  }
+
+  const openEditTriviaForm = (trivia: Trivia) => {
+    setEditingTrivia(trivia);
+    setNewTriviaName(trivia.name);
+    setIsTriviaFormOpen(true);
+  }
+
+  const closeTriviaForm = () => {
+    setIsTriviaFormOpen(false);
+    setEditingTrivia(null);
+    setNewTriviaName("");
+  }
+  
+  const confirmDeleteTrivia = (trivia: Trivia) => {
+    setTriviaToDelete(trivia);
+    setIsDeleteConfirmOpen(true);
+  }
+
+  const handleDeleteTrivia = () => {
+    if (triviaToDelete) {
+      if(activeTriviaId === triviaToDelete.id) {
+        setActiveTriviaId(null);
+      }
+      setTrivias(trivias.filter((t) => t.id !== triviaToDelete.id));
+    }
+    setIsDeleteConfirmOpen(false);
+    setTriviaToDelete(null);
+  };
+
+
+  // QUESTION MANAGEMENT
+  const handleAddQuestion = (trivia: Trivia) => {
+    setEditingTrivia(trivia);
     setEditingQuestion(null);
-    setIsFormOpen(true);
+    setIsQuestionFormOpen(true);
   };
 
-  const handleEditQuestion = (question: Question) => {
+  const handleEditQuestion = (trivia: Trivia, question: Question) => {
+    setEditingTrivia(trivia);
     setEditingQuestion(question);
-    setIsFormOpen(true);
+    setIsQuestionFormOpen(true);
   };
 
-  const handleDeleteQuestion = (id: string) => {
-    setQuestions(questions.filter((q) => q.id !== id));
+  const handleDeleteQuestion = (triviaId: string, questionId: string) => {
+     setTrivias(trivias.map(t => 
+      t.id === triviaId 
+        ? { ...t, questions: t.questions.filter(q => q.id !== questionId) } 
+        : t
+    ));
   };
 
   const handleSaveQuestion = (question: Question) => {
+    if (!editingTrivia) return;
+
     if (editingQuestion) {
-      setQuestions(questions.map((q) => (q.id === question.id ? question : q)));
+      // Edit
+      setTrivias(trivias.map(t => 
+        t.id === editingTrivia.id 
+          ? { ...t, questions: t.questions.map(q => q.id === question.id ? question : q) } 
+          : t
+      ));
     } else {
-      setQuestions([...questions, { ...question, id: Date.now().toString() }]);
+      // Add
+      setTrivias(trivias.map(t => 
+        t.id === editingTrivia.id 
+          ? { ...t, questions: [...t.questions, { ...question, id: `${t.id}-${Date.now()}` }] } 
+          : t
+      ));
     }
-    setIsFormOpen(false);
+    setIsQuestionFormOpen(false);
+    setEditingQuestion(null);
+    setEditingTrivia(null);
+  };
+  
+  const toggleTriviaState = (triviaId: string) => {
+    if (activeTriviaId === triviaId) {
+      setActiveTriviaId(null); // Deactivate
+    } else {
+      setActiveTriviaId(triviaId); // Activate
+    }
   };
 
-  const toggleGameState = () => {
-    setGameState(prevState => prevState === 'waiting' ? 'started' : 'waiting');
-  };
-
-  const isGameEnabled = gameState === 'started';
 
   return (
-    <div className="container mx-auto">
-      <header className="mb-8 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Logo />
-          <h1 className="text-4xl font-headline font-bold text-primary">
-            Panel de Administrador
-          </h1>
-        </div>
-      </header>
-
-      <div className="grid gap-8">
-        <Card>
-            <CardHeader>
-                <CardTitle>Control de la Trivia</CardTitle>
-                <CardDescription>
-                Habilita o deshabilita la trivia para los usuarios.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="flex items-center gap-4">
-                    <Button onClick={toggleGameState} variant={isGameEnabled ? 'destructive' : 'default'}>
-                        {isGameEnabled ? <PowerOff className="mr-2 h-4 w-4" /> : <Power className="mr-2 h-4 w-4" />}
-                        {isGameEnabled ? 'Deshabilitar Trivia' : 'Habilitar Trivia'}
-                    </Button>
-                    <div className="flex items-center gap-2">
-                        <div className={`h-3 w-3 rounded-full ${isGameEnabled ? 'bg-green-500' : 'bg-red-500'}`}></div>
-                        <span className="text-sm font-medium">{isGameEnabled ? 'Habilitada' : 'Deshabilitada'}</span>
-                    </div>
-                </div>
-            </CardContent>
-        </Card>
-        
+    <div className="container mx-auto grid gap-8">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Gestión de Preguntas</CardTitle>
+              <CardTitle>Gestión de Trivias</CardTitle>
               <CardDescription>
-                Añade, edita o elimina las preguntas para el trivia.
+                Crea, edita y activa las diferentes tandas de trivias.
               </CardDescription>
             </div>
-            <Button onClick={handleAddQuestion}>
+            <Button onClick={openNewTriviaForm}>
               <FilePlus className="mr-2 h-4 w-4" />
-              Añadir Pregunta
+              Crear Nueva Trivia
             </Button>
           </CardHeader>
           <CardContent>
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Pregunta</TableHead>
-                    <TableHead className="w-[150px]">Temporizador</TableHead>
-                    <TableHead className="w-[150px] text-right">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {questions.length > 0 ? (
-                    questions.map((q) => (
-                      <TableRow key={q.id}>
-                        <TableCell className="font-medium">{q.text}</TableCell>
-                        <TableCell>{q.timer} seg</TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleEditQuestion(q)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-destructive hover:text-destructive"
-                            onClick={() => handleDeleteQuestion(q.id)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={3} className="text-center h-24">
-                        No hay preguntas. ¡Añade una para empezar!
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            {trivias.length > 0 ? (
+              trivias.map((trivia) => (
+                <Card key={trivia.id} className="mb-6">
+                  <CardHeader>
+                    <div className="flex justify-between items-center">
+                        <CardTitle className="flex items-center gap-2">
+                           <Gamepad2 /> {trivia.name}
+                        </CardTitle>
+                        <div className="flex items-center gap-2">
+                            <Button onClick={() => toggleTriviaState(trivia.id)} variant={activeTriviaId === trivia.id ? 'destructive' : 'default'} size="sm" disabled={trivia.questions.length === 0}>
+                                {activeTriviaId === trivia.id ? <PowerOff className="mr-2 h-4 w-4" /> : <Power className="mr-2 h-4 w-4" />}
+                                {activeTriviaId === trivia.id ? 'Desactivar' : 'Activar'}
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => openEditTriviaForm(trivia)}>
+                                <Edit className="mr-2 h-4 w-4" /> Editar Nombre
+                            </Button>
+                            <Button variant="destructive" size="sm" onClick={() => confirmDeleteTrivia(trivia)}>
+                                <Trash2 className="mr-2 h-4 w-4" /> Eliminar Trivia
+                            </Button>
+                        </div>
+                    </div>
+                     {activeTriviaId === trivia.id && <CardDescription className="text-green-600 font-bold pt-2">Esta trivia está activa.</CardDescription>}
+                     {trivia.questions.length === 0 && <CardDescription className="text-yellow-600 font-bold pt-2">Añade preguntas para poder activar esta trivia.</CardDescription>}
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="font-semibold">Preguntas ({trivia.questions.length})</h3>
+                         <Button size="sm" onClick={() => handleAddQuestion(trivia)}>
+                            <FilePlus className="mr-2 h-4 w-4" />
+                            Añadir Pregunta
+                        </Button>
+                    </div>
+                     <div className="rounded-md border">
+                        <Table>
+                            <TableHeader>
+                            <TableRow>
+                                <TableHead>Pregunta</TableHead>
+                                <TableHead className="w-[150px]">Temporizador</TableHead>
+                                <TableHead className="w-[150px] text-right">Acciones</TableHead>
+                            </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                            {trivia.questions.length > 0 ? (
+                                trivia.questions.map((q) => (
+                                <TableRow key={q.id}>
+                                    <TableCell className="font-medium">{q.text}</TableCell>
+                                    <TableCell>{q.timer} seg</TableCell>
+                                    <TableCell className="text-right">
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => handleEditQuestion(trivia, q)}
+                                    >
+                                        <Edit className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="text-destructive hover:text-destructive"
+                                        onClick={() => handleDeleteQuestion(trivia.id, q.id)}
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                    </TableCell>
+                                </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                <TableCell colSpan={3} className="text-center h-24">
+                                    No hay preguntas en esta trivia.
+                                </TableCell>
+                                </TableRow>
+                            )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            ) : (
+                <div className="text-center text-muted-foreground py-12">No hay trivias creadas. ¡Crea una para empezar!</div>
+            )}
           </CardContent>
         </Card>
-      </div>
+
+      {/* Dialog for Creating/Editing Trivia */}
+      <Dialog open={isTriviaFormOpen} onOpenChange={setIsTriviaFormOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editingTrivia ? "Editar Nombre de la Trivia" : "Crear Nueva Trivia"}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="name" className="text-right">
+                Nombre
+              </Label>
+              <Input
+                id="name"
+                value={newTriviaName}
+                onChange={(e) => setNewTriviaName(e.target.value)}
+                className="col-span-3"
+                placeholder="Ej: Trivia de Cultura General"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={closeTriviaForm}>Cancelar</Button>
+            <Button onClick={handleSaveTrivia}>Guardar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Dialog for Deleting Trivia */}
+      <Dialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
+          <DialogContent>
+              <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2"><AlertTriangle className="text-destructive"/> ¿Estás seguro?</DialogTitle>
+                  <DialogDescription>
+                      Esta acción no se puede deshacer. Se eliminará permanentemente la trivia
+                      <span className="font-bold"> "{triviaToDelete?.name}"</span> y todas sus preguntas.
+                  </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                  <DialogClose asChild>
+                      <Button variant="outline">Cancelar</Button>
+                  </DialogClose>
+                  <Button variant="destructive" onClick={handleDeleteTrivia}>Sí, eliminar</Button>
+              </DialogFooter>
+          </DialogContent>
+      </Dialog>
 
 
-      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+      {/* Dialog for Adding/Editing Question */}
+      <Dialog open={isQuestionFormOpen} onOpenChange={setIsQuestionFormOpen}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>
               {editingQuestion ? "Editar Pregunta" : "Añadir Nueva Pregunta"}
             </DialogTitle>
+             <DialogDescription>
+              Añadiendo pregunta a la trivia: <span className="font-bold">{editingTrivia?.name}</span>
+            </DialogDescription>
           </DialogHeader>
           <QuestionForm
             question={editingQuestion}
             onSave={handleSaveQuestion}
-            onCancel={() => setIsFormOpen(false)}
+            onCancel={() => setIsQuestionFormOpen(false)}
           />
         </DialogContent>
       </Dialog>

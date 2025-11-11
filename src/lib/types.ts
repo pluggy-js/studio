@@ -6,6 +6,12 @@ export type Question = {
   timer: number;
 };
 
+export type Trivia = {
+  id: string;
+  name: string;
+  questions: Question[];
+};
+
 export type User = {
     username: string;
     password?: string;

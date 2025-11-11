@@ -4,14 +4,14 @@ import { useRouter } from "next/navigation";
 import { useGame } from "@/context/GameContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, ShieldX, Play } from "lucide-react";
+import { ShieldX, Play } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export function WaitingLounge() {
-  const { gameState } = useGame();
+  const { activeTriviaId } = useGame();
   const router = useRouter();
 
-  const isGameEnabled = gameState === 'started';
+  const isGameEnabled = activeTriviaId !== null;
 
   const handlePlay = () => {
     if (isGameEnabled) {
@@ -28,7 +28,7 @@ export function WaitingLounge() {
           </div>
           <CardTitle className="text-3xl font-headline text-primary">¡Bienvenido a EDSAFEST Trivia!</CardTitle>
           <CardDescription className="text-lg">
-            {isGameEnabled ? "¡La trivia está lista para jugar!" : "La trivia no está disponible."}
+            {isGameEnabled ? "¡Hay una trivia lista para jugar!" : "Ninguna trivia está activa."}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -47,7 +47,7 @@ export function WaitingLounge() {
               <>
                 <ShieldX className="h-12 w-12 text-destructive" />
                 <p className="text-muted-foreground">
-                  El administrador no ha habilitado la trivia en este momento. Por favor, vuelve a intentarlo más tarde.
+                  El administrador no ha activado ninguna trivia en este momento. Por favor, vuelve a intentarlo más tarde.
                 </p>
               </>
             )}

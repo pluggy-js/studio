@@ -1,9 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback } from 'react';
-import type { User, Question, Player } from '@/lib/types';
-
-type GameState = 'waiting' | 'started' | 'finished';
+import type { User, Question, Player, Trivia } from '@/lib/types';
 
 const initialUsers: User[] = [
   { username: 'juan', password: '123', role: 'user' },
@@ -12,34 +10,40 @@ const initialUsers: User[] = [
   { username: 'admin', password: 'admin', role: 'admin' },
 ];
 
-const initialQuestions: Question[] = [
+const initialTrivias: Trivia[] = [
   {
     id: "1",
-    text: "¿Cuál es el valor principal de EDSA?",
-    options: ["Innovación", "Integridad", "Colaboración", "Todas las anteriores"],
-    correctAnswer: "Todas las anteriores",
-    timer: 30,
-  },
-  {
-    id: "2",
-    text: "¿En qué año se fundó la empresa?",
-    options: ["2005", "2010", "2015", "2020"],
-    correctAnswer: "2010",
-    timer: 20,
-  },
+    name: "Trivia General Corporativa",
+    questions: [
+      {
+        id: "1-1",
+        text: "¿Cuál es el valor principal de EDSA?",
+        options: ["Innovación", "Integridad", "Colaboración", "Todas las anteriores"],
+        correctAnswer: "Todas las anteriores",
+        timer: 30,
+      },
+      {
+        id: "1-2",
+        text: "¿En qué año se fundó la empresa?",
+        options: ["2005", "2010", "2015", "2020"],
+        correctAnswer: "2010",
+        timer: 20,
+      },
+    ]
+  }
 ];
 
 
 interface GameContextType {
-  gameState: GameState;
-  setGameState: Dispatch<SetStateAction<GameState>>;
+  activeTriviaId: string | null;
+  setActiveTriviaId: Dispatch<SetStateAction<string | null>>;
   users: User[];
   addUser: (user: User) => boolean;
   deleteUser: (username: string) => void;
   players: Player[];
   setPlayers: Dispatch<SetStateAction<Player[]>>;
-  questions: Question[];
-  setQuestions: Dispatch<SetStateAction<Question[]>>;
+  trivias: Trivia[];
+  setTrivias: Dispatch<SetStateAction<Trivia[]>>;
   currentQuestionIndex: number;
   setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
   submitAnswer: (username: string, answer: string) => void;
@@ -48,10 +52,10 @@ interface GameContextType {
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [gameState, setGameState] = useState<GameState>('waiting');
+  const [activeTriviaId, setActiveTriviaId] = useState<string | null>(null);
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [players, setPlayers] = useState<Player[]>([]);
-  const [questions, setQuestions] = useState<Question[]>(initialQuestions);
+  const [trivias, setTrivias] = useState<Trivia[]>(initialTrivias);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
   const addUser = useCallback((user: User): boolean => {
@@ -67,22 +71,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const submitAnswer = useCallback((username: string, answer: string) => {
-    const currentQuestion = questions[currentQuestionIndex];
-    if (currentQuestion.correctAnswer === answer) {
+    const activeTrivia = trivias.find(t => t.id === activeTriviaId);
+    if (!activeTrivia) return;
+
+    const currentQuestion = activeTrivia.questions[currentQuestionIndex];
+    if (currentQuestion && currentQuestion.correctAnswer === answer) {
         setPlayers(prevPlayers => 
             prevPlayers.map(p => 
                 p.username === username ? { ...p, score: p.score + 10 } : p
             )
         );
     }
-  }, [questions, currentQuestionIndex]);
+  }, [trivias, activeTriviaId, currentQuestionIndex]);
 
   return (
     <GameContext.Provider value={{ 
-        gameState, setGameState, 
+        activeTriviaId, setActiveTriviaId,
         users, addUser, deleteUser, 
         players, setPlayers,
-        questions, setQuestions,
+        trivias, setTrivias,
         currentQuestionIndex, setCurrentQuestionIndex,
         submitAnswer
     }}>

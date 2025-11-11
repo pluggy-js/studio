@@ -11,11 +11,11 @@ import { CheckCircle2, XCircle } from "lucide-react";
 
 export function GameScreen() {
   const {
-    questions,
+    trivias,
+    activeTriviaId,
     currentQuestionIndex,
     setCurrentQuestionIndex,
     submitAnswer,
-    gameState,
   } = useGame();
   const router = useRouter();
 
@@ -23,13 +23,14 @@ export function GameScreen() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
 
-  const currentQuestion = useMemo(() => questions[currentQuestionIndex], [questions, currentQuestionIndex]);
+  const activeTrivia = useMemo(() => trivias.find(t => t.id === activeTriviaId), [trivias, activeTriviaId]);
+  const currentQuestion = useMemo(() => activeTrivia?.questions[currentQuestionIndex], [activeTrivia, currentQuestionIndex]);
 
   useEffect(() => {
-    if (gameState !== 'started') {
+    if (!activeTriviaId || !activeTrivia) {
       router.push('/waiting-room');
     }
-  }, [gameState, router]);
+  }, [activeTriviaId, activeTrivia, router]);
   
   useEffect(() => {
     if (!currentQuestion) return;
@@ -65,25 +66,22 @@ export function GameScreen() {
 
     setIsAnswered(true);
     setSelectedAnswer(option);
-    // This is a simplified approach. In a real app, you'd get the current user.
-    // For now, we'll pretend the user is 'juan' for scoring.
     submitAnswer('juan', option); 
 
     setTimeout(goToNextQuestion, 2000); // Wait 2s before showing next question
   };
 
   const goToNextQuestion = () => {
-    if (currentQuestionIndex < questions.length - 1) {
+    if (activeTrivia && currentQuestionIndex < activeTrivia.questions.length - 1) {
       setCurrentQuestionIndex(prevIndex => prevIndex + 1);
     } else {
-      // Game finished, redirect to a results page in the future
       alert("¡Trivia finalizada!");
       router.push('/');
     }
   };
 
   const getButtonVariant = (option: string) => {
-    if (!isAnswered) return "outline";
+    if (!isAnswered || !currentQuestion) return "outline";
     if (option === currentQuestion.correctAnswer) return "default";
     if (option === selectedAnswer) return "destructive";
     return "outline";
@@ -92,7 +90,8 @@ export function GameScreen() {
   if (!currentQuestion) {
     return <div className="flex min-h-screen items-center justify-center">Cargando trivia...</div>;
   }
-
+  
+  const questions = activeTrivia?.questions || [];
   const progressPercentage = (timeLeft / currentQuestion.timer) * 100;
 
   return (
