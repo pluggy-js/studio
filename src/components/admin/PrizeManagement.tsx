@@ -121,7 +121,7 @@ export function PrizeManagement() {
                             </div>
                           <CardDescription className="text-xs">{prize.description}</CardDescription>
                       </CardContent>
-                      <CardFooter className="p-4 pt-0">
+                      <CardFooter className="p-4 pt-0 mt-auto">
                           <div className="flex w-full justify-end gap-2">
                               <Button
                                 variant="outline"
