@@ -73,6 +73,7 @@ interface GameContextType {
   setInitialScore: () => void;
   clearPreviousScore: () => void;
   resetRaffle: () => void;
+  removeRaffleNumberByNumber: (number: number) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -322,6 +323,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
       prevPlayer ? { ...prevPlayer, raffleNumber: null } : null
     );
   }, []);
+  
+  const removeRaffleNumberByNumber = useCallback((number: number) => {
+    setUsers(prevUsers =>
+      prevUsers.map(u => (u.raffleNumber === number ? { ...u, raffleNumber: null } : u))
+    );
+  }, []);
 
 
   const value = {
@@ -339,6 +346,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setInitialScore,
     clearPreviousScore,
     resetRaffle,
+    removeRaffleNumberByNumber,
   };
 
   return (

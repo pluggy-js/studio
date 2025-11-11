@@ -12,13 +12,30 @@ import {
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useMemo, useState } from 'react';
-import { User, Ticket, AlertTriangle } from 'lucide-react';
+import { User, Ticket, AlertTriangle, BadgePercent } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Input } from '@/components/ui/input';
 
 function RaffleAdminActions() {
-    const { resetRaffle } = useGame();
+    const { resetRaffle, removeRaffleNumberByNumber } = useGame();
+    const [numberToFree, setNumberToFree] = useState('');
+    const [isFreeNumberDialogOpen, setIsFreeNumberDialogOpen] = useState(false);
+
+    const handleResetRaffle = () => {
+        resetRaffle();
+    };
+    
+    const handleFreeNumber = () => {
+        const num = parseInt(numberToFree, 10);
+        if (!isNaN(num) && num > 0) {
+            removeRaffleNumberByNumber(num);
+        }
+        setIsFreeNumberDialogOpen(false);
+        setNumberToFree('');
+    };
+
 
     return (
         <Card>
@@ -28,7 +45,41 @@ function RaffleAdminActions() {
                     Herramientas para gestionar el estado del sorteo.
                 </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col sm:flex-row gap-4">
+                {/* Dialogo para liberar un número */}
+                <AlertDialog open={isFreeNumberDialogOpen} onOpenChange={setIsFreeNumberDialogOpen}>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="outline"><BadgePercent className="mr-2"/>Liberar un Número</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Liberar Número de Sorteo</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Escribe el número del casillero que quieres dejar disponible nuevamente. El usuario asociado perderá su selección.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <div className="py-4">
+                             <Label htmlFor="number-to-free" className="sr-only">
+                                Número a liberar
+                            </Label>
+                            <Input
+                                id="number-to-free"
+                                type="number"
+                                placeholder="Ej: 42"
+                                value={numberToFree}
+                                onChange={(e) => setNumberToFree(e.target.value)}
+                            />
+                        </div>
+                        <AlertDialogFooter>
+                           <AlertDialogCancel onClick={() => setNumberToFree('')}>Cancelar</AlertDialogCancel>
+                           <AlertDialogAction onClick={handleFreeNumber} disabled={!numberToFree}>
+                             Liberar Número
+                           </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+
+                {/* Dialogo para reiniciar el sorteo */}
                 <AlertDialog>
                     <AlertDialogTrigger asChild>
                         <Button variant="destructive">Reiniciar Sorteo</Button>
@@ -46,7 +97,7 @@ function RaffleAdminActions() {
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                           <AlertDialogAction onClick={resetRaffle}>
+                           <AlertDialogAction onClick={handleResetRaffle}>
                              Sí, reiniciar sorteo
                            </AlertDialogAction>
                         </AlertDialogFooter>
