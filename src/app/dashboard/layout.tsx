@@ -36,7 +36,8 @@ export default function DashboardLayout({
   };
 
   const navItems = [
-    { href: '/dashboard', label: 'Juegos', icon: Gamepad2 },
+    { href: '/dashboard', label: 'Inicio', icon: Home },
+    { href: '/dashboard/juegos', label: 'Juegos', icon: Gamepad2 },
     { href: '/dashboard/premios', label: 'Premios', icon: Gift },
     { href: '/dashboard/raffle', label: 'Sorteo', icon: Ticket },
   ];

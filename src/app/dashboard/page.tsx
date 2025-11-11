@@ -14,8 +14,9 @@ import { Button } from '@/components/ui/button';
 import { Play } from 'lucide-react';
 import { useMemo } from 'react';
 import type { User } from '@/lib/types';
+import { Coins } from 'lucide-react';
 
-export default function DashboardGamesPage() {
+export default function DashboardHomePage() {
   const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex } = useGame();
   const router = useRouter();
 
@@ -32,13 +33,27 @@ export default function DashboardGamesPage() {
     return users.find(u => u.username === player.username);
   }, [player, users]);
 
-  return (
-    <div>
-        <div className="mb-6">
-            <h1 className="text-3xl font-bold font-headline">Juegos Activos</h1>
-            <p className="text-muted-foreground">¡Demuestra lo que sabes y gana EDSACoins!</p>
-        </div>
+  if (!player) {
+    return null;
+  }
 
+  return (
+    <div className="grid gap-8">
+      <Card>
+          <CardHeader>
+              <CardTitle className="text-3xl font-headline">¡Hola, {player.username}!</CardTitle>
+              <CardDescription>Bienvenido al panel de EDSAFEST Trivia.</CardDescription>
+          </CardHeader>
+          <CardContent>
+              <p className="text-muted-foreground">Tus EDSACoins</p>
+              <div className="flex items-center gap-2">
+                <Coins className="h-8 w-8 text-primary" />
+                <p className="text-4xl font-bold">{player.score}</p>
+              </div>
+          </CardContent>
+      </Card>
+      <div>
+        <h2 className="text-2xl font-bold font-headline mb-4">Juegos Activos</h2>
         {activeTrivias.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {activeTrivias.map(trivia => {
@@ -75,15 +90,16 @@ export default function DashboardGamesPage() {
             })}
             </div>
         ) : (
-            <div className="text-center py-12 px-6 bg-card rounded-lg shadow-sm">
+            <Card>
                 <CardHeader>
                     <CardTitle>No hay juegos por ahora</CardTitle>
                     <CardDescription>
                         El administrador no ha activado ninguna trivia en este momento. Vuelve a intentarlo más tarde.
                     </CardDescription>
                 </CardHeader>
-            </div>
+            </Card>
         )}
+      </div>
     </div>
   );
 }
