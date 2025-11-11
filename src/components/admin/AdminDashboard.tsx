@@ -27,26 +27,40 @@ import {
   DialogFooter,
   DialogClose
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { QuestionForm } from "./QuestionForm";
 import type { Question, Trivia } from "@/lib/types";
 import { useGame } from "@/context/GameContext";
-import { Edit, FilePlus, Trash2, Power, PowerOff, Gamepad2, AlertTriangle, Star } from "lucide-react";
+import { Edit, FilePlus, Trash2, Power, PowerOff, Gamepad2, AlertTriangle, Star, RefreshCw } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "../ui/separator";
 import { ScrollArea } from "../ui/scroll-area";
 
 export function AdminDashboard() {
-  const { trivias, setTrivias, activeTriviaIds, setActiveTriviaIds } = useGame();
+  const { trivias, setTrivias, activeTriviaIds, setActiveTriviaIds, resetTriviaForAllUsers } = useGame();
   
   const [editingTrivia, setEditingTrivia] = useState<Trivia | null>(null);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   
   const [isTriviaFormOpen, setIsTriviaFormOpen] = useState(false);
   const [isQuestionFormOpen, setIsQuestionFormOpen] = useState(false);
+  
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [triviaToDelete, setTriviaToDelete] = useState<Trivia | null>(null);
-  const [newTriviaName, setNewTriviaName] = useState("");
+
+  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
+  const [triviaToReset, setTriviaToReset] = useState<Trivia | null>(null);
 
   // TRIVIA MANAGEMENT
   const handleSaveTrivia = () => {
@@ -64,6 +78,8 @@ export function AdminDashboard() {
     }
     closeTriviaForm();
   };
+
+  const [newTriviaName, setNewTriviaName] = useState("");
 
   const openNewTriviaForm = () => {
     setEditingTrivia(null);
@@ -98,6 +114,19 @@ export function AdminDashboard() {
     setTriviaToDelete(null);
   };
 
+  const confirmResetTrivia = (trivia: Trivia) => {
+    setTriviaToReset(trivia);
+    setIsResetConfirmOpen(true);
+  };
+
+  const handleResetTrivia = () => {
+    if (triviaToReset) {
+      resetTriviaForAllUsers(triviaToReset.id);
+    }
+    setIsResetConfirmOpen(false);
+    setTriviaToReset(null);
+  };
+
 
   // QUESTION MANAGEMENT
   const handleAddQuestion = (trivia: Trivia) => {
@@ -123,18 +152,20 @@ export function AdminDashboard() {
   const handleSaveQuestion = (question: Question) => {
     if (!editingTrivia) return;
 
+    const questionData = { ...question, id: editingQuestion ? question.id : `${editingTrivia.id}-${Date.now()}` };
+
     if (editingQuestion) {
       // Edit
       setTrivias(trivias.map(t => 
         t.id === editingTrivia.id 
-          ? { ...t, questions: t.questions.map(q => q.id === question.id ? question : q) } 
+          ? { ...t, questions: t.questions.map(q => q.id === questionData.id ? questionData : q) } 
           : t
       ));
     } else {
       // Add
       setTrivias(trivias.map(t => 
         t.id === editingTrivia.id 
-          ? { ...t, questions: [...t.questions, { ...question, id: `${t.id}-${Date.now()}` }] } 
+          ? { ...t, questions: [...t.questions, questionData] } 
           : t
       ));
     }
@@ -182,6 +213,9 @@ export function AdminDashboard() {
                             <Button onClick={() => toggleTriviaState(trivia.id)} variant={isActive ? 'destructive' : 'default'} size="sm" disabled={trivia.questions.length === 0} className="w-full sm:w-auto">
                                 {isActive ? <PowerOff className="mr-2 h-4 w-4" /> : <Power className="mr-2 h-4 w-4" />}
                                 {isActive ? 'Desactivar' : 'Activar'}
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => confirmResetTrivia(trivia)}>
+                              <RefreshCw className="mr-2 h-4 w-4" /> Reiniciar
                             </Button>
                             <Button variant="outline" size="sm" onClick={() => openEditTriviaForm(trivia)} className="w-full sm:w-auto">
                                 <Edit className="mr-2 h-4 w-4" /> Editar Nombre
@@ -349,6 +383,29 @@ export function AdminDashboard() {
           </DialogContent>
       </Dialog>
 
+      {/* Dialog for Resetting Trivia */}
+      <Dialog open={isResetConfirmOpen} onOpenChange={setIsResetConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="text-destructive" /> ¿Confirmas el reinicio?
+            </DialogTitle>
+            <DialogDescription>
+              Esto permitirá que todos los usuarios vuelvan a jugar la trivia{' '}
+              <span className="font-bold">"{triviaToReset?.name}"</span>. Su progreso anterior en esta trivia se perderá.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline">Cancelar</Button>
+            </DialogClose>
+            <Button variant="destructive" onClick={handleResetTrivia}>
+              Sí, reiniciar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
 
       {/* Dialog for Adding/Editing Question */}
       <Dialog open={isQuestionFormOpen} onOpenChange={setIsQuestionFormOpen}>
@@ -363,6 +420,7 @@ export function AdminDashboard() {
           </DialogHeader>
           <ScrollArea className="max-h-[70vh] pr-6">
             <QuestionForm
+              key={editingQuestion?.id || 'new'}
               question={editingQuestion}
               onSave={handleSaveQuestion}
               onCancel={() => setIsQuestionFormOpen(false)}
