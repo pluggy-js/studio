@@ -1,13 +1,26 @@
+
+'use client';
+
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { LayoutDashboard, Users } from 'lucide-react';
+import { LayoutDashboard, Users, LogOut } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+
+  const handleLogout = () => {
+    // En una aplicación real, aquí invalidarías la sesión del servidor.
+    // Por ahora, simplemente redirigimos al login.
+    router.push('/');
+  };
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -37,12 +50,26 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
+          <SidebarMenu className="p-2">
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={handleLogout}>
+                <LogOut />
+                Cerrar Sesión
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </div>
       </Sidebar>
       <SidebarInset>
         <header className="flex h-12 items-center justify-between border-b bg-background px-4 md:justify-end">
             <SidebarTrigger className="md:hidden" />
-            <p className="text-sm text-muted-foreground">Panel de Administrador</p>
+            <div className="flex items-center gap-4">
+              <p className="text-sm text-muted-foreground">Panel de Administrador</p>
+              <Button variant="ghost" size="sm" onClick={handleLogout} className="hidden md:flex">
+                <LogOut className="mr-2 h-4 w-4" />
+                Cerrar Sesión
+              </Button>
+            </div>
         </header>
         <main className="p-4 sm:p-6 md:p-8">{children}</main>
       </SidebarInset>
