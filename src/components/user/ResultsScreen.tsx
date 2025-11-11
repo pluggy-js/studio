@@ -41,33 +41,30 @@ export function ResultsScreen() {
         }
         return totalScore;
     }, 0);
-  }, [triviaResults, trivia, player]);
+  }, [triviaResults, trivia]);
 
   useEffect(() => {
     if (player && triviaId && triviaResults !== undefined) {
       finalizeTrivia(player.username, triviaId);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [triviaId, player, finalizeTrivia, triviaResults]);
-
+  }, [triviaId, player?.username, triviaResults]); // Dependency on player.username to ensure it runs when player is loaded
+  
   useEffect(() => {
-    if (!player || !currentUser) {
+    if (!player) {
       router.replace('/');
     }
-  }, [player, currentUser, router]);
-
-
+  }, [player, router]);
+  
   const handleGoToDashboard = () => {
     setCurrentQuestionIndex(0); // Reset for next game
     router.push('/dashboard');
   };
 
+  // Render a loading state or null if critical data isn't available yet
+  // This prevents the main content from rendering on the server if player is null
   if (!player || !currentUser) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p>No hay información del jugador. Volviendo al inicio...</p>
-      </div>
-    );
+    return <div className="flex min-h-screen items-center justify-center">Cargando...</div>;
   }
   
   return (
