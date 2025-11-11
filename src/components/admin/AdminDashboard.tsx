@@ -26,7 +26,7 @@ import {
 import { QuestionForm } from "./QuestionForm";
 import type { Question } from "@/lib/types";
 import { useGame } from "@/context/GameContext";
-import { Edit, FilePlus, Play, Trash2 } from "lucide-react";
+import { Edit, FilePlus, Play, Trash2, Hourglass } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export function AdminDashboard() {
@@ -103,66 +103,107 @@ export function AdminDashboard() {
         </Card>
       </header>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Gestión de Preguntas</CardTitle>
-            <CardDescription>
-              Añade, edita o elimina las preguntas para el trivia.
-            </CardDescription>
-          </div>
-          <Button onClick={handleAddQuestion}>
-            <FilePlus className="mr-2 h-4 w-4" />
-            Añadir Pregunta
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Pregunta</TableHead>
-                  <TableHead className="w-[150px]">Temporizador</TableHead>
-                  <TableHead className="w-[150px] text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {questions.length > 0 ? (
-                  questions.map((q) => (
-                    <TableRow key={q.id}>
-                      <TableCell className="font-medium">{q.text}</TableCell>
-                      <TableCell>{q.timer} seg</TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleEditQuestion(q)}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => handleDeleteQuestion(q.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+      <div className="grid gap-8">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Gestión de Preguntas</CardTitle>
+              <CardDescription>
+                Añade, edita o elimina las preguntas para el trivia.
+              </CardDescription>
+            </div>
+            <Button onClick={handleAddQuestion}>
+              <FilePlus className="mr-2 h-4 w-4" />
+              Añadir Pregunta
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Pregunta</TableHead>
+                    <TableHead className="w-[150px]">Temporizador</TableHead>
+                    <TableHead className="w-[150px] text-right">Acciones</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {questions.length > 0 ? (
+                    questions.map((q) => (
+                      <TableRow key={q.id}>
+                        <TableCell className="font-medium">{q.text}</TableCell>
+                        <TableCell>{q.timer} seg</TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleEditQuestion(q)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => handleDeleteQuestion(q.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={3} className="text-center h-24">
+                        No hay preguntas. ¡Añade una para empezar!
                       </TableCell>
                     </TableRow>
-                  ))
-                ) : (
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Hourglass className="h-5 w-5" />
+              Sala de Espera
+            </CardTitle>
+            <CardDescription>
+              Usuarios que han iniciado sesión y están esperando a que comience el juego.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center h-24">
-                      No hay preguntas. ¡Añade una para empezar!
-                    </TableCell>
+                    <TableHead>Nombre de Usuario</TableHead>
                   </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+                </TableHeader>
+                <TableBody>
+                  {waitingUsers.length > 0 ? (
+                    waitingUsers.map((user) => (
+                      <TableRow key={user.username}>
+                        <TableCell className="font-medium">{user.username}</TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell className="text-center h-24 text-muted-foreground">
+                        No hay nadie en la sala de espera.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
 
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="sm:max-w-2xl">
