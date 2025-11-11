@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from 'lucide-react';
+import { useGame } from '@/context/GameContext';
 
 const loginSchema = z.object({
   username: z.string().min(1, { message: 'El nombre de usuario es requerido' }),
@@ -19,23 +20,18 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-const mockUsers = [
-  { username: 'juan', password: '123', role: 'user' },
-  { username: 'maria', password: '123', role: 'user' },
-  { username: 'pedro', password: '123', role: 'user' },
-  { username: 'admin', password: 'admin', role: 'admin' },
-];
-
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const { users, addWaitingUser } = useGame();
+
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
 
   const onSubmit = (data: LoginFormValues) => {
     setError(null);
-    const user = mockUsers.find(
+    const user = users.find(
       (u) => u.username === data.username && u.password === data.password
     );
 
@@ -43,6 +39,7 @@ export function LoginForm() {
       if (user.role === 'admin') {
         router.push('/admin');
       } else {
+        addWaitingUser(user);
         router.push('/waiting-room');
       }
     } else {

@@ -8,7 +8,7 @@ import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export function WaitingLounge() {
-  const { gameState } = useGame();
+  const { gameState, waitingUsers } = useGame();
   const router = useRouter();
 
   useEffect(() => {
@@ -34,6 +34,9 @@ export function WaitingLounge() {
             <Loader2 className="h-12 w-12 animate-spin text-accent" />
             <p className="text-muted-foreground">
               El administrador iniciará el juego en breve. ¡Prepárate para la diversión!
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Jugadores en la sala: {waitingUsers.length}
             </p>
           </div>
         </CardContent>
