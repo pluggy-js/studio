@@ -30,6 +30,13 @@ export function ResultsScreen() {
     return users.find(u => u.username === player?.username);
   }, [users, player]);
 
+  const triviaResults = currentUser?.answers?.[triviaId || ''];
+
+  const triviaScore = useMemo(() => {
+    if (!triviaResults) return 0;
+    return Object.values(triviaResults).filter(correct => correct === true).length * 10;
+  }, [triviaResults]);
+
 
   const handleGoToDashboard = () => {
     setCurrentQuestionIndex(0); // Reset for next game
@@ -49,8 +56,6 @@ export function ResultsScreen() {
     );
   }
   
-  const triviaResults = currentUser.answers?.[triviaId || ''];
-
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4 dark:bg-gray-900">
       <Card className="w-full max-w-lg text-center">
@@ -65,8 +70,8 @@ export function ResultsScreen() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-2">
-            <p className="text-muted-foreground">Tu Puntuación Final</p>
-            <p className="text-5xl font-bold text-primary">{currentUser.score}</p>
+            <p className="text-muted-foreground">Puntuación de esta trivia</p>
+            <p className="text-5xl font-bold text-primary">+{triviaScore}</p>
             <p className="font-semibold">EDSACoins</p>
           </div>
           
@@ -82,6 +87,7 @@ export function ResultsScreen() {
                         <div key={q.id} className={cn("flex items-start justify-between rounded-md border p-3",
                             wasCorrect === true && "bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-800",
                             wasCorrect === false && "bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800",
+                             wasCorrect === undefined && "bg-muted/50 border-muted"
                         )}>
                           <p className={cn("flex-1 pr-4 text-sm",
                             wasCorrect === true && "text-green-800 dark:text-green-200",
