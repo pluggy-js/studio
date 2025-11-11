@@ -3,7 +3,7 @@
 
 import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback, useEffect } from 'react';
 import type { User, Question, Player, Trivia, UserAnswers, Prize } from '@/lib/types';
-import initialPrizes from '@/lib/placeholder-images.json';
+import initialPrizesData from '@/lib/placeholder-images.json';
 
 const initialUsers: User[] = [
   { username: 'juan', password: '123', role: 'user', score: 300, lastLogin: null, completedTrivias: [], answers: {} },
@@ -34,6 +34,8 @@ const initialTrivias: Trivia[] = [
     ]
   }
 ];
+
+const initialPrizes: Prize[] = initialPrizesData.placeholderImages;
 
 const TRIVIAS_STORAGE_KEY = 'edsafest_trivias';
 const USERS_STORAGE_KEY = 'edsafest_users';
@@ -77,7 +79,7 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
     try {
         const item = window.localStorage.getItem(key);
         if (item === null) {
-            setToStorage(key, fallback); 
+            // setToStorage(key, fallback); // Avoid writing on first load
             return fallback;
         }
         return JSON.parse(item);
@@ -102,7 +104,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(() => getFromStorage(USERS_STORAGE_KEY, initialUsers));
   const [player, _setPlayer] = useState<Player | null>(() => getFromStorage(PLAYER_STORAGE_KEY, null));
   const [trivias, setTrivias] = useState<Trivia[]>(() => getFromStorage(TRIVIAS_STORAGE_KEY, initialTrivias));
-  const [prizes, setPrizes] = useState<Prize[]>(() => getFromStorage(PRIZES_STORAGE_KEY, initialPrizes.placeholderImages));
+  const [prizes, setPrizes] = useState<Prize[]>(() => getFromStorage(PRIZES_STORAGE_KEY, initialPrizes));
   const [currentQuestionIndex, _setCurrentQuestionIndex] = useState(0);
   const [raffleEnabled, setRaffleEnabled] = useState<boolean>(() => getFromStorage(RAFFLE_ENABLED_STORAGE_KEY, false));
 
@@ -228,7 +230,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const markTriviaAsCompleted = useCallback((username: string, triviaId: string) => {
     const playerAnswers = player?.answers;
-    if (!playerAnswers) return;
+    if (!playerAnswers || !playerAnswers[triviaId]) return;
+
+    let updatedUser: User | undefined;
 
     setUsers(prevUsers =>
       prevUsers.map(u => {
@@ -237,16 +241,23 @@ export function GameProvider({ children }: { children: ReactNode }) {
           const userAnswers = u.answers || {};
           
           if (!completed.includes(triviaId)) {
-            return { 
+            updatedUser = { 
                 ...u, 
                 completedTrivias: [...completed, triviaId],
                 answers: { ...userAnswers, [triviaId]: playerAnswers[triviaId] }
             };
+            return updatedUser;
           }
         }
         return u;
       })
     );
+      
+    // Also update the player state to have the latest answers available for the results screen
+    if (updatedUser) {
+        _setPlayer(p => p ? { ...p, answers: updatedUser!.answers } : null);
+    }
+
   }, [player]);
 
   return (
