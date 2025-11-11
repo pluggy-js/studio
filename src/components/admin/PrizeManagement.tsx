@@ -113,7 +113,7 @@ export function PrizeManagement() {
                       <TableRow key={prize.id}>
                         <TableCell>
                           <div className="relative h-12 w-12 rounded-md overflow-hidden">
-                              <Image src={prize.src} alt={prize.alt} fill className="object-cover" />
+                              <Image src={prize.src} alt={prize.alt} fill className="object-contain" />
                           </div>
                         </TableCell>
                         <TableCell className="font-medium">{prize.alt}</TableCell>

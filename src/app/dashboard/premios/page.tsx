@@ -33,7 +33,7 @@ export default function PremiosPage() {
                                     src={prize.src}
                                     alt={prize.alt}
                                     fill
-                                    className="object-cover"
+                                    className="object-contain"
                                     data-ai-hint={prize['data-ai-hint']}
                                 />
                            </div>
