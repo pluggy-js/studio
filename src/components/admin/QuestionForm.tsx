@@ -34,7 +34,7 @@ const questionSchema = z.object({
   options: z.array(z.string().min(1, "La opción no puede estar vacía.")).min(2, "Debe haber al menos 2 opciones.").max(4, "No puede haber más de 4 opciones."),
   correctAnswer: z.string().min(1, "Debes seleccionar una respuesta correcta."),
   timer: z.coerce.number().min(5, "El tiempo mínimo es 5 segundos.").max(120, "El tiempo máximo es 120 segundos."),
-  points: z.coerce.number().gt(5, "Los puntos deben ser mayores que 5."),
+  points: z.coerce.number().gt(0, "Los puntos deben ser mayores que 0."),
 });
 
 type QuestionFormValues = z.infer<typeof questionSchema>;
@@ -254,7 +254,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
                 <FormControl>
                     <Input type="number" {...field} />
                 </FormControl>
-                <FormDescription>Debe ser un número mayor a 5.</FormDescription>
+                <FormDescription>Debe ser un número mayor a 0.</FormDescription>
                 <FormMessage />
                 </FormItem>
             )}
@@ -271,5 +271,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     </Form>
   );
 }
+
+    
 
     

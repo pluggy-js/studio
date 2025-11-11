@@ -33,6 +33,7 @@ import { useGame } from "@/context/GameContext";
 import { Edit, FilePlus, Trash2, Power, PowerOff, Gamepad2, AlertTriangle, Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Separator } from "../ui/separator";
 
 export function AdminDashboard() {
   const { trivias, setTrivias, activeTriviaIds, setActiveTriviaIds } = useGame();
@@ -153,14 +154,14 @@ export function AdminDashboard() {
   return (
     <div className="container mx-auto grid gap-8">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <CardTitle>Gestión de Trivias</CardTitle>
               <CardDescription>
                 Crea, edita y activa las diferentes tandas de trivias.
               </CardDescription>
             </div>
-            <Button onClick={openNewTriviaForm}>
+            <Button onClick={openNewTriviaForm} className="w-full md:w-auto">
               <FilePlus className="mr-2 h-4 w-4" />
               Crear Nueva Trivia
             </Button>
@@ -172,19 +173,19 @@ export function AdminDashboard() {
                 return (
                 <Card key={trivia.id} className="mb-6">
                   <CardHeader>
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                         <CardTitle className="flex items-center gap-2">
                            <Gamepad2 /> {trivia.name}
                         </CardTitle>
-                        <div className="flex items-center gap-2">
-                            <Button onClick={() => toggleTriviaState(trivia.id)} variant={isActive ? 'destructive' : 'default'} size="sm" disabled={trivia.questions.length === 0}>
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                            <Button onClick={() => toggleTriviaState(trivia.id)} variant={isActive ? 'destructive' : 'default'} size="sm" disabled={trivia.questions.length === 0} className="w-full sm:w-auto">
                                 {isActive ? <PowerOff className="mr-2 h-4 w-4" /> : <Power className="mr-2 h-4 w-4" />}
                                 {isActive ? 'Desactivar' : 'Activar'}
                             </Button>
-                            <Button variant="outline" size="sm" onClick={() => openEditTriviaForm(trivia)}>
+                            <Button variant="outline" size="sm" onClick={() => openEditTriviaForm(trivia)} className="w-full sm:w-auto">
                                 <Edit className="mr-2 h-4 w-4" /> Editar Nombre
                             </Button>
-                            <Button variant="destructive" size="sm" onClick={() => confirmDeleteTrivia(trivia)}>
+                            <Button variant="destructive" size="sm" onClick={() => confirmDeleteTrivia(trivia)} className="w-full sm:w-auto">
                                 <Trash2 className="mr-2 h-4 w-4" /> Eliminar Trivia
                             </Button>
                         </div>
@@ -200,7 +201,48 @@ export function AdminDashboard() {
                             Añadir Pregunta
                         </Button>
                     </div>
-                     <div className="rounded-md border">
+
+                    {/* Mobile View */}
+                    <div className="md:hidden space-y-4">
+                      {trivia.questions.length > 0 ? (
+                        trivia.questions.map(q => (
+                          <Card key={q.id} className="p-4">
+                            <p className="font-semibold">{q.text}</p>
+                            <Separator className="my-2"/>
+                            <div className="flex justify-between items-center text-sm text-muted-foreground">
+                              <div className="flex items-center gap-1 font-semibold">
+                                <Star className="h-4 w-4 text-yellow-500" />
+                                {q.points} Puntos
+                              </div>
+                              <span>{q.timer} seg</span>
+                            </div>
+                            <div className="flex justify-end mt-3 gap-2">
+                               <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleEditQuestion(trivia, q)}
+                              >
+                                  <Edit className="mr-2 h-4 w-4" /> Editar
+                              </Button>
+                              <Button
+                                  variant="destructive"
+                                  size="sm"
+                                  onClick={() => handleDeleteQuestion(trivia.id, q.id)}
+                              >
+                                  <Trash2 className="mr-2 h-4 w-4" /> Eliminar
+                              </Button>
+                            </div>
+                          </Card>
+                        ))
+                      ) : (
+                        <p className="text-center text-muted-foreground py-8">
+                          No hay preguntas en esta trivia.
+                        </p>
+                      )}
+                    </div>
+                     
+                     {/* Desktop View */}
+                     <div className="hidden md:block rounded-md border">
                         <Table>
                             <TableHeader>
                             <TableRow>
@@ -328,3 +370,5 @@ export function AdminDashboard() {
     </div>
   );
 }
+
+    
