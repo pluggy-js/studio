@@ -20,7 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Hourglass } from "lucide-react";
+import { UserPlus, Users, Hourglass, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -32,7 +32,7 @@ const newUserSchema = z.object({
 type NewUserFormValues = z.infer<typeof newUserSchema>;
 
 export function UserManagement() {
-  const { users, addUser, waitingUsers } = useGame();
+  const { users, addUser, waitingUsers, deleteUser } = useGame();
   const [error, setError] = useState<string | null>(null);
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<NewUserFormValues>({
@@ -53,6 +53,12 @@ export function UserManagement() {
       setError(`El usuario '${data.username}' ya existe.`);
     }
   };
+
+  const handleDeleteUser = (username: string) => {
+    if (window.confirm(`¿Estás seguro que deseas eliminar al usuario '${username}'?`)) {
+        deleteUser(username);
+    }
+  }
 
   return (
     <div className="container mx-auto grid gap-8">
@@ -143,6 +149,7 @@ export function UserManagement() {
                             <TableRow>
                                 <TableHead>Usuario</TableHead>
                                 <TableHead>Rol</TableHead>
+                                <TableHead className="w-[100px] text-right">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -151,11 +158,23 @@ export function UserManagement() {
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell>{user.role}</TableCell>
+                                        <TableCell className="text-right">
+                                            {user.role !== 'admin' && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="text-destructive hover:text-destructive"
+                                                    onClick={() => handleDeleteUser(user.username)}
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            )}
+                                        </TableCell>
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={2} className="h-24 text-center">
+                                    <TableCell colSpan={3} className="h-24 text-center">
                                         No hay usuarios registrados.
                                     </TableCell>
                                 </TableRow>

@@ -17,6 +17,7 @@ interface GameContextType {
   setGameState: Dispatch<SetStateAction<GameState>>;
   users: User[];
   addUser: (user: User) => boolean;
+  deleteUser: (username: string) => void;
   waitingUsers: User[];
   addWaitingUser: (user: User) => void;
 }
@@ -36,6 +37,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return true;
   }, [users]);
 
+  const deleteUser = useCallback((username: string) => {
+    setUsers(prevUsers => prevUsers.filter(user => user.username !== username && user.role !== 'admin'));
+    setWaitingUsers(prevWaiting => prevWaiting.filter(user => user.username !== username));
+  }, []);
+
   const addWaitingUser = useCallback((user: User) => {
     setWaitingUsers(prev => {
         if (prev.find(u => u.username === user.username)) {
@@ -46,7 +52,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <GameContext.Provider value={{ gameState, setGameState, users, addUser, waitingUsers, addWaitingUser }}>
+    <GameContext.Provider value={{ gameState, setGameState, users, addUser, deleteUser, waitingUsers, addWaitingUser }}>
       {children}
     </GameContext.Provider>
   );
