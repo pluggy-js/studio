@@ -36,11 +36,14 @@ const initialTrivias: Trivia[] = [
 
 const TRIVIAS_STORAGE_KEY = 'edsafest_trivias';
 const USERS_STORAGE_KEY = 'edsafest_users';
+const ACTIVE_TRIVIAS_STORAGE_KEY = 'edsafest_active_trivias';
+
 
 interface GameContextType {
   activeTriviaIds: string[];
   setActiveTriviaIds: Dispatch<SetStateAction<string[]>>;
   users: User[];
+  setUsers: Dispatch<SetStateAction<User[]>>;
   addUser: (user: User) => boolean;
   deleteUser: (username: string) => void;
   updateUserScore: (username: string, amount: number) => void;
@@ -79,7 +82,7 @@ const setToStorage = (key: string, value: any) => {
 
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [activeTriviaIds, setActiveTriviaIds] = useState<string[]>([]);
+  const [activeTriviaIds, setActiveTriviaIds] = useState<string[]>(() => getFromStorage(ACTIVE_TRIVIAS_STORAGE_KEY, []));
   const [users, setUsers] = useState<User[]>(() => getFromStorage(USERS_STORAGE_KEY, initialUsers));
   const [player, setPlayer] = useState<Player | null>(null);
   const [trivias, setTrivias] = useState<Trivia[]>(() => getFromStorage(TRIVIAS_STORAGE_KEY, initialTrivias));
@@ -92,14 +95,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setToStorage(USERS_STORAGE_KEY, users);
   }, [users]);
+  
+  useEffect(() => {
+    setToStorage(ACTIVE_TRIVIAS_STORAGE_KEY, activeTriviaIds);
+  }, [activeTriviaIds]);
 
 
   const addUser = useCallback((user: User): boolean => {
-    if (users.some(u => u.username === user.username)) {
-      return false; // User already exists
-    }
-    setUsers(prevUsers => [...prevUsers, user]);
-    return true;
+    setUsers(prevUsers => {
+      if (prevUsers.some(u => u.username === user.username)) {
+        return prevUsers; // User already exists
+      }
+      return [...prevUsers, user];
+    });
+    return !users.some(u => u.username === user.username);
   }, [users]);
 
   const deleteUser = useCallback((username: string) => {
@@ -132,7 +141,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   return (
     <GameContext.Provider value={{ 
         activeTriviaIds, setActiveTriviaIds,
-        users, addUser, deleteUser, updateUserScore,
+        users, setUsers, addUser, deleteUser, updateUserScore,
         player, setPlayer,
         trivias, setTrivias,
         currentQuestionIndex, setCurrentQuestionIndex,

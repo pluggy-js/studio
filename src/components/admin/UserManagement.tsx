@@ -63,7 +63,7 @@ const AddCoinsForm = ({ username }: { username: string }) => {
 
 
 export function UserManagement() {
-  const { users, addUser, deleteUser } = useGame();
+  const { users, addUser, deleteUser, setUsers } = useGame();
   const [error, setError] = useState<string | null>(null);
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<NewUserFormValues>({
@@ -72,6 +72,8 @@ export function UserManagement() {
 
   const handleAddUser = (data: NewUserFormValues) => {
     setError(null);
+    
+    // addUser will now be responsible for checking existence and updating state.
     const success = addUser({
       username: data.username,
       password: "123",
@@ -79,10 +81,20 @@ export function UserManagement() {
       score: 0,
     });
 
-    if (success) {
-      reset();
+    // The logic inside context's addUser is a bit tricky with react state updates.
+    // A better approach is to check for existence before calling setUsers.
+    // Let's adjust based on the current context implementation.
+    
+    if (users.some(u => u.username === data.username)) {
+         setError(`El usuario '${data.username}' ya existe.`);
     } else {
-      setError(`El usuario '${data.username}' ya existe.`);
+        setUsers(prev => [...prev, {
+            username: data.username,
+            password: "123",
+            role: "user",
+            score: 0,
+        }])
+        reset();
     }
   };
 
