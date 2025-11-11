@@ -2,7 +2,7 @@
 
 import { useGame } from '@/context/GameContext';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -12,10 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Trophy, Home, CheckCircle2, XCircle, Coins } from 'lucide-react';
-import { generateUniqueQRCode } from '@/ai/flows/generate-unique-qr-codes';
-import Image from 'next/image';
-import { Skeleton } from '../ui/skeleton';
+import { Trophy, Home, CheckCircle2, XCircle } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { ScrollArea } from '../ui/scroll-area';
 
@@ -23,8 +20,6 @@ export function ResultsScreen() {
   const { player, trivias, setCurrentQuestionIndex, users } = useGame();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [qrCodeUri, setQrCodeUri] = useState<string | null>(null);
-  const [isLoadingQr, setIsLoadingQr] = useState(true);
 
   const triviaId = searchParams.get('triviaId');
 
@@ -34,25 +29,6 @@ export function ResultsScreen() {
     return users.find(u => u.username === player?.username);
   }, [users, player]);
 
-
-  useEffect(() => {
-    if (player) {
-      setIsLoadingQr(true);
-      generateUniqueQRCode({
-        userId: player.username,
-        score: player.score,
-      })
-        .then(response => {
-          setQrCodeUri(response.qrCodeDataUri);
-        })
-        .catch(error => {
-          console.error('Error generating QR code:', error);
-        })
-        .finally(() => {
-          setIsLoadingQr(false);
-        });
-    }
-  }, [player]);
 
   const handleGoToDashboard = () => {
     setCurrentQuestionIndex(0); // Reset for next game
@@ -129,24 +105,6 @@ export function ResultsScreen() {
               </Accordion>
            )}
 
-          <div className="flex flex-col items-center justify-center space-y-2">
-            <p className="text-sm text-muted-foreground">
-              ¡Escanea este código para canjear tus puntos!
-            </p>
-            {isLoadingQr ? (
-              <Skeleton className="h-48 w-48" />
-            ) : qrCodeUri ? (
-              <Image
-                src={qrCodeUri}
-                alt="QR Code de resultados"
-                width={192}
-                height={192}
-                className="rounded-lg"
-              />
-            ) : (
-              <p className="text-destructive">No se pudo generar el código QR.</p>
-            )}
-          </div>
         </CardContent>
         <CardFooter>
           <Button className="w-full" onClick={handleGoToDashboard}>
