@@ -115,11 +115,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addUser = (user: User): boolean => {
-    if (users.some(u => u.username === user.username)) {
-      return false; // User already exists
-    }
-    setUsers(prevUsers => [...prevUsers, user]);
-    return true;
+    let userExists = false;
+    setUsers(prevUsers => {
+        if (prevUsers.some(u => u.username === user.username)) {
+            userExists = true;
+            return prevUsers;
+        }
+        return [...prevUsers, user];
+    });
+    return !userExists;
   };
 
   const deleteUser = useCallback((username: string) => {
