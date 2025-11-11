@@ -208,7 +208,32 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteUser = useCallback((username: string) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.username !== username && user.role !== 'admin'));
+    setUsers(prevUsers => {
+        // Filter out the user to be deleted
+        const updatedUsers = prevUsers.filter(user => user.username !== username);
+
+        // Recalculate the number of active users
+        const newActiveUsersCount = updatedUsers.filter(u => u.role === 'user' && u.lastLogin !== null).length;
+
+        // Check if any remaining user has a raffle number that is now out of bounds
+        const finalUsers = updatedUsers.map(user => {
+            if (user.raffleNumber && user.raffleNumber > newActiveUsersCount) {
+                // This user's number is now invalid, so reset it
+                return { ...user, raffleNumber: null };
+            }
+            return user;
+        });
+
+        // Also check if the current player is affected
+        _setPlayer(p => {
+            if (p && p.raffleNumber && p.raffleNumber > newActiveUsersCount) {
+                return { ...p, raffleNumber: null };
+            }
+            return p;
+        });
+
+        return finalUsers;
+    });
   }, []);
 
   const updateUserScore = useCallback((username: string, amount: number) => {
@@ -325,9 +350,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
   
   const removeRaffleNumberByNumber = useCallback((number: number) => {
-    setUsers(prevUsers =>
-      prevUsers.map(u => (u.raffleNumber === number ? { ...u, raffleNumber: null } : u))
-    );
+    setUsers(prevUsers => {
+        const updatedUsers = prevUsers.map(u => (u.raffleNumber === number ? { ...u, raffleNumber: null } : u));
+        
+        // Also check if the current player is affected
+        _setPlayer(p => {
+            if (p && p.raffleNumber === number) {
+                return { ...p, raffleNumber: null };
+            }
+            return p;
+        });
+        
+        return updatedUsers;
+    });
   }, []);
 
 

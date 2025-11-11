@@ -40,8 +40,10 @@ export default function RafflePage() {
       // The context will update the `takenNumbers`, re-rendering the component
     }
   }
+
+  const isPlayerNumberValid = player?.raffleNumber && player.raffleNumber <= activeUsersCount;
   
-  if (player?.raffleNumber) {
+  if (isPlayerNumberValid) {
     return (
        <div>
         <div className="mb-6">
