@@ -26,7 +26,7 @@ import {
 import { QuestionForm } from "./QuestionForm";
 import type { Question } from "@/lib/types";
 import { useGame } from "@/context/GameContext";
-import { Edit, FilePlus, Play, Trash2, Hourglass } from "lucide-react";
+import { Edit, FilePlus, Play, Trash2, Power, PowerOff } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export function AdminDashboard() {
@@ -35,7 +35,6 @@ export function AdminDashboard() {
   const { 
     gameState, setGameState, 
     questions, setQuestions,
-    waitingUsers, setPlayers
   } = useGame();
 
   const handleAddQuestion = () => {
@@ -61,26 +60,11 @@ export function AdminDashboard() {
     setIsFormOpen(false);
   };
 
-  const handleStartGame = () => {
-    if (gameState === 'waiting' && waitingUsers.length > 0) {
-      const gamePlayers = waitingUsers.map(user => ({ username: user.username, score: 0 }));
-      setPlayers(gamePlayers);
-      setGameState('started');
-      alert("¡El juego ha comenzado para todos los usuarios!");
-    }
+  const toggleGameState = () => {
+    setGameState(prevState => prevState === 'waiting' ? 'started' : 'waiting');
   };
 
-  const getStartButtonText = () => {
-    if (gameState !== 'waiting') {
-      return "Juego en curso";
-    }
-    if (waitingUsers.length === 0) {
-      return "Esperando jugadores...";
-    }
-    return "Iniciar Evento";
-  };
-  
-  const isStartButtonDisabled = gameState !== 'waiting' || waitingUsers.length === 0;
+  const isGameEnabled = gameState === 'started';
 
   return (
     <div className="container mx-auto">
@@ -91,19 +75,30 @@ export function AdminDashboard() {
             Panel de Administrador
           </h1>
         </div>
-        <Card className="bg-primary text-primary-foreground">
-          <CardHeader className="p-4">
-            <div className="flex items-center gap-4">
-              <Button onClick={handleStartGame} disabled={isStartButtonDisabled} variant="secondary">
-                <Play className="mr-2 h-5 w-5" />
-                {getStartButtonText()}
-              </Button>
-            </div>
-          </CardHeader>
-        </Card>
       </header>
 
       <div className="grid gap-8">
+        <Card>
+            <CardHeader>
+                <CardTitle>Control de la Trivia</CardTitle>
+                <CardDescription>
+                Habilita o deshabilita la trivia para los usuarios.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="flex items-center gap-4">
+                    <Button onClick={toggleGameState} variant={isGameEnabled ? 'destructive' : 'default'}>
+                        {isGameEnabled ? <PowerOff className="mr-2 h-4 w-4" /> : <Power className="mr-2 h-4 w-4" />}
+                        {isGameEnabled ? 'Deshabilitar Trivia' : 'Habilitar Trivia'}
+                    </Button>
+                    <div className="flex items-center gap-2">
+                        <div className={`h-3 w-3 rounded-full ${isGameEnabled ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                        <span className="text-sm font-medium">{isGameEnabled ? 'Habilitada' : 'Deshabilitada'}</span>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+        
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
@@ -156,44 +151,6 @@ export function AdminDashboard() {
                     <TableRow>
                       <TableCell colSpan={3} className="text-center h-24">
                         No hay preguntas. ¡Añade una para empezar!
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Hourglass className="h-5 w-5" />
-              Sala de Espera
-            </CardTitle>
-            <CardDescription>
-              Usuarios que han iniciado sesión y están esperando a que comience el juego.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nombre de Usuario</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {waitingUsers.length > 0 ? (
-                    waitingUsers.map((user) => (
-                      <TableRow key={user.username}>
-                        <TableCell className="font-medium">{user.username}</TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell className="text-center h-24 text-muted-foreground">
-                        No hay nadie en la sala de espera.
                       </TableCell>
                     </TableRow>
                   )}

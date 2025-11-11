@@ -36,8 +36,6 @@ interface GameContextType {
   users: User[];
   addUser: (user: User) => boolean;
   deleteUser: (username: string) => void;
-  waitingUsers: User[];
-  addWaitingUser: (user: User) => void;
   players: Player[];
   setPlayers: Dispatch<SetStateAction<Player[]>>;
   questions: Question[];
@@ -52,7 +50,6 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 export function GameProvider({ children }: { children: ReactNode }) {
   const [gameState, setGameState] = useState<GameState>('waiting');
   const [users, setUsers] = useState<User[]>(initialUsers);
-  const [waitingUsers, setWaitingUsers] = useState<User[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
   const [questions, setQuestions] = useState<Question[]>(initialQuestions);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -67,16 +64,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const deleteUser = useCallback((username: string) => {
     setUsers(prevUsers => prevUsers.filter(user => user.username !== username && user.role !== 'admin'));
-    setWaitingUsers(prevWaiting => prevWaiting.filter(user => user.username !== username));
-  }, []);
-
-  const addWaitingUser = useCallback((user: User) => {
-    setWaitingUsers(prev => {
-        if (prev.find(u => u.username === user.username)) {
-            return prev;
-        }
-        return [...prev, user];
-    });
   }, []);
 
   const submitAnswer = useCallback((username: string, answer: string) => {
@@ -94,7 +81,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     <GameContext.Provider value={{ 
         gameState, setGameState, 
         users, addUser, deleteUser, 
-        waitingUsers, addWaitingUser,
         players, setPlayers,
         questions, setQuestions,
         currentQuestionIndex, setCurrentQuestionIndex,

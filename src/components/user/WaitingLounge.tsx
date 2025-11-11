@@ -1,21 +1,23 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useGame } from "@/context/GameContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Loader2, ShieldX, Play } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export function WaitingLounge() {
-  const { gameState, waitingUsers } = useGame();
+  const { gameState } = useGame();
   const router = useRouter();
 
-  useEffect(() => {
-    if (gameState === 'started') {
+  const isGameEnabled = gameState === 'started';
+
+  const handlePlay = () => {
+    if (isGameEnabled) {
       router.push('/game');
     }
-  }, [gameState, router]);
+  };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900">
@@ -25,17 +27,30 @@ export function WaitingLounge() {
             <Logo />
           </div>
           <CardTitle className="text-3xl font-headline text-primary">¡Bienvenido a EDSAFEST Trivia!</CardTitle>
-          <CardDescription className="text-lg">Por favor, espera un momento.</CardDescription>
+          <CardDescription className="text-lg">
+            {isGameEnabled ? "¡La trivia está lista para jugar!" : "La trivia no está disponible."}
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col items-center gap-4">
-            <Loader2 className="h-12 w-12 animate-spin text-accent" />
-            <p className="text-muted-foreground">
-              El administrador iniciará el juego en breve. ¡Prepárate para la diversión!
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Jugadores en la sala: {waitingUsers.length}
-            </p>
+          <div className="flex flex-col items-center gap-6">
+            {isGameEnabled ? (
+              <>
+                <p className="text-muted-foreground">
+                  Presiona el botón para comenzar a responder las preguntas. ¡Mucha suerte!
+                </p>
+                <Button onClick={handlePlay} size="lg">
+                  <Play className="mr-2 h-5 w-5" />
+                  Jugar Ahora
+                </Button>
+              </>
+            ) : (
+              <>
+                <ShieldX className="h-12 w-12 text-destructive" />
+                <p className="text-muted-foreground">
+                  El administrador no ha habilitado la trivia en este momento. Por favor, vuelve a intentarlo más tarde.
+                </p>
+              </>
+            )}
           </div>
         </CardContent>
       </Card>
