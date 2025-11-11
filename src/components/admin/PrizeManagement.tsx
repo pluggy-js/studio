@@ -99,7 +99,7 @@ export function PrizeManagement() {
           </CardHeader>
           <CardContent>
             {/* Mobile View */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:hidden">
+            <div className="grid grid-cols-2 gap-4 md:hidden">
               {prizes.length > 0 ? (
                 prizes.map((prize) => (
                   <Card key={prize.id} className="flex flex-col">
