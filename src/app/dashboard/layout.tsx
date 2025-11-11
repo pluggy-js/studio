@@ -82,7 +82,7 @@ export default function DashboardLayout({
                     <SidebarMenuItem key={item.href}>
                       <NavLink href={item.href}>
                           <item.icon />
-                          {item.label}
+                          <span>{item.label}</span>
                       </NavLink>
                     </SidebarMenuItem>
                   ))}
@@ -92,7 +92,7 @@ export default function DashboardLayout({
                 <SidebarMenuItem>
                   <SidebarMenuButton onClick={handleLogout} variant="ghost">
                     <LogOut />
-                    Cerrar Sesión
+                    <span>Cerrar Sesión</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>

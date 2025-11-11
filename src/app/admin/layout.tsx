@@ -55,25 +55,25 @@ export default function AdminLayout({
             <SidebarMenuItem>
                 <NavLink href="/admin">
                   <LayoutDashboard />
-                  Dashboard
+                  <span>Dashboard</span>
                 </NavLink>
             </SidebarMenuItem>
             <SidebarMenuItem>
                 <NavLink href="/admin/juegos">
                   <Gamepad2 />
-                  Juegos
+                  <span>Juegos</span>
                 </NavLink>
             </SidebarMenuItem>
             <SidebarMenuItem>
                 <NavLink href="/admin/usuarios">
                   <Users />
-                  Usuarios
+                  <span>Usuarios</span>
                 </NavLink>
             </SidebarMenuItem>
             <SidebarMenuItem>
                 <NavLink href="/admin/premios">
                   <Gift />
-                  Premios
+                  <span>Premios</span>
                 </NavLink>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -81,7 +81,7 @@ export default function AdminLayout({
             <SidebarMenuItem>
               <SidebarMenuButton onClick={handleLogout} variant="ghost">
                 <LogOut />
-                Cerrar Sesión
+                <span>Cerrar Sesión</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
