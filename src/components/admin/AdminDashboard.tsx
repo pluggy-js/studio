@@ -62,13 +62,23 @@ export function AdminDashboard() {
   };
 
   const handleStartGame = () => {
-    if (gameState === 'waiting') {
+    if (gameState === 'waiting' && waitingUsers.length > 0) {
       const gamePlayers = waitingUsers.map(user => ({ username: user.username, score: 0 }));
       setPlayers(gamePlayers);
       setGameState('started');
       alert("¡El juego ha comenzado para todos los usuarios!");
     }
   };
+
+  const getStartButtonText = () => {
+    if (gameState !== 'waiting') {
+      return "Juego en curso";
+    }
+    if (waitingUsers.length === 0) {
+      return "Esperando jugadores...";
+    }
+    return "Iniciar Evento";
+  }
 
   return (
     <div className="container mx-auto">
@@ -84,7 +94,7 @@ export function AdminDashboard() {
             <div className="flex items-center gap-4">
               <Button onClick={handleStartGame} disabled={gameState !== 'waiting' || waitingUsers.length === 0} variant="secondary">
                 <Play className="mr-2 h-5 w-5" />
-                {gameState === 'waiting' ? "Iniciar Evento" : "Juego en curso"}
+                {getStartButtonText()}
               </Button>
             </div>
           </CardHeader>
