@@ -5,6 +5,7 @@ export type Question = {
   options: string[];
   correctAnswer: string;
   timer: number;
+  points: number;
 };
 
 export type Trivia = {

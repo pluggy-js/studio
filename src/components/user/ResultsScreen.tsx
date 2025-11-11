@@ -33,9 +33,15 @@ export function ResultsScreen() {
   const triviaResults = currentUser?.answers?.[triviaId || ''];
 
   const triviaScore = useMemo(() => {
-    if (!triviaResults) return 0;
-    return Object.values(triviaResults).filter(correct => correct === true).length * 10;
-  }, [triviaResults]);
+    if (!triviaResults || !trivia) return 0;
+
+    return trivia.questions.reduce((totalScore, question) => {
+        if (triviaResults[question.id] === true) {
+            return totalScore + (question.points || 10);
+        }
+        return totalScore;
+    }, 0);
+  }, [triviaResults, trivia]);
 
 
   const handleGoToDashboard = () => {
@@ -96,7 +102,7 @@ export function ResultsScreen() {
                           <div className="flex items-center gap-2 shrink-0">
                             {wasCorrect === true && (
                                 <>
-                                    <span className="text-xs font-bold text-green-600">+10</span>
+                                    <span className="text-xs font-bold text-green-600">+{q.points || 10}</span>
                                     <CheckCircle2 className="h-5 w-5 text-green-500" />
                                 </>
                             )}

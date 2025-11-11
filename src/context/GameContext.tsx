@@ -23,6 +23,7 @@ const initialTrivias: Trivia[] = [
         options: ["Innovación", "Integridad", "Colaboración", "Todas las anteriores"],
         correctAnswer: "Todas las anteriores",
         timer: 30,
+        points: 10,
       },
       {
         id: "1-2",
@@ -30,6 +31,7 @@ const initialTrivias: Trivia[] = [
         options: ["2005", "2010", "2015", "2020"],
         correctAnswer: "2010",
         timer: 20,
+        points: 15,
       },
     ]
   }
@@ -113,6 +115,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [trivias]);
 
   useEffect(() => {
+    // On initial load, ensure admin user exists.
+    const hasAdmin = users.some(u => u.username === 'admin');
+    if (!hasAdmin) {
+      setUsers(prev => [...prev, { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {} }]);
+    }
     setToStorage(USERS_STORAGE_KEY, users);
   }, [users]);
   
@@ -162,7 +169,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
             previousScore: player.previousScore 
         };
         _setPlayer(playerWithAnswers);
-        updateLastLogin(player.username);
+        if (userProfile.role !== 'admin') {
+          updateLastLogin(player.username);
+        }
     } else {
         _setPlayer(player);
     }
@@ -209,10 +218,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!activeTrivia || !player || player.username !== username) return;
 
     const currentQuestion = activeTrivia.questions.find(q => q.id === questionId);
-    const isCorrect = currentQuestion ? currentQuestion.correctAnswer === answer : false;
+    if (!currentQuestion) return;
+
+    const isCorrect = currentQuestion.correctAnswer === answer;
 
     if (isCorrect) {
-        const points = 10;
+        const points = currentQuestion.points || 10;
         updateUserScore(username, points);
     }
 

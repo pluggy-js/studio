@@ -30,7 +30,7 @@ import {
 import { QuestionForm } from "./QuestionForm";
 import type { Question, Trivia } from "@/lib/types";
 import { useGame } from "@/context/GameContext";
-import { Edit, FilePlus, Trash2, Power, PowerOff, Gamepad2, AlertTriangle } from "lucide-react";
+import { Edit, FilePlus, Trash2, Power, PowerOff, Gamepad2, AlertTriangle, Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -205,6 +205,7 @@ export function AdminDashboard() {
                             <TableHeader>
                             <TableRow>
                                 <TableHead>Pregunta</TableHead>
+                                <TableHead className="w-[150px]">Puntos</TableHead>
                                 <TableHead className="w-[150px]">Temporizador</TableHead>
                                 <TableHead className="w-[150px] text-right">Acciones</TableHead>
                             </TableRow>
@@ -214,6 +215,12 @@ export function AdminDashboard() {
                                 trivia.questions.map((q) => (
                                 <TableRow key={q.id}>
                                     <TableCell className="font-medium">{q.text}</TableCell>
+                                    <TableCell>
+                                        <div className="flex items-center gap-1 font-semibold">
+                                            <Star className="h-4 w-4 text-yellow-500" />
+                                            {q.points}
+                                        </div>
+                                    </TableCell>
                                     <TableCell>{q.timer} seg</TableCell>
                                     <TableCell className="text-right">
                                     <Button
@@ -236,7 +243,7 @@ export function AdminDashboard() {
                                 ))
                             ) : (
                                 <TableRow>
-                                <TableCell colSpan={3} className="text-center h-24">
+                                <TableCell colSpan={4} className="text-center h-24">
                                     No hay preguntas en esta trivia.
                                 </TableCell>
                                 </TableRow>

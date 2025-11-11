@@ -163,7 +163,7 @@ export function GameScreen() {
                         <CheckCircle2 className="h-4 w-4" />
                         <AlertTitle>¡Correcto!</AlertTitle>
                         <AlertDescription>
-                            Ganaste 10 EDSACoins.
+                            Ganaste {currentQuestion.points} EDSACoins.
                         </AlertDescription>
                     </Alert>
                 ) : (
