@@ -24,7 +24,7 @@ export default function UserSettingsPage() {
             <div className="mb-6">
                 <h1 className="text-3xl font-bold font-headline flex items-center gap-3">
                     <Settings/>
-                    Configuraciones de Usuario
+                    Preferencias
                 </h1>
                 <p className="text-muted-foreground">
                     Gestiona la configuración de tu cuenta.

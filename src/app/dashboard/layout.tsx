@@ -96,7 +96,7 @@ export default function DashboardLayout({
                 <SidebarMenuItem>
                     <NavLink href="/dashboard/settings">
                         <Settings />
-                        <span>Configuraciones de usuario</span>
+                        <span>Preferencias</span>
                     </NavLink>
                 </SidebarMenuItem>
                 <SidebarSeparator />
