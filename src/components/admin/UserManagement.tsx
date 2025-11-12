@@ -31,7 +31,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Ticket } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -293,6 +293,10 @@ export function UserManagement() {
                                         <span className="font-medium flex items-center gap-1"><Crown className="h-4 w-4 text-purple-500"/>{user.peladoScore || 0}</span>
                                     </div>
                                     <div className="flex justify-between">
+                                        <span className="text-muted-foreground">Nº Sorteo:</span>
+                                        <span className="font-medium flex items-center gap-1"><Ticket className="h-4 w-4 text-green-600"/>{user.raffleNumber || '-'}</span>
+                                    </div>
+                                    <div className="flex justify-between">
                                         <span className="text-muted-foreground">Última Sesión:</span>
                                         <span className="font-medium">{formatLastLogin(user.lastLogin)}</span>
                                     </div>
@@ -337,6 +341,7 @@ export function UserManagement() {
                                 <TableHead>Legajo</TableHead>
                                 <TableHead>Nombre</TableHead>
                                 <TableHead>Total EDSACoins</TableHead>
+                                <TableHead>Nº Sorteo</TableHead>
                                 <TableHead>Antigüedad</TableHead>
                                 <TableHead>Puntos del Pelado</TableHead>
                                 <TableHead>Última Sesión</TableHead>
@@ -353,6 +358,12 @@ export function UserManagement() {
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-bold"><Coins className="h-4 w-4 text-primary"/>{user.score}</div>
+                                        </TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1 font-semibold">
+                                                <Ticket className="h-4 w-4 text-green-600"/>
+                                                {user.raffleNumber || '-'}
+                                            </div>
                                         </TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-semibold text-muted-foreground">
@@ -400,7 +411,7 @@ export function UserManagement() {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={9} className="h-24 text-center">
+                                    <TableCell colSpan={10} className="h-24 text-center">
                                         No se encontraron usuarios con ese nombre o legajo.
                                     </TableCell>
                                 </TableRow>
@@ -435,5 +446,3 @@ export function UserManagement() {
     </div>
   );
 }
-
-    
