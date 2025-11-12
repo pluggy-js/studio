@@ -41,6 +41,7 @@ import { es } from 'date-fns/locale';
 import { Separator } from "@/components/ui/separator";
 
 const newUserSchema = z.object({
+    legajo: z.string().min(1, { message: 'El legajo es requerido' }),
     username: z.string().min(1, { message: 'El nombre de usuario es requerido' }),
     seniorityScore: z.coerce.number().min(0, "Debe ser un número positivo.").default(0),
 });
@@ -131,6 +132,7 @@ export function UserManagement() {
   const handleAddUser = (data: NewUserFormValues) => {
     setError(null);
     const success = addUser({
+      legajo: data.legajo,
       username: data.username,
       password: "123",
       role: "user",
@@ -142,7 +144,7 @@ export function UserManagement() {
     if (success) {
         reset();
     } else {
-        setError(`El usuario '${data.username}' ya existe.`);
+        setError(`El legajo '${data.legajo}' o el usuario '${data.username}' ya existen.`);
     }
   };
 
@@ -167,7 +169,7 @@ export function UserManagement() {
   const filteredUsers = useMemo(() => {
     return users
       .filter(user => user.role === 'user')
-      .filter(user => user.username.toLowerCase().startsWith(searchTerm.toLowerCase()));
+      .filter(user => user.username.toLowerCase().startsWith(searchTerm.toLowerCase()) || user.legajo.toLowerCase().startsWith(searchTerm.toLowerCase()));
   }, [users, searchTerm]);
   
   const activeUsersCount = users.filter(user => user.role === 'user' && user.lastLogin !== null).length;
@@ -185,10 +187,15 @@ export function UserManagement() {
             </CardHeader>
             <CardContent>
                 <form onSubmit={handleSubmit(handleAddUser)} className="space-y-4">
-                    <div className="grid md:grid-cols-2 gap-4">
+                    <div className="grid md:grid-cols-3 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="username">Nombre de Usuario</Label>
-                            <Input id="username" {...register('username')} placeholder="ej: laura"/>
+                            <Label htmlFor="legajo">Legajo</Label>
+                            <Input id="legajo" {...register('legajo')} placeholder="ej: 12345"/>
+                            {errors.legajo && <p className="text-sm text-destructive">{errors.legajo.message}</p>}
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="username">Nombre</Label>
+                            <Input id="username" {...register('username')} placeholder="ej: Juan Perez"/>
                             {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
                         </div>
                         <div className="space-y-2">
@@ -210,12 +217,12 @@ export function UserManagement() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Search /> Buscar Usuario</CardTitle>
                 <CardDescription>
-                    Filtra la lista de usuarios por su nombre de usuario.
+                    Filtra la lista de usuarios por su nombre o legajo.
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <Input 
-                    placeholder="Escribe un nombre de usuario para buscar..."
+                    placeholder="Escribe un nombre o legajo para buscar..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -239,6 +246,7 @@ export function UserManagement() {
                         filteredUsers.map((user) => (
                             <Card key={user.username} className="p-4">
                                 <p className="font-bold text-lg">{user.username}</p>
+                                <p className="text-sm text-muted-foreground">Legajo: {user.legajo}</p>
                                 <Separator className="my-2" />
                                 <div className="space-y-3 text-sm">
                                     <div className="flex justify-between">
@@ -295,7 +303,8 @@ export function UserManagement() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Usuario</TableHead>
+                                <TableHead>Legajo</TableHead>
+                                <TableHead>Nombre</TableHead>
                                 <TableHead>Total EDSACoins</TableHead>
                                 <TableHead>Antigüedad</TableHead>
                                 <TableHead>Puntos del Pelado</TableHead>
@@ -309,6 +318,7 @@ export function UserManagement() {
                             {filteredUsers.length > 0 ? (
                                 filteredUsers.map((user) => (
                                     <TableRow key={user.username}>
+                                        <TableCell className="font-medium">{user.legajo}</TableCell>
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-bold"><Coins className="h-4 w-4 text-primary"/>{user.score}</div>
@@ -359,8 +369,8 @@ export function UserManagement() {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={8} className="h-24 text-center">
-                                        No se encontraron usuarios con ese nombre.
+                                    <TableCell colSpan={9} className="h-24 text-center">
+                                        No se encontraron usuarios con ese nombre o legajo.
                                     </TableCell>
                                 </TableRow>
                             )}

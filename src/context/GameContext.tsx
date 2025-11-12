@@ -6,10 +6,10 @@ import type { User, Question, Player, Trivia, UserAnswers, Prize } from '@/lib/t
 import initialPrizesData from '@/lib/placeholder-images.json';
 
 const initialUsers: User[] = [
-  { username: 'juan', password: '123', role: 'user', score: 300, seniorityScore: 100, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { username: 'maria', password: '123', role: 'user', score: 150, seniorityScore: 50, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { username: 'pedro', password: '123', role: 'user', score: 50, seniorityScore: 0, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: '111', username: 'juan', password: '123', role: 'user', score: 300, seniorityScore: 100, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: '222', username: 'maria', password: '123', role: 'user', score: 150, seniorityScore: 50, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: '333', username: 'pedro', password: '123', role: 'user', score: 50, seniorityScore: 0, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: 'admin', username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
 ];
 
 const initialTrivias: Trivia[] = [
@@ -52,7 +52,7 @@ interface GameContextType {
   setActiveTriviaIds: Dispatch<SetStateAction<string[]>>;
   users: User[];
   setUsers: Dispatch<SetStateAction<User[]>>;
-  addUser: (user: User) => boolean;
+  addUser: (user: Omit<User, 'role' | 'score' | 'lastLogin'> & { score: number, seniorityScore: number }) => boolean;
   deleteUser: (username: string) => void;
   updateUserScore: (username: string, amount: number) => void;
   updateUserPeladoScore: (username: string, amount: number) => void;
@@ -96,9 +96,10 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
             if (!parsedUsers.some(u => u.username === 'admin')) {
                 return fallback;
             }
-            // Ensure seniorityScore and peladoScore exist
-            const usersWithDefaults = parsedUsers.map(u => ({
+            // Ensure seniorityScore, peladoScore, and legajo exist
+            const usersWithDefaults = parsedUsers.map((u, i) => ({
               ...u,
+              legajo: u.legajo ?? `${111 + i}`,
               seniorityScore: u.seniorityScore ?? 0,
               peladoScore: u.peladoScore ?? 0,
             }));
@@ -204,22 +205,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const addUser = useCallback((user: User): boolean => {
+  const addUser = useCallback((user: Omit<User, 'role' | 'score' | 'lastLogin'> & { score: number, seniorityScore: number }): boolean => {
     let success = false;
     setUsers(currentUsers => {
-      if (currentUsers.some(u => u.username === user.username)) {
+      if (currentUsers.some(u => u.legajo === user.legajo || u.username === user.username)) {
         success = false;
         return currentUsers;
       }
       success = true;
       const newUser: User = {
           ...user,
+          role: 'user',
           score: user.seniorityScore || 0,
           seniorityScore: user.seniorityScore || 0,
           peladoScore: 0,
           completedTrivias: [],
           answers: {},
           raffleNumber: null,
+          lastLogin: null
       };
       return [...currentUsers, newUser];
     });

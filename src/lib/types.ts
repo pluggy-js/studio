@@ -22,6 +22,7 @@ export type UserAnswers = {
 };
 
 export type User = {
+    legajo: string;
     username: string;
     password?: string;
     role: 'user' | 'admin';
