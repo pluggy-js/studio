@@ -26,6 +26,7 @@ export type User = {
     password?: string;
     role: 'user' | 'admin';
     score: number;
+    seniorityScore?: number;
     lastLogin: string | null;
     completedTrivias?: string[];
     answers?: UserAnswers;

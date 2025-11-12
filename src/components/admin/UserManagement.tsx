@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -30,7 +31,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -40,6 +41,7 @@ import { Separator } from "@/components/ui/separator";
 
 const newUserSchema = z.object({
     username: z.string().min(1, { message: 'El nombre de usuario es requerido' }),
+    seniorityScore: z.coerce.number().min(0, "Debe ser un número positivo.").default(0),
 });
 
 type NewUserFormValues = z.infer<typeof newUserSchema>;
@@ -99,7 +101,8 @@ export function UserManagement() {
       username: data.username,
       password: "123",
       role: "user",
-      score: 0,
+      score: data.seniorityScore || 0,
+      seniorityScore: data.seniorityScore || 0,
       lastLogin: null
     });
 
@@ -144,17 +147,24 @@ export function UserManagement() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><UserPlus/>Crear Nuevo Usuario</CardTitle>
                 <CardDescription>
-                Crea una nueva cuenta de usuario. La contraseña será '123' por defecto y empezará con 0 EDSACoins.
+                Crea una nueva cuenta de usuario. La contraseña será '123' por defecto.
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <form onSubmit={handleSubmit(handleAddUser)} className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="username">Nombre de Usuario</Label>
-                        <Input id="username" {...register('username')} placeholder="ej: laura"/>
-                        {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
-                        {error && <p className="text-sm text-destructive">{error}</p>}
+                    <div className="grid md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="username">Nombre de Usuario</Label>
+                            <Input id="username" {...register('username')} placeholder="ej: laura"/>
+                            {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="seniorityScore">EDSAcoins por Antigüedad</Label>
+                            <Input id="seniorityScore" type="number" {...register('seniorityScore')} placeholder="ej: 100"/>
+                             {errors.seniorityScore && <p className="text-sm text-destructive">{errors.seniorityScore.message}</p>}
+                        </div>
                     </div>
+                    {error && <p className="text-sm text-destructive">{error}</p>}
                     <Button type="submit" disabled={isSubmitting}>
                         <UserPlus className="mr-2 h-4 w-4" />
                         {isSubmitting ? 'Creando...' : 'Crear Usuario'}
@@ -203,11 +213,15 @@ export function UserManagement() {
                                         <span className="font-medium flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</span>
                                     </div>
                                     <div className="flex justify-between">
+                                        <span className="text-muted-foreground">Por Antigüedad:</span>
+                                        <span className="font-medium flex items-center gap-1"><Medal className="h-4 w-4 text-amber-500"/>{user.seniorityScore || 0}</span>
+                                    </div>
+                                    <div className="flex justify-between">
                                         <span className="text-muted-foreground">Última Sesión:</span>
                                         <span className="font-medium">{formatLastLogin(user.lastLogin)}</span>
                                     </div>
                                     <div className="flex flex-col items-start gap-2 pt-2">
-                                        <span className="text-muted-foreground font-semibold">Gestionar Puntos:</span>
+                                        <span className="text-muted-foreground font-semibold">Gestionar Puntos (ganados):</span>
                                         <ManageCoinsForm username={user.username} />
                                     </div>
                                 </div>
@@ -241,9 +255,10 @@ export function UserManagement() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Usuario</TableHead>
-                                <TableHead>EDSACoins</TableHead>
+                                <TableHead>Total EDSACoins</TableHead>
+                                <TableHead>Antigüedad</TableHead>
                                 <TableHead>Última Sesión</TableHead>
-                                <TableHead className="w-[300px]">Gestionar Puntos</TableHead>
+                                <TableHead className="w-[300px]">Gestionar Puntos (ganados)</TableHead>
                                 <TableHead className="text-right">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -253,6 +268,12 @@ export function UserManagement() {
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell className="flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1 font-semibold text-muted-foreground">
+                                                <Medal className="h-4 w-4 text-amber-500" />
+                                                {user.seniorityScore || 0}
+                                            </div>
+                                        </TableCell>
                                         <TableCell>{formatLastLogin(user.lastLogin)}</TableCell>
                                         <TableCell>
                                             <ManageCoinsForm username={user.username} />
@@ -284,7 +305,7 @@ export function UserManagement() {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="h-24 text-center">
+                                    <TableCell colSpan={6} className="h-24 text-center">
                                         No se encontraron usuarios con ese nombre.
                                     </TableCell>
                                 </TableRow>

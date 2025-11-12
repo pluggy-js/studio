@@ -6,9 +6,9 @@ import type { User, Question, Player, Trivia, UserAnswers, Prize } from '@/lib/t
 import initialPrizesData from '@/lib/placeholder-images.json';
 
 const initialUsers: User[] = [
-  { username: 'juan', password: '123', role: 'user', score: 300, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { username: 'maria', password: '123', role: 'user', score: 150, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { username: 'pedro', password: '123', role: 'user', score: 50, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { username: 'juan', password: '123', role: 'user', score: 300, seniorityScore: 100, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { username: 'maria', password: '123', role: 'user', score: 150, seniorityScore: 50, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { username: 'pedro', password: '123', role: 'user', score: 50, seniorityScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
   { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
 ];
 
@@ -205,7 +205,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
         return currentUsers;
       }
       success = true;
-      return [...currentUsers, { ...user, completedTrivias: user.completedTrivias || [], answers: user.answers || {} }];
+      const newUser: User = {
+          ...user,
+          score: user.score || 0,
+          seniorityScore: user.seniorityScore || 0,
+          completedTrivias: user.completedTrivias || [],
+          answers: user.answers || {},
+          raffleNumber: null,
+      };
+      return [...currentUsers, newUser];
     });
     return success;
   }, []);
@@ -235,16 +243,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const updateUserScore = useCallback((username: string, amount: number) => {
       setUsers(prevUsers => 
-          prevUsers.map(u => 
-              u.username === username ? { ...u, score: Math.max(0, u.score + amount) } : u // Prevent negative scores
-          )
+          prevUsers.map(u => {
+              if (u.username === username) {
+                // Ensure seniorityScore is not affected
+                const currentSeniority = u.seniorityScore || 0;
+                const currentNonSeniorityScore = u.score - currentSeniority;
+                const newNonSeniorityScore = Math.max(0, currentNonSeniorityScore + amount);
+                return { ...u, score: newNonSeniorityScore + currentSeniority };
+              }
+              return u;
+          })
       );
-      _setPlayer(prevPlayer => 
-        (prevPlayer && prevPlayer.username === username) 
-          ? { ...prevPlayer, score: Math.max(0, prevPlayer.score + amount) } 
-          : prevPlayer
-      );
-  }, []);
+      _setPlayer(prevPlayer => {
+        if (prevPlayer && prevPlayer.username === username) {
+            const user = users.find(u => u.username === username);
+            const currentSeniority = user?.seniorityScore || 0;
+            const currentNonSeniorityScore = prevPlayer.score - currentSeniority;
+            const newNonSeniorityScore = Math.max(0, currentNonSeniorityScore + amount);
+            return { ...prevPlayer, score: newNonSeniorityScore + currentSeniority };
+        }
+        return prevPlayer;
+      });
+  }, [users]);
 
   const resetUserPassword = useCallback((username: string) => {
     setUsers(prevUsers =>
