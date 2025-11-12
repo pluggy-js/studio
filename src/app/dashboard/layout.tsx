@@ -69,7 +69,7 @@ export default function DashboardLayout({
     <div className="flex min-h-screen">
       <aside className="w-64 flex-shrink-0 border-r bg-background">
         <div className="flex h-full flex-col">
-           <div className="flex h-16 items-center gap-2 border-b px-6">
+           <div className="flex h-16 items-center gap-2 px-6">
               <Logo />
               <h1 className="text-xl font-bold text-primary font-headline">EDSAFEST</h1>
             </div>
