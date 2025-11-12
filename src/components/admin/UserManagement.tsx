@@ -71,35 +71,37 @@ const PointsManager = ({
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1">
       <Input
         type="number"
         value={amount}
         onChange={(e) => setAmount(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
-        className="h-8 w-20"
+        className="h-9 w-20"
         placeholder={placeholder}
         min="1"
       />
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className="h-8 w-8"
-        onClick={() => handleUpdate('add')}
-        disabled={!amount}
-      >
-        <PlusCircle className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className="h-8 w-8"
-        onClick={() => handleUpdate('subtract')}
-        disabled={!amount}
-      >
-        <MinusCircle className="h-4 w-4" />
-      </Button>
+      <div className="flex flex-col gap-1">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="h-4 w-6"
+          onClick={() => handleUpdate('add')}
+          disabled={!amount}
+        >
+          <PlusCircle className="h-3 w-3" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="h-4 w-6"
+          onClick={() => handleUpdate('subtract')}
+          disabled={!amount}
+        >
+          <MinusCircle className="h-3 w-3" />
+        </Button>
+      </div>
     </div>
   );
 };
@@ -317,8 +319,8 @@ export function UserManagement() {
                                 <TableHead>Antigüedad</TableHead>
                                 <TableHead>Puntos del Pelado</TableHead>
                                 <TableHead>Última Sesión</TableHead>
-                                <TableHead className="w-[200px]">Puntos de Trivia</TableHead>
-                                <TableHead className="w-[200px]">Puntos del Pelado</TableHead>
+                                <TableHead className="w-[150px]">Puntos de Trivia</TableHead>
+                                <TableHead className="w-[150px]">Puntos del Pelado</TableHead>
                                 <TableHead className="text-right">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
