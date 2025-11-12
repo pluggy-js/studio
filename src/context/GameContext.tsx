@@ -56,6 +56,7 @@ interface GameContextType {
   deleteUser: (username: string) => void;
   updateUserScore: (username: string, amount: number) => void;
   resetUserPassword: (username: string) => void;
+  changeUserPassword: (username: string, newPassword: string) => void;
   player: Player | null;
   setPlayer: (player: Player | null) => void;
   trivias: Trivia[];
@@ -211,24 +212,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const deleteUser = useCallback((username: string) => {
     setUsers(prevUsers => {
-        const updatedUsers = prevUsers.filter(user => user.username !== username);
-        const newActiveUsersCount = updatedUsers.filter(u => u.role === 'user' && u.lastLogin !== null).length;
+      const updatedUsers = prevUsers.filter(user => user.username !== username);
+      const newActiveUsersCount = updatedUsers.filter(u => u.role === 'user' && u.lastLogin !== null).length;
 
-        const finalUsers = updatedUsers.map(user => {
-            if (user.raffleNumber && user.raffleNumber > newActiveUsersCount) {
-                return { ...user, raffleNumber: null };
-            }
-            return user;
-        });
+      const finalUsers = updatedUsers.map(user => {
+        if (user.raffleNumber && user.raffleNumber > newActiveUsersCount) {
+          return { ...user, raffleNumber: null };
+        }
+        return user;
+      });
 
-        _setPlayer(p => {
-            if (p && p.raffleNumber && p.raffleNumber > newActiveUsersCount) {
-                return { ...p, raffleNumber: null };
-            }
-            return p;
-        });
+      _setPlayer(p => {
+        if (p && p.raffleNumber && p.raffleNumber > newActiveUsersCount) {
+          return { ...p, raffleNumber: null };
+        }
+        return p;
+      });
 
-        return finalUsers;
+      return finalUsers;
     });
   }, []);
 
@@ -249,6 +250,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setUsers(prevUsers =>
       prevUsers.map(u =>
         u.username === username ? { ...u, password: "123" } : u
+      )
+    );
+  }, []);
+  
+  const changeUserPassword = useCallback((username: string, newPassword: string) => {
+    setUsers(prevUsers =>
+      prevUsers.map(u =>
+        u.username === username ? { ...u, password: newPassword } : u
       )
     );
   }, []);
@@ -279,56 +288,43 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const submitAnswer = useCallback((username: string, triviaId: string, questionId: string, answer: string | null) => {
-    const activeTrivia = trivias.find(t => t.id === triviaId);
-    let userToUpdate: User | null = null;
-    let scoreGained = 0;
-
-    if (!activeTrivia) return;
-
-    const currentQuestion = activeTrivia.questions.find(q => q.id === questionId);
-    if (!currentQuestion) return;
-
-    const isCorrect = currentQuestion.correctAnswer === answer;
-    if (isCorrect) {
-        scoreGained = currentQuestion.points || 10;
-    }
-    
     setUsers(prevUsers =>
       prevUsers.map(u => {
         if (u.username === username) {
+          const activeTrivia = trivias.find(t => t.id === triviaId);
+          const currentQuestion = activeTrivia?.questions.find(q => q.id === questionId);
+          if (!currentQuestion) return u;
+
+          const isCorrect = currentQuestion.correctAnswer === answer;
+          const scoreGained = isCorrect ? (currentQuestion.points || 10) : 0;
+
           const newAnswers = { ...(u.answers || {}) };
           if (!newAnswers[triviaId]) {
             newAnswers[triviaId] = {};
           }
           newAnswers[triviaId][questionId] = isCorrect;
           
-          userToUpdate = {
+          const updatedUser = {
             ...u,
             score: u.score + scoreGained,
             answers: newAnswers,
           };
-          return userToUpdate;
+
+          // Immediately update player state
+          _setPlayer(p => {
+              if (!p || p.username !== username) return p;
+              return {
+                  ...p,
+                  score: updatedUser.score,
+                  answers: updatedUser.answers,
+              };
+          });
+
+          return updatedUser;
         }
         return u;
       })
     );
-    
-    _setPlayer(p => {
-        if (!p || p.username !== username) return p;
-        
-        const newAnswers = { ...(p.answers || {}) };
-        if (!newAnswers[triviaId]) {
-            newAnswers[triviaId] = {};
-        }
-        newAnswers[triviaId][questionId] = isCorrect;
-        
-        return {
-            ...p,
-            score: p.score + scoreGained,
-            answers: newAnswers,
-        };
-    });
-
   }, [trivias]);
 
   const finalizeTrivia = useCallback((username: string, triviaId: string) => {
@@ -402,7 +398,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const value = {
     activeTriviaIds, setActiveTriviaIds,
-    users, setUsers, addUser, deleteUser, updateUserScore, resetUserPassword,
+    users, setUsers, addUser, deleteUser, updateUserScore, resetUserPassword, changeUserPassword,
     player, setPlayer,
     trivias, setTrivias,
     prizes, setPrizes,
@@ -433,5 +429,3 @@ export function useGame() {
   }
   return context;
 }
-
-    
