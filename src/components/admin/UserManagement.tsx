@@ -315,6 +315,10 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                 <Separator className="my-2" />
                                 <div className="space-y-3 text-sm">
                                     <div className="flex justify-between">
+                                        <span className="text-muted-foreground">Nº Sorteo:</span>
+                                        <span className="font-medium flex items-center gap-1"><Ticket className="h-4 w-4 text-green-600"/>{user.raffleNumber || '-'}</span>
+                                    </div>
+                                    <div className="flex justify-between">
                                         <span className="text-muted-foreground">Total EDSACoins:</span>
                                         <span className="font-medium flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</span>
                                     </div>
@@ -325,10 +329,6 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                      <div className="flex justify-between">
                                         <span className="text-muted-foreground">Puntos del Pelado:</span>
                                         <span className="font-medium flex items-center gap-1"><Crown className="h-4 w-4 text-purple-500"/>{user.peladoScore || 0}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Nº Sorteo:</span>
-                                        <span className="font-medium flex items-center gap-1"><Ticket className="h-4 w-4 text-green-600"/>{user.raffleNumber || '-'}</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <span className="text-muted-foreground">Última Sesión:</span>
@@ -374,10 +374,10 @@ Puntos del Pelado: ${user.peladoScore || 0}
                             <TableRow>
                                 <TableHead>Legajo</TableHead>
                                 <TableHead>Nombre</TableHead>
+                                <TableHead>Nº Sorteo</TableHead>
                                 <TableHead>Total EDSACoins</TableHead>
                                 <TableHead>Antigüedad</TableHead>
                                 <TableHead>Puntos del Pelado</TableHead>
-                                <TableHead>Nº Sorteo</TableHead>
                                 <TableHead>Última Sesión</TableHead>
                                 <TableHead className="w-[150px]">Puntos de Trivia</TableHead>
                                 <TableHead className="w-[150px]">Puntos del Pelado</TableHead>
@@ -391,6 +391,12 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                         <TableCell className="font-medium">{user.legajo}</TableCell>
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell>
+                                            <div className="flex items-center gap-1 font-semibold">
+                                                <Ticket className="h-4 w-4 text-green-600"/>
+                                                {user.raffleNumber || '-'}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>
                                             <div className="flex items-center gap-1 font-bold"><Coins className="h-4 w-4 text-primary"/>{user.score}</div>
                                         </TableCell>
                                         <TableCell>
@@ -403,12 +409,6 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                             <div className="flex items-center gap-1 font-semibold text-muted-foreground">
                                                 <Crown className="h-4 w-4 text-purple-500" />
                                                 {user.peladoScore || 0}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-1 font-semibold">
-                                                <Ticket className="h-4 w-4 text-green-600"/>
-                                                {user.raffleNumber || '-'}
                                             </div>
                                         </TableCell>
                                         <TableCell>{formatLastLogin(user.lastLogin)}</TableCell>
