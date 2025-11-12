@@ -19,6 +19,7 @@ import { useGame } from '@/context/GameContext';
 import { Logo } from '@/components/Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useState } from 'react';
+import { ForcePasswordChange } from '@/components/user/ForcePasswordChange';
 
 const NavLink = ({ href, children, onClick }: { href: string, children: React.ReactNode, onClick?: () => void }) => {
     const pathname = usePathname();
@@ -132,6 +133,7 @@ export default function DashboardLayout({
             {children}
         </main>
       </div>
+      <ForcePasswordChange />
     </div>
   );
 }

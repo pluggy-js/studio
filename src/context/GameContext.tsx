@@ -77,6 +77,8 @@ interface GameContextType {
   resetRaffle: () => void;
   removeRaffleNumberByNumber: (number: number) => void;
   resetTriviaForAllUsers: (triviaId: string) => void;
+  showPasswordChange: boolean;
+  setShowPasswordChange: Dispatch<SetStateAction<boolean>>;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -131,6 +133,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [prizes, setPrizes] = useState<Prize[]>(() => getFromStorage(PRIZES_STORAGE_KEY, initialPrizes));
   const [currentQuestionIndex, _setCurrentQuestionIndex] = useState(0);
   const [raffleEnabled, setRaffleEnabled] = useState<boolean>(() => getFromStorage(RAFFLE_ENABLED_STORAGE_KEY, false));
+  const [showPasswordChange, setShowPasswordChange] = useState(false);
+
 
   useEffect(() => {
     setToStorage(TRIVIAS_STORAGE_KEY, trivias);
@@ -167,10 +171,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const setPlayer = useCallback((newPlayer: Player | null) => {
     _setPlayer(prevPlayer => {
       if (newPlayer === null) {
+        setShowPasswordChange(false);
         return null;
       }
       const userProfile = users.find(u => u.username === newPlayer.username);
       if (userProfile) {
+        // Show password change modal if password is '123'
+        if (userProfile.password === '123' && userProfile.role === 'user') {
+          setShowPasswordChange(true);
+        }
+
         const updatedPlayer = {
           ...newPlayer,
           score: userProfile.score,
@@ -481,6 +491,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     resetRaffle,
     removeRaffleNumberByNumber,
     resetTriviaForAllUsers,
+    showPasswordChange,
+    setShowPasswordChange,
   };
 
   return (
