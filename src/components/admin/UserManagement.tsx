@@ -341,9 +341,9 @@ export function UserManagement() {
                                 <TableHead>Legajo</TableHead>
                                 <TableHead>Nombre</TableHead>
                                 <TableHead>Total EDSACoins</TableHead>
-                                <TableHead>Nº Sorteo</TableHead>
                                 <TableHead>Antigüedad</TableHead>
                                 <TableHead>Puntos del Pelado</TableHead>
+                                <TableHead>Nº Sorteo</TableHead>
                                 <TableHead>Última Sesión</TableHead>
                                 <TableHead className="w-[150px]">Puntos de Trivia</TableHead>
                                 <TableHead className="w-[150px]">Puntos del Pelado</TableHead>
@@ -360,12 +360,6 @@ export function UserManagement() {
                                             <div className="flex items-center gap-1 font-bold"><Coins className="h-4 w-4 text-primary"/>{user.score}</div>
                                         </TableCell>
                                         <TableCell>
-                                            <div className="flex items-center gap-1 font-semibold">
-                                                <Ticket className="h-4 w-4 text-green-600"/>
-                                                {user.raffleNumber || '-'}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
                                             <div className="flex items-center gap-1 font-semibold text-muted-foreground">
                                                 <Medal className="h-4 w-4 text-amber-500" />
                                                 {user.seniorityScore || 0}
@@ -375,6 +369,12 @@ export function UserManagement() {
                                             <div className="flex items-center gap-1 font-semibold text-muted-foreground">
                                                 <Crown className="h-4 w-4 text-purple-500" />
                                                 {user.peladoScore || 0}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1 font-semibold">
+                                                <Ticket className="h-4 w-4 text-green-600"/>
+                                                {user.raffleNumber || '-'}
                                             </div>
                                         </TableCell>
                                         <TableCell>{formatLastLogin(user.lastLogin)}</TableCell>
@@ -446,3 +446,5 @@ export function UserManagement() {
     </div>
   );
 }
+
+    
