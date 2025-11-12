@@ -31,7 +31,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Ticket } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Ticket, Download } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -206,6 +206,32 @@ export function UserManagement() {
   const activeUsersCount = users.filter(user => user.role === 'user' && user.lastLogin !== null).length;
   const totalUsersCount = users.filter(user => user.role === 'user').length;
 
+  const handleExportUsers = () => {
+    const userList = users.filter(user => user.role === 'user');
+
+    const fileContent = userList.map(user => {
+        return `
+Legajo: ${user.legajo}
+Nombre: ${user.username}
+Total EDSACoins: ${user.score}
+Nº Sorteo: ${user.raffleNumber || 'N/A'}
+Puntos por Antigüedad: ${user.seniorityScore || 0}
+Puntos del Pelado: ${user.peladoScore || 0}
+Última Sesión: ${formatLastLogin(user.lastLogin)}
+---------------------------------
+        `.trim();
+    }).join('\n\n');
+
+    const blob = new Blob([fileContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'reporte_usuarios_edsafest.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="container mx-auto grid gap-8">
@@ -262,13 +288,21 @@ export function UserManagement() {
 
         <Card>
             <CardHeader>
-                <div className="flex justify-between items-center">
-                    <CardTitle className="flex items-center gap-2"><Users/> Todos los Usuarios</CardTitle>
-                    <span className="text-sm text-muted-foreground font-medium">
-                        {activeUsersCount} / {totalUsersCount} activos
-                    </span>
+                <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+                    <div>
+                        <CardTitle className="flex items-center gap-2"><Users/> Todos los Usuarios</CardTitle>
+                        <CardDescription>Lista de todos los usuarios registrados en el sistema.</CardDescription>
+                    </div>
+                    <div className="flex flex-col sm:flex-row w-full md:w-auto items-stretch md:items-center gap-4">
+                        <Button onClick={handleExportUsers} variant="outline">
+                            <Download className="mr-2 h-4 w-4" />
+                            Exportar tabla como .txt
+                        </Button>
+                        <span className="text-sm text-muted-foreground font-medium text-center md:text-right">
+                            {activeUsersCount} / {totalUsersCount} activos
+                        </span>
+                    </div>
                 </div>
-                <CardDescription>Lista de todos los usuarios registrados en el sistema.</CardDescription>
             </CardHeader>
             <CardContent>
                 {/* Mobile View */}
@@ -288,7 +322,7 @@ export function UserManagement() {
                                         <span className="text-muted-foreground">Por Antigüedad:</span>
                                         <span className="font-medium flex items-center gap-1"><Medal className="h-4 w-4 text-amber-500"/>{user.seniorityScore || 0}</span>
                                     </div>
-                                    <div className="flex justify-between">
+                                     <div className="flex justify-between">
                                         <span className="text-muted-foreground">Puntos del Pelado:</span>
                                         <span className="font-medium flex items-center gap-1"><Crown className="h-4 w-4 text-purple-500"/>{user.peladoScore || 0}</span>
                                     </div>
@@ -446,5 +480,3 @@ export function UserManagement() {
     </div>
   );
 }
-
-    
