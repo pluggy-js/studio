@@ -106,9 +106,8 @@ export function AdminDashboard() {
 
   const handleDeleteTrivia = () => {
     if (triviaToDelete) {
-      // Also remove from active trivias if it's there
       setActiveTriviaIds(ids => ids.filter(id => id !== triviaToDelete.id));
-      setTrivias(trivias.filter((t) => t.id !== triviaToDelete.id));
+      setTrivias(prevTrivias => prevTrivias.filter(t => t.id !== triviaToDelete.id));
     }
     setIsDeleteConfirmOpen(false);
     setTriviaToDelete(null);
@@ -432,4 +431,5 @@ export function AdminDashboard() {
   );
 }
 
+    
     
