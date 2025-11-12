@@ -1,3 +1,4 @@
+
 import { LoginForm } from '@/components/auth/LoginForm';
 import { Logo } from '@/components/Logo';
 
@@ -9,7 +10,7 @@ export default function LoginPage() {
         <h1 className="text-4xl font-headline font-bold text-primary">
           EDSAFEST Trivia
         </h1>
-        <p className="text-muted-foreground">Inicia sesión para unirte al evento</p>
+        <p className="text-muted-foreground">Inicia sesión con tu legajo para unirte al evento</p>
       </div>
       <LoginForm />
     </main>

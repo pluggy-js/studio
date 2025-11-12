@@ -15,7 +15,7 @@ import { AlertCircle } from 'lucide-react';
 import { useGame } from '@/context/GameContext';
 
 const loginSchema = z.object({
-  username: z.string().min(1, { message: 'El nombre de usuario es requerido' }),
+  legajo: z.string().min(1, { message: 'El legajo es requerido' }),
   password: z.string().min(1, { message: 'La contraseña es requerida' }),
 });
 
@@ -33,7 +33,7 @@ export function LoginForm() {
   const onSubmit = (data: LoginFormValues) => {
     setError(null);
     const user = users.find(
-      (u) => u.username === data.username && u.password === data.password
+      (u) => u.legajo === data.legajo && u.password === data.password
     );
 
     if (user) {
@@ -61,9 +61,9 @@ export function LoginForm() {
             </Alert>
           )}
           <div className="space-y-2">
-            <Label htmlFor="username">Usuario</Label>
-            <Input id="username" {...register('username')} placeholder="ej: juan" />
-            {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
+            <Label htmlFor="legajo">Legajo</Label>
+            <Input id="legajo" {...register('legajo')} placeholder="ej: 12345" />
+            {errors.legajo && <p className="text-sm text-destructive">{errors.legajo.message}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Contraseña</Label>
@@ -80,5 +80,3 @@ export function LoginForm() {
     </Card>
   );
 }
-
-    
