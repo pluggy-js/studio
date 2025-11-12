@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -17,7 +18,10 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 
 const passwordSchema = z.object({
-  password: z.string().min(3, "La contraseña debe tener al menos 3 caracteres."),
+  password: z.string()
+    .min(6, "La contraseña debe tener al menos 6 caracteres.")
+    .regex(/[A-Z]/, "Debe contener al menos una mayúscula.")
+    .regex(/[0-9]/, "Debe contener al menos un número."),
   confirmPassword: z.string(),
 }).refine(data => data.password === data.confirmPassword, {
   message: "Las contraseñas no coinciden.",
@@ -61,6 +65,9 @@ export function ChangePasswordForm({ onSave }: ChangePasswordFormProps) {
               <FormControl>
                 <Input type="password" placeholder="••••••••" {...field} />
               </FormControl>
+              <FormDescription>
+                Mínimo 6 caracteres, 1 mayúscula y 1 número.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
