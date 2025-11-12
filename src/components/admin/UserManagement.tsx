@@ -32,7 +32,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -53,68 +53,76 @@ const formatLastLogin = (date: string | null) => {
     return formatDistanceToNow(new Date(date), { addSuffix: true, locale: es });
 };
 
+const PointsManager = ({
+  onUpdate,
+  placeholder,
+}: {
+  onUpdate: (amount: number, operation: 'add' | 'subtract') => void;
+  placeholder: string;
+}) => {
+  const [amount, setAmount] = useState<number | ''>('');
+
+  const handleUpdate = (operation: 'add' | 'subtract') => {
+    const value = Number(amount);
+    if (value > 0) {
+      onUpdate(value, operation);
+      setAmount('');
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-2">
+      <Input
+        type="number"
+        value={amount}
+        onChange={(e) => setAmount(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
+        className="h-8 w-20"
+        placeholder={placeholder}
+        min="1"
+      />
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="h-8 w-8"
+        onClick={() => handleUpdate('add')}
+        disabled={!amount}
+      >
+        <PlusCircle className="h-4 w-4" />
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="h-8 w-8"
+        onClick={() => handleUpdate('subtract')}
+        disabled={!amount}
+      >
+        <MinusCircle className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+};
+
+
 const ManageTriviaCoinsForm = ({ username }: { username: string }) => {
     const { updateUserScore } = useGame();
-    const [amount, setAmount] = useState<number | ''>('');
 
-    const handleUpdateCoins = (operation: 'add' | 'subtract') => {
-        const value = Number(amount);
-        if (value > 0) {
-            updateUserScore(username, operation === 'add' ? value : -value);
-            setAmount('');
-        }
+    const handleUpdate = (value: number, operation: 'add' | 'subtract') => {
+        updateUserScore(username, operation === 'add' ? value : -value);
     };
 
-    return (
-        <div className="flex items-center gap-2">
-            <Input
-                type="number"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
-                className="h-8 w-24"
-                placeholder="Puntos"
-                min="1"
-            />
-            <Button type="button" size="sm" className="h-8" onClick={() => handleUpdateCoins('add')} disabled={!amount}>
-                Añadir
-            </Button>
-            <Button type="button" variant="destructive" size="sm" className="h-8" onClick={() => handleUpdateCoins('subtract')} disabled={!amount}>
-                Quitar
-            </Button>
-        </div>
-    );
+    return <PointsManager onUpdate={handleUpdate} placeholder="Trivia" />;
 };
 
 const ManagePeladoCoinsForm = ({ username }: { username: string }) => {
     const { updateUserPeladoScore } = useGame();
-    const [amount, setAmount] = useState<number | ''>('');
-
-    const handleUpdateCoins = (operation: 'add' | 'subtract') => {
-        const value = Number(amount);
-        if (value > 0) {
-            updateUserPeladoScore(username, operation === 'add' ? value : -value);
-            setAmount('');
-        }
+    
+    const handleUpdate = (value: number, operation: 'add' | 'subtract') => {
+        updateUserPeladoScore(username, operation === 'add' ? value : -value);
     };
 
-    return (
-        <div className="flex items-center gap-2">
-            <Input
-                type="number"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
-                className="h-8 w-24"
-                placeholder="Puntos"
-                min="1"
-            />
-            <Button type="button" size="sm" className="h-8" onClick={() => handleUpdateCoins('add')} disabled={!amount}>
-                Añadir
-            </Button>
-            <Button type="button" variant="destructive" size="sm" className="h-8" onClick={() => handleUpdateCoins('subtract')} disabled={!amount}>
-                Quitar
-            </Button>
-        </div>
-    );
+    return <PointsManager onUpdate={handleUpdate} placeholder="Pelado" />;
 };
 
 
@@ -309,8 +317,8 @@ export function UserManagement() {
                                 <TableHead>Antigüedad</TableHead>
                                 <TableHead>Puntos del Pelado</TableHead>
                                 <TableHead>Última Sesión</TableHead>
-                                <TableHead className="w-[300px]">Puntos de Trivia</TableHead>
-                                <TableHead className="w-[300px]">Puntos del Pelado</TableHead>
+                                <TableHead className="w-[200px]">Puntos de Trivia</TableHead>
+                                <TableHead className="w-[200px]">Puntos del Pelado</TableHead>
                                 <TableHead className="text-right">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
