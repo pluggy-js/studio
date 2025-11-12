@@ -267,7 +267,9 @@ export function UserManagement() {
                                 filteredUsers.map((user) => (
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.username}</TableCell>
-                                        <TableCell className="flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</div>
+                                        </TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-semibold text-muted-foreground">
                                                 <Medal className="h-4 w-4 text-amber-500" />
