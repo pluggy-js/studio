@@ -27,6 +27,7 @@ export type User = {
     role: 'user' | 'admin';
     score: number;
     seniorityScore?: number;
+    peladoScore?: number;
     lastLogin: string | null;
     completedTrivias?: string[];
     answers?: UserAnswers;

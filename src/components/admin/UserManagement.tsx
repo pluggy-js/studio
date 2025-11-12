@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -31,7 +32,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -51,7 +52,7 @@ const formatLastLogin = (date: string | null) => {
     return formatDistanceToNow(new Date(date), { addSuffix: true, locale: es });
 };
 
-const ManageCoinsForm = ({ username }: { username: string }) => {
+const ManageTriviaCoinsForm = ({ username }: { username: string }) => {
     const { updateUserScore } = useGame();
     const [amount, setAmount] = useState<number | ''>('');
 
@@ -59,6 +60,38 @@ const ManageCoinsForm = ({ username }: { username: string }) => {
         const value = Number(amount);
         if (value > 0) {
             updateUserScore(username, operation === 'add' ? value : -value);
+            setAmount('');
+        }
+    };
+
+    return (
+        <div className="flex items-center gap-2">
+            <Input
+                type="number"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
+                className="h-8 w-24"
+                placeholder="Puntos"
+                min="1"
+            />
+            <Button type="button" size="sm" className="h-8" onClick={() => handleUpdateCoins('add')} disabled={!amount}>
+                Añadir
+            </Button>
+            <Button type="button" variant="destructive" size="sm" className="h-8" onClick={() => handleUpdateCoins('subtract')} disabled={!amount}>
+                Quitar
+            </Button>
+        </div>
+    );
+};
+
+const ManagePeladoCoinsForm = ({ username }: { username: string }) => {
+    const { updateUserPeladoScore } = useGame();
+    const [amount, setAmount] = useState<number | ''>('');
+
+    const handleUpdateCoins = (operation: 'add' | 'subtract') => {
+        const value = Number(amount);
+        if (value > 0) {
+            updateUserPeladoScore(username, operation === 'add' ? value : -value);
             setAmount('');
         }
     };
@@ -209,7 +242,7 @@ export function UserManagement() {
                                 <Separator className="my-2" />
                                 <div className="space-y-3 text-sm">
                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">EDSACoins:</span>
+                                        <span className="text-muted-foreground">Total EDSACoins:</span>
                                         <span className="font-medium flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</span>
                                     </div>
                                     <div className="flex justify-between">
@@ -217,12 +250,20 @@ export function UserManagement() {
                                         <span className="font-medium flex items-center gap-1"><Medal className="h-4 w-4 text-amber-500"/>{user.seniorityScore || 0}</span>
                                     </div>
                                     <div className="flex justify-between">
+                                        <span className="text-muted-foreground">Puntos del Pelado:</span>
+                                        <span className="font-medium flex items-center gap-1"><Crown className="h-4 w-4 text-purple-500"/>{user.peladoScore || 0}</span>
+                                    </div>
+                                    <div className="flex justify-between">
                                         <span className="text-muted-foreground">Última Sesión:</span>
                                         <span className="font-medium">{formatLastLogin(user.lastLogin)}</span>
                                     </div>
                                     <div className="flex flex-col items-start gap-2 pt-2">
-                                        <span className="text-muted-foreground font-semibold">Gestionar Puntos (ganados):</span>
-                                        <ManageCoinsForm username={user.username} />
+                                        <span className="text-muted-foreground font-semibold">Puntos de Trivia:</span>
+                                        <ManageTriviaCoinsForm username={user.username} />
+                                    </div>
+                                    <div className="flex flex-col items-start gap-2 pt-2">
+                                        <span className="text-muted-foreground font-semibold">Puntos del Pelado:</span>
+                                        <ManagePeladoCoinsForm username={user.username} />
                                     </div>
                                 </div>
                                 <Separator className="my-3" />
@@ -257,8 +298,10 @@ export function UserManagement() {
                                 <TableHead>Usuario</TableHead>
                                 <TableHead>Total EDSACoins</TableHead>
                                 <TableHead>Antigüedad</TableHead>
+                                <TableHead>Puntos del Pelado</TableHead>
                                 <TableHead>Última Sesión</TableHead>
-                                <TableHead className="w-[300px]">Gestionar Puntos (ganados)</TableHead>
+                                <TableHead className="w-[300px]">Puntos de Trivia</TableHead>
+                                <TableHead className="w-[300px]">Puntos del Pelado</TableHead>
                                 <TableHead className="text-right">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -268,7 +311,7 @@ export function UserManagement() {
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell>
-                                            <div className="flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</div>
+                                            <div className="flex items-center gap-1 font-bold"><Coins className="h-4 w-4 text-primary"/>{user.score}</div>
                                         </TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-semibold text-muted-foreground">
@@ -276,9 +319,18 @@ export function UserManagement() {
                                                 {user.seniorityScore || 0}
                                             </div>
                                         </TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1 font-semibold text-muted-foreground">
+                                                <Crown className="h-4 w-4 text-purple-500" />
+                                                {user.peladoScore || 0}
+                                            </div>
+                                        </TableCell>
                                         <TableCell>{formatLastLogin(user.lastLogin)}</TableCell>
                                         <TableCell>
-                                            <ManageCoinsForm username={user.username} />
+                                            <ManageTriviaCoinsForm username={user.username} />
+                                        </TableCell>
+                                        <TableCell>
+                                            <ManagePeladoCoinsForm username={user.username} />
                                         </TableCell>
                                         <TableCell className="text-right">
                                             {user.role !== 'admin' && (
@@ -307,7 +359,7 @@ export function UserManagement() {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="h-24 text-center">
+                                    <TableCell colSpan={8} className="h-24 text-center">
                                         No se encontraron usuarios con ese nombre.
                                     </TableCell>
                                 </TableRow>

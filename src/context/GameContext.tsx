@@ -6,9 +6,9 @@ import type { User, Question, Player, Trivia, UserAnswers, Prize } from '@/lib/t
 import initialPrizesData from '@/lib/placeholder-images.json';
 
 const initialUsers: User[] = [
-  { username: 'juan', password: '123', role: 'user', score: 300, seniorityScore: 100, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { username: 'maria', password: '123', role: 'user', score: 150, seniorityScore: 50, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { username: 'pedro', password: '123', role: 'user', score: 50, seniorityScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { username: 'juan', password: '123', role: 'user', score: 300, seniorityScore: 100, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { username: 'maria', password: '123', role: 'user', score: 150, seniorityScore: 50, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { username: 'pedro', password: '123', role: 'user', score: 50, seniorityScore: 0, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
   { username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
 ];
 
@@ -55,6 +55,7 @@ interface GameContextType {
   addUser: (user: User) => boolean;
   deleteUser: (username: string) => void;
   updateUserScore: (username: string, amount: number) => void;
+  updateUserPeladoScore: (username: string, amount: number) => void;
   resetUserPassword: (username: string) => void;
   changeUserPassword: (username: string, newPassword: string) => void;
   player: Player | null;
@@ -89,13 +90,19 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
         if (item === null) {
             return fallback;
         }
-        // Special handling for initial users to ensure admin exists.
+        // Special handling for initial users to ensure admin exists and new fields.
         if (key === USERS_STORAGE_KEY) {
             const parsedUsers = JSON.parse(item) as User[];
             if (!parsedUsers.some(u => u.username === 'admin')) {
                 return fallback;
             }
-            return parsedUsers as T;
+            // Ensure seniorityScore and peladoScore exist
+            const usersWithDefaults = parsedUsers.map(u => ({
+              ...u,
+              seniorityScore: u.seniorityScore ?? 0,
+              peladoScore: u.peladoScore ?? 0,
+            }));
+            return usersWithDefaults as T;
         }
         return JSON.parse(item);
     } catch (error) {
@@ -207,10 +214,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
       success = true;
       const newUser: User = {
           ...user,
-          score: user.score || 0,
+          score: user.seniorityScore || 0,
           seniorityScore: user.seniorityScore || 0,
-          completedTrivias: user.completedTrivias || [],
-          answers: user.answers || {},
+          peladoScore: 0,
+          completedTrivias: [],
+          answers: {},
           raffleNumber: null,
       };
       return [...currentUsers, newUser];
@@ -245,11 +253,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setUsers(prevUsers => 
           prevUsers.map(u => {
               if (u.username === username) {
-                // Ensure seniorityScore is not affected
                 const currentSeniority = u.seniorityScore || 0;
-                const currentNonSeniorityScore = u.score - currentSeniority;
-                const newNonSeniorityScore = Math.max(0, currentNonSeniorityScore + amount);
-                return { ...u, score: newNonSeniorityScore + currentSeniority };
+                const currentPeladoScore = u.peladoScore || 0;
+                const currentTriviaScore = u.score - currentSeniority - currentPeladoScore;
+                
+                const newTriviaScore = Math.max(0, currentTriviaScore + amount);
+                const newTotalScore = newTriviaScore + currentSeniority + currentPeladoScore;
+
+                return { ...u, score: newTotalScore };
               }
               return u;
           })
@@ -258,13 +269,46 @@ export function GameProvider({ children }: { children: ReactNode }) {
         if (prevPlayer && prevPlayer.username === username) {
             const user = users.find(u => u.username === username);
             const currentSeniority = user?.seniorityScore || 0;
-            const currentNonSeniorityScore = prevPlayer.score - currentSeniority;
-            const newNonSeniorityScore = Math.max(0, currentNonSeniorityScore + amount);
-            return { ...prevPlayer, score: newNonSeniorityScore + currentSeniority };
+            const currentPeladoScore = user?.peladoScore || 0;
+            const currentTriviaScore = prevPlayer.score - currentSeniority - currentPeladoScore;
+
+            const newTriviaScore = Math.max(0, currentTriviaScore + amount);
+            const newTotalScore = newTriviaScore + currentSeniority + currentPeladoScore;
+
+            return { ...prevPlayer, score: newTotalScore };
         }
         return prevPlayer;
       });
   }, [users]);
+  
+  const updateUserPeladoScore = useCallback((username: string, amount: number) => {
+      setUsers(prevUsers => 
+          prevUsers.map(u => {
+              if (u.username === username) {
+                const currentPeladoScore = u.peladoScore || 0;
+                const newPeladoScore = Math.max(0, currentPeladoScore + amount);
+                const scoreDifference = newPeladoScore - currentPeladoScore;
+                return { 
+                    ...u, 
+                    peladoScore: newPeladoScore,
+                    score: u.score + scoreDifference 
+                };
+              }
+              return u;
+          })
+      );
+      _setPlayer(prevPlayer => {
+        if (prevPlayer && prevPlayer.username === username) {
+            const user = users.find(u => u.username === username);
+            const currentPeladoScore = user?.peladoScore || 0;
+            const newPeladoScore = Math.max(0, currentPeladoScore + amount);
+            const scoreDifference = newPeladoScore - currentPeladoScore;
+            return { ...prevPlayer, score: prevPlayer.score + scoreDifference };
+        }
+        return prevPlayer;
+      });
+  }, [users]);
+
 
   const resetUserPassword = useCallback((username: string) => {
     setUsers(prevUsers =>
@@ -418,7 +462,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const value = {
     activeTriviaIds, setActiveTriviaIds,
-    users, setUsers, addUser, deleteUser, updateUserScore, resetUserPassword, changeUserPassword,
+    users, setUsers, addUser, deleteUser, updateUserScore, updateUserPeladoScore, resetUserPassword, changeUserPassword,
     player, setPlayer,
     trivias, setTrivias,
     prizes, setPrizes,
