@@ -4,7 +4,7 @@ import { Logo } from '@/components/Logo';
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8">
+    <main className="flex min-h-screen flex-col items-center justify-start pt-24 sm:justify-center sm:pt-0 p-8">
       <div className="flex flex-col items-center gap-4 mb-8">
         <Logo />
         <h1 className="text-4xl font-headline font-bold text-primary">
