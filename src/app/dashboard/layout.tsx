@@ -9,6 +9,7 @@ import {
   Gift,
   Home,
   LogOut,
+  PanelLeft,
   Settings,
   Ticket,
   User as UserIcon,
@@ -16,6 +17,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useGame } from '@/context/GameContext';
 import { Logo } from '@/components/Logo';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
     const pathname = usePathname();
@@ -30,46 +32,25 @@ const NavLink = ({ href, children }: { href: string, children: React.ReactNode }
     );
 };
 
-
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { player, setPlayer } = useGame();
-  const router = useRouter();
-
-  const handleLogout = () => {
-    setPlayer(null);
-    router.push('/');
-  };
-
-  const navItems = [
+const navItems = [
     { href: '/dashboard', label: 'Inicio', icon: Home },
     { href: '/dashboard/juegos', label: 'Juegos', icon: Gamepad2 },
     { href: '/dashboard/premios', label: 'Premios', icon: Gift },
     { href: '/dashboard/raffle', label: 'Sorteo', icon: Ticket },
-  ];
+];
 
-  if (typeof window !== 'undefined' && !player) {
-      router.replace('/');
-      return (
-        <div className="flex min-h-screen items-center justify-center">
-          Redirigiendo al inicio...
-        </div>
-      );
-  }
-  
-  if (!player) {
-    // Evita el renderizado en el servidor si no hay jugador
-    return null;
-  }
+const SidebarContent = () => {
+    const { setPlayer } = useGame();
+    const router = useRouter();
 
-  return (
-    <div className="flex h-screen bg-background">
-      <aside className="w-64 flex-shrink-0 border-r bg-background sticky top-0 h-screen">
+    const handleLogout = () => {
+        setPlayer(null);
+        router.push('/');
+    };
+    
+    return (
         <div className="flex h-full flex-col">
-           <div className="flex h-16 items-center gap-2 px-6">
+           <div className="flex h-16 items-center gap-2 px-6 border-b">
               <Logo />
               <h1 className="text-xl font-bold text-primary font-headline">EDSAFEST</h1>
             </div>
@@ -93,9 +74,50 @@ export default function DashboardLayout({
                 </Button>
             </div>
         </div>
+    );
+}
+
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { player } = useGame();
+  const router = useRouter();
+
+  if (typeof window !== 'undefined' && !player) {
+      router.replace('/');
+      return (
+        <div className="flex min-h-screen items-center justify-center">
+          Redirigiendo al inicio...
+        </div>
+      );
+  }
+  
+  if (!player) {
+    // Evita el renderizado en el servidor si no hay jugador
+    return null;
+  }
+
+  return (
+    <div className="flex min-h-screen w-full bg-background">
+      <aside className="hidden w-64 flex-shrink-0 border-r bg-background sm:flex sticky top-0 h-screen">
+        <SidebarContent />
       </aside>
-      <div className="flex-1 flex flex-col overflow-y-auto">
-        <header className="sticky top-0 z-10 flex h-14 items-center justify-end gap-4 border-b bg-background px-6">
+      <div className="flex flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:justify-end sm:px-6">
+            <Sheet>
+                <SheetTrigger asChild>
+                    <Button size="icon" variant="outline" className="sm:hidden">
+                        <PanelLeft className="h-5 w-5" />
+                        <span className="sr-only">Toggle Sidebar</span>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="sm:max-w-xs p-0">
+                    <SidebarContent />
+                </SheetContent>
+            </Sheet>
            <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <UserIcon className="h-5 w-5 text-muted-foreground" />
@@ -103,7 +125,7 @@ export default function DashboardLayout({
               </div>
            </div>
         </header>
-        <main className="flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
+        <main className="flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8 overflow-y-auto">
             {children}
         </main>
       </div>
