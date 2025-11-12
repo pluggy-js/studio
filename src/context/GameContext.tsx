@@ -52,7 +52,7 @@ interface GameContextType {
   setActiveTriviaIds: Dispatch<SetStateAction<string[]>>;
   users: User[];
   setUsers: Dispatch<SetStateAction<User[]>>;
-  addUser: (user: Omit<User, 'role' | 'score' | 'lastLogin'> & { score: number, seniorityScore: number }) => boolean;
+  addUser: (user: Omit<User, 'role' | 'score' | 'lastLogin' | 'legajo'> & { score: number, seniorityScore: number, legajo: string }) => boolean;
   deleteUser: (username: string) => void;
   updateUserScore: (username: string, amount: number) => void;
   updateUserPeladoScore: (username: string, amount: number) => void;
@@ -98,8 +98,9 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
             }
             // Ensure seniorityScore, peladoScore, and legajo exist
             const usersWithDefaults = parsedUsers.map((u, i) => ({
+              ...initialUsers.find(iu => iu.username === u.username),
               ...u,
-              legajo: u.legajo ?? `${111 + i}`,
+              legajo: u.legajo ?? (initialUsers.find(iu => iu.username === u.username)?.legajo || `${111 + i}`),
               seniorityScore: u.seniorityScore ?? 0,
               peladoScore: u.peladoScore ?? 0,
             }));
@@ -163,27 +164,27 @@ export function GameProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  const setPlayer = useCallback((player: Player | null) => {
-    if (player === null) {
-      _setPlayer(null);
-      return;
-    }
-    
-    const userProfile = users.find(u => u.username === player.username);
-    if (userProfile) {
-        _setPlayer({ 
-            ...player, 
-            score: userProfile.score, 
-            answers: userProfile.answers || {},
-            completedTrivias: userProfile.completedTrivias || [],
-            raffleNumber: userProfile.raffleNumber || null,
-        });
+  const setPlayer = useCallback((newPlayer: Player | null) => {
+    _setPlayer(prevPlayer => {
+      if (newPlayer === null) {
+        return null;
+      }
+      const userProfile = users.find(u => u.username === newPlayer.username);
+      if (userProfile) {
+        const updatedPlayer = {
+          ...newPlayer,
+          score: userProfile.score,
+          answers: userProfile.answers || {},
+          completedTrivias: userProfile.completedTrivias || [],
+          raffleNumber: userProfile.raffleNumber || null,
+        };
         if (userProfile.role !== 'admin') {
-          updateLastLogin(player.username);
+          updateLastLogin(newPlayer.username);
         }
-    } else {
-        _setPlayer(player);
-    }
+        return updatedPlayer;
+      }
+      return newPlayer;
+    });
   }, [users, updateLastLogin]);
 
   const setCurrentQuestionIndex = useCallback((value: number | ((prevState: number) => number)) => {

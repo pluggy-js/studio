@@ -16,25 +16,17 @@ import {
 import { Button } from '@/components/ui/button';
 import { useGame } from '@/context/GameContext';
 import { Logo } from '@/components/Logo';
-import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar, SidebarSeparator } from '@/components/ui/sidebar';
 
 const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
-    const { setOpenMobile, isMobile } = useSidebar();
     const pathname = usePathname();
     const isActive = pathname === href;
 
-    const handleClick = () => {
-        if (isMobile) {
-            setOpenMobile(false);
-        }
-    };
-
     return (
-        <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'}>
-            <Link href={href} onClick={handleClick}>
+        <Button asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full justify-start">
+            <Link href={href}>
                 {children}
             </Link>
-        </SidebarMenuButton>
+        </Button>
     );
 };
 
@@ -74,55 +66,47 @@ export default function DashboardLayout({
   }
 
   return (
-    <SidebarProvider>
-      <Sidebar>
+    <div className="flex min-h-screen">
+      <aside className="w-64 flex-shrink-0 border-r bg-background">
         <div className="flex h-full flex-col">
            <div className="flex h-16 items-center gap-2 border-b px-6">
               <Logo />
               <h1 className="text-xl font-bold text-primary font-headline">EDSAFEST</h1>
             </div>
-            <SidebarMenu className="flex-1 p-2">
+            <nav className="flex-1 p-4 space-y-2">
                  {navItems.map(item => (
-                    <SidebarMenuItem key={item.href}>
-                      <NavLink href={item.href}>
-                          <item.icon />
-                          <span>{item.label}</span>
-                      </NavLink>
-                    </SidebarMenuItem>
-                  ))}
-            </SidebarMenu>
-
-             <SidebarMenu className="p-2">
-                <SidebarMenuItem>
-                    <NavLink href="/dashboard/settings">
-                        <Settings />
-                        <span>Preferencias</span>
+                    <NavLink key={item.href} href={item.href}>
+                      <item.icon className="mr-2 h-4 w-4" />
+                      <span>{item.label}</span>
                     </NavLink>
-                </SidebarMenuItem>
-                <SidebarSeparator />
-                <SidebarMenuItem>
-                  <SidebarMenuButton onClick={handleLogout} variant="ghost">
-                    <LogOut />
-                    <span>Cerrar Sesión</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-            </SidebarMenu>
+                  ))}
+            </nav>
+
+             <div className="p-4 mt-auto border-t">
+                <NavLink href="/dashboard/settings">
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Preferencias</span>
+                </NavLink>
+                <Button onClick={handleLogout} variant="ghost" className="w-full justify-start mt-2">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Cerrar Sesión</span>
+                </Button>
+            </div>
         </div>
-      </Sidebar>
-      <SidebarInset>
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-           <SidebarTrigger className="sm:hidden" />
-           <div className="flex items-center gap-4 ml-auto">
+      </aside>
+      <div className="flex-1 flex flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-end gap-4 border-b bg-background px-6">
+           <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <UserIcon className="h-5 w-5 text-muted-foreground" />
                 <span className="font-semibold">{player.username}</span>
               </div>
            </div>
         </header>
-        <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
+        <main className="flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
             {children}
         </main>
-      </SidebarInset>
-    </SidebarProvider>
+      </div>
+    </div>
   );
 }
