@@ -41,7 +41,7 @@ import { Separator } from "@/components/ui/separator";
 
 const newUserSchema = z.object({
     legajo: z.string().min(1, { message: 'El legajo es requerido' }),
-    username: z.string().min(1, { message: 'El nombre de usuario es requerido' }),
+    username: z.string().min(1, { message: 'El nombre de usuario es requerido' }).regex(/^[^\d]*$/, { message: 'El nombre no puede contener números' }),
     seniorityScore: z.coerce.number().min(0, "Debe ser un número positivo.").default(0),
 });
 
@@ -512,3 +512,5 @@ Puntos del Pelado: ${user.peladoScore || 0}
     </div>
   );
 }
+
+    
