@@ -29,6 +29,7 @@ export function ForcePasswordChange() {
         className="sm:max-w-md"
         onInteractOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
+        hideCloseButton={true}
       >
         <DialogHeader>
           <DialogTitle>¡Bienvenido, {player.username}!</DialogTitle>
