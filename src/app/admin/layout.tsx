@@ -7,13 +7,14 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { LayoutDashboard, Users, LogOut, Gamepad2, Gift, Ticket, PanelLeft } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { useState } from 'react';
 
-const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
+const NavLink = ({ href, children, onClick }: { href: string, children: React.ReactNode, onClick?: () => void }) => {
     const pathname = usePathname();
     const isActive = pathname === href;
 
     return (
-        <Button asChild variant={isActive ? 'secondary' : 'ghost'} className="justify-start w-full">
+        <Button asChild variant={isActive ? 'secondary' : 'ghost'} className="justify-start w-full" onClick={onClick}>
             <Link href={href}>
                 {children}
             </Link>
@@ -21,10 +22,11 @@ const NavLink = ({ href, children }: { href: string, children: React.ReactNode }
     );
 };
 
-const SidebarContent = () => {
+const SidebarContent = ({ onLinkClick }: { onLinkClick?: () => void }) => {
   const router = useRouter();
 
   const handleLogout = () => {
+    if (onLinkClick) onLinkClick();
     router.push('/');
   };
 
@@ -38,23 +40,23 @@ const SidebarContent = () => {
         </div>
       </div>
       <nav className="flex-1 p-4 space-y-2">
-        <NavLink href="/admin">
+        <NavLink href="/admin" onClick={onLinkClick}>
           <LayoutDashboard className="mr-2 h-4 w-4" />
           <span>Dashboard</span>
         </NavLink>
-        <NavLink href="/admin/juegos">
+        <NavLink href="/admin/juegos" onClick={onLinkClick}>
           <Gamepad2 className="mr-2 h-4 w-4" />
           <span>Juegos</span>
         </NavLink>
-        <NavLink href="/admin/usuarios">
+        <NavLink href="/admin/usuarios" onClick={onLinkClick}>
           <Users className="mr-2 h-4 w-4" />
           <span>Usuarios</span>
         </NavLink>
-        <NavLink href="/admin/premios">
+        <NavLink href="/admin/premios" onClick={onLinkClick}>
           <Gift className="mr-2 h-4 w-4" />
           <span>Premios</span>
         </NavLink>
-        <NavLink href="/admin/raffle">
+        <NavLink href="/admin/raffle" onClick={onLinkClick}>
           <Ticket className="mr-2 h-4 w-4" />
           <span>Sorteo</span>
         </NavLink>
@@ -75,6 +77,7 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const router = useRouter();
 
   const handleLogout = () => {
@@ -88,7 +91,7 @@ export default function AdminLayout({
       </aside>
       <div className="flex flex-1 flex-col">
         <header className="flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-            <Sheet>
+            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild>
                     <Button size="icon" variant="outline" className="sm:hidden">
                         <PanelLeft className="h-5 w-5" />
@@ -96,7 +99,7 @@ export default function AdminLayout({
                     </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="sm:max-w-xs p-0">
-                    <SidebarContent />
+                    <SidebarContent onLinkClick={() => setIsSheetOpen(false)} />
                 </SheetContent>
             </Sheet>
             <div className="flex items-center gap-4 ml-auto">

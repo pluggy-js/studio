@@ -18,13 +18,14 @@ import { Button } from '@/components/ui/button';
 import { useGame } from '@/context/GameContext';
 import { Logo } from '@/components/Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { useState } from 'react';
 
-const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
+const NavLink = ({ href, children, onClick }: { href: string, children: React.ReactNode, onClick?: () => void }) => {
     const pathname = usePathname();
     const isActive = pathname === href;
 
     return (
-        <Button asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full justify-start">
+        <Button asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full justify-start" onClick={onClick}>
             <Link href={href}>
                 {children}
             </Link>
@@ -39,24 +40,25 @@ const navItems = [
     { href: '/dashboard/raffle', label: 'Sorteo', icon: Ticket },
 ];
 
-const SidebarContent = () => {
+const SidebarContent = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     const { setPlayer } = useGame();
     const router = useRouter();
 
     const handleLogout = () => {
+        if (onLinkClick) onLinkClick();
         setPlayer(null);
         router.push('/');
     };
     
     return (
         <div className="flex h-full flex-col">
-           <div className="flex h-16 items-center gap-2 px-6 border-b">
+           <div className="flex h-16 items-center gap-2 px-6">
               <Logo />
               <h1 className="text-xl font-bold text-primary font-headline">EDSAFEST</h1>
             </div>
             <nav className="flex-1 p-4 space-y-2">
                  {navItems.map(item => (
-                    <NavLink key={item.href} href={item.href}>
+                    <NavLink key={item.href} href={item.href} onClick={onLinkClick}>
                       <item.icon className="mr-2 h-4 w-4" />
                       <span>{item.label}</span>
                     </NavLink>
@@ -64,7 +66,7 @@ const SidebarContent = () => {
             </nav>
 
              <div className="p-4 mt-auto border-t">
-                <NavLink href="/dashboard/settings">
+                <NavLink href="/dashboard/settings" onClick={onLinkClick}>
                     <Settings className="mr-2 h-4 w-4" />
                     <span>Preferencias</span>
                 </NavLink>
@@ -85,6 +87,7 @@ export default function DashboardLayout({
 }) {
   const { player } = useGame();
   const router = useRouter();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   if (typeof window !== 'undefined' && !player) {
       router.replace('/');
@@ -107,7 +110,7 @@ export default function DashboardLayout({
       </aside>
       <div className="flex flex-1 flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:justify-end sm:px-6">
-            <Sheet>
+            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild>
                     <Button size="icon" variant="outline" className="sm:hidden">
                         <PanelLeft className="h-5 w-5" />
@@ -115,7 +118,7 @@ export default function DashboardLayout({
                     </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="sm:max-w-xs p-0">
-                    <SidebarContent />
+                    <SidebarContent onLinkClick={() => setIsSheetOpen(false)} />
                 </SheetContent>
             </Sheet>
            <div className="flex items-center gap-4">
