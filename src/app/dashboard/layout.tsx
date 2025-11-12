@@ -66,8 +66,8 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="w-64 flex-shrink-0 border-r bg-background">
+    <div className="flex h-screen bg-background">
+      <aside className="w-64 flex-shrink-0 border-r bg-background sticky top-0 h-screen">
         <div className="flex h-full flex-col">
            <div className="flex h-16 items-center gap-2 px-6">
               <Logo />
@@ -94,8 +94,8 @@ export default function DashboardLayout({
             </div>
         </div>
       </aside>
-      <div className="flex-1 flex flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-end gap-4 border-b bg-background px-6">
+      <div className="flex-1 flex flex-col overflow-y-auto">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-end gap-4 border-b bg-background px-6">
            <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <UserIcon className="h-5 w-5 text-muted-foreground" />

@@ -33,8 +33,8 @@ export default function AdminLayout({
   };
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="w-64 flex-shrink-0 border-r bg-background">
+    <div className="flex h-screen bg-background">
+      <aside className="w-64 flex-shrink-0 border-r bg-background sticky top-0 h-screen">
         <div className="flex h-full flex-col">
           <div className="flex items-center gap-2 p-4 h-16 border-b">
             <Logo />
@@ -73,8 +73,8 @@ export default function AdminLayout({
           </div>
         </div>
       </aside>
-      <div className="flex flex-1 flex-col">
-        <header className="flex h-14 items-center justify-end border-b bg-background px-6">
+      <div className="flex flex-1 flex-col overflow-y-auto">
+        <header className="flex h-14 items-center justify-end border-b bg-background px-6 sticky top-0 z-10">
             <div className="flex items-center gap-4">
               <p className="text-sm text-muted-foreground">Panel de Administrador</p>
               <Button variant="ghost" size="sm" onClick={handleLogout} className="flex">
