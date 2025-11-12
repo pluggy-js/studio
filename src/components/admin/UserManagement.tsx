@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useMemo } from "react";
@@ -71,16 +70,38 @@ const PointsManager = ({
   };
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2">
       <Input
         type="number"
         value={amount}
         onChange={(e) => setAmount(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
-        className="h-9 w-20"
+        className="h-9 md:w-20"
         placeholder={placeholder}
         min="1"
       />
-      <div className="flex flex-col gap-1">
+      {/* Mobile buttons */}
+      <div className="flex md:hidden gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={() => handleUpdate('add')}
+            disabled={!amount}
+            >
+            <PlusCircle className="mr-2 h-4 w-4" /> Añadir
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={() => handleUpdate('subtract')}
+            disabled={!amount}
+            >
+            <MinusCircle className="mr-2 h-4 w-4" /> Quitar
+          </Button>
+      </div>
+      {/* Desktop buttons */}
+      <div className="hidden md:flex flex-col gap-1">
         <Button
           type="button"
           variant="outline"
@@ -414,3 +435,5 @@ export function UserManagement() {
     </div>
   );
 }
+
+    
