@@ -9,13 +9,14 @@ import {
   Gift,
   Home,
   LogOut,
+  Settings,
   Ticket,
   User as UserIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useGame } from '@/context/GameContext';
 import { Logo } from '@/components/Logo';
-import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar } from '@/components/ui/sidebar';
+import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar, SidebarSeparator } from '@/components/ui/sidebar';
 
 const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
     const { setOpenMobile, isMobile } = useSidebar();
@@ -58,15 +59,18 @@ export default function DashboardLayout({
     { href: '/dashboard/raffle', label: 'Sorteo', icon: Ticket },
   ];
 
-  if (!player) {
-    if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && !player) {
       router.replace('/');
-    }
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        Redirigiendo al inicio...
-      </div>
-    );
+      return (
+        <div className="flex min-h-screen items-center justify-center">
+          Redirigiendo al inicio...
+        </div>
+      );
+  }
+  
+  if (!player) {
+    // Evita el renderizado en el servidor si no hay jugador
+    return null;
   }
 
   return (
@@ -89,6 +93,13 @@ export default function DashboardLayout({
             </SidebarMenu>
 
              <SidebarMenu className="p-2">
+                <SidebarMenuItem>
+                    <NavLink href="/dashboard/settings">
+                        <Settings />
+                        <span>Configuraciones de usuario</span>
+                    </NavLink>
+                </SidebarMenuItem>
+                <SidebarSeparator />
                 <SidebarMenuItem>
                   <SidebarMenuButton onClick={handleLogout} variant="ghost">
                     <LogOut />
