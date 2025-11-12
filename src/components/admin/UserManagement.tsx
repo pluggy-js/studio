@@ -31,7 +31,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Ticket, Download } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Ticket, Download, ArrowUpDown } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -46,6 +46,9 @@ const newUserSchema = z.object({
 });
 
 type NewUserFormValues = z.infer<typeof newUserSchema>;
+
+type SortOrder = 'asc' | 'desc' | null;
+
 
 const formatLastLogin = (date: string | null) => {
     if (!date) return 'Nunca';
@@ -155,6 +158,8 @@ export function UserManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [actionToConfirm, setActionToConfirm] = useState<{ type: 'delete' | 'reset', username: string } | null>(null);
+  const [sortOrder, setSortOrder] = useState<SortOrder>(null);
+
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<NewUserFormValues>({
     resolver: zodResolver(newUserSchema),
@@ -197,11 +202,33 @@ export function UserManagement() {
     setActionToConfirm(null);
   };
 
+  const handleSort = () => {
+    if (sortOrder === null) {
+      setSortOrder('asc');
+    } else if (sortOrder === 'asc') {
+      setSortOrder('desc');
+    } else {
+      setSortOrder('asc');
+    }
+  };
+
   const filteredUsers = useMemo(() => {
-    return users
+    const filtered = users
       .filter(user => user.role === 'user')
       .filter(user => user.username.toLowerCase().startsWith(searchTerm.toLowerCase()) || user.legajo.toLowerCase().startsWith(searchTerm.toLowerCase()));
-  }, [users, searchTerm]);
+
+    if (sortOrder) {
+        return filtered.sort((a, b) => {
+            const nameA = a.username.toLowerCase();
+            const nameB = b.username.toLowerCase();
+            if (nameA < nameB) return sortOrder === 'asc' ? -1 : 1;
+            if (nameA > nameB) return sortOrder === 'asc' ? 1 : -1;
+            return 0;
+        });
+    }
+
+    return filtered;
+  }, [users, searchTerm, sortOrder]);
   
   const activeUsersCount = users.filter(user => user.role === 'user' && user.lastLogin !== null).length;
   const totalUsersCount = users.filter(user => user.role === 'user').length;
@@ -373,7 +400,12 @@ Puntos del Pelado: ${user.peladoScore || 0}
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Legajo</TableHead>
-                                <TableHead>Nombre</TableHead>
+                                <TableHead>
+                                    <Button variant="ghost" onClick={handleSort} className="px-1">
+                                        Nombre
+                                        <ArrowUpDown className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </TableHead>
                                 <TableHead>Nº Sorteo</TableHead>
                                 <TableHead>Total EDSACoins</TableHead>
                                 <TableHead>Antigüedad</TableHead>
