@@ -160,6 +160,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setToStorage(PRIZES_STORAGE_KEY, prizes);
   }, [prizes]);
 
+  // Effect to check password on initial load/refresh
+  useEffect(() => {
+    if (player) {
+      const userProfile = users.find(u => u.username === player.username);
+      if (userProfile && userProfile.password === '123' && userProfile.role === 'user') {
+        setShowPasswordChange(true);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [player?.username]); // Runs when player is loaded from storage
+
+
   const updateLastLogin = useCallback((username: string) => {
     setUsers(prevUsers => 
       prevUsers.map(u => 
