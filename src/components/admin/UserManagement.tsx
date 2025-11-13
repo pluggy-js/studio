@@ -151,7 +151,7 @@ const ManagePeladoCoinsForm = ({ username }: { username: string }) => {
         updateUserPeladoScore(username, operation === 'add' ? value : -value);
     };
 
-    return <PointsManager on-update={handleUpdate} placeholder="Pelado" />;
+    return <PointsManager onUpdate={handleUpdate} placeholder="Pelado" />;
 };
 
 
@@ -524,6 +524,8 @@ Puntos del Pelado: ${user.peladoScore || 0}
     </div>
   );
 }
+
+    
 
     
 
