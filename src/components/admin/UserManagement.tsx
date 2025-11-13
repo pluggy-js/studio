@@ -47,7 +47,10 @@ const newUserSchema = z.object({
 
 type NewUserFormValues = z.infer<typeof newUserSchema>;
 
-type SortOrder = 'asc' | 'desc' | null;
+type SortConfig = {
+  key: keyof import('@/lib/types').User;
+  direction: 'asc' | 'desc';
+} | null;
 
 
 const formatLastLogin = (date: string | null) => {
@@ -148,7 +151,7 @@ const ManagePeladoCoinsForm = ({ username }: { username: string }) => {
         updateUserPeladoScore(username, operation === 'add' ? value : -value);
     };
 
-    return <PointsManager onUpdate={handleUpdate} placeholder="Pelado" />;
+    return <PointsManager on-update={handleUpdate} placeholder="Pelado" />;
 };
 
 
@@ -158,7 +161,7 @@ export function UserManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [actionToConfirm, setActionToConfirm] = useState<{ type: 'delete' | 'reset', username: string } | null>(null);
-  const [sortOrder, setSortOrder] = useState<SortOrder>(null);
+  const [sortConfig, setSortConfig] = useState<SortConfig>(null);
 
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<NewUserFormValues>({
@@ -202,33 +205,38 @@ export function UserManagement() {
     setActionToConfirm(null);
   };
 
-  const handleSort = () => {
-    if (sortOrder === null) {
-      setSortOrder('asc');
-    } else if (sortOrder === 'asc') {
-      setSortOrder('desc');
-    } else {
-      setSortOrder('asc');
+  const requestSort = (key: keyof import('@/lib/types').User) => {
+    let direction: 'asc' | 'desc' = 'asc';
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
     }
+    setSortConfig({ key, direction });
   };
 
-  const filteredUsers = useMemo(() => {
-    const filtered = users
-      .filter(user => user.role === 'user')
-      .filter(user => user.username.toLowerCase().startsWith(searchTerm.toLowerCase()) || user.legajo.toLowerCase().startsWith(searchTerm.toLowerCase()));
 
-    if (sortOrder) {
-        return filtered.sort((a, b) => {
-            const nameA = a.username.toLowerCase();
-            const nameB = b.username.toLowerCase();
-            if (nameA < nameB) return sortOrder === 'asc' ? -1 : 1;
-            if (nameA > nameB) return sortOrder === 'asc' ? 1 : -1;
-            return 0;
-        });
+  const filteredUsers = useMemo(() => {
+    let sortableUsers = [...users.filter(user => user.role === 'user')];
+
+    if (sortConfig !== null) {
+      sortableUsers.sort((a, b) => {
+        const aValue = a[sortConfig.key] ?? '';
+        const bValue = b[sortConfig.key] ?? '';
+        
+        if (aValue < bValue) {
+          return sortConfig.direction === 'asc' ? -1 : 1;
+        }
+        if (aValue > bValue) {
+          return sortConfig.direction === 'asc' ? 1 : -1;
+        }
+        return 0;
+      });
     }
 
-    return filtered;
-  }, [users, searchTerm, sortOrder]);
+    return sortableUsers.filter(user => 
+        user.username.toLowerCase().startsWith(searchTerm.toLowerCase()) || 
+        user.legajo.toLowerCase().startsWith(searchTerm.toLowerCase())
+    );
+  }, [users, searchTerm, sortConfig]);
   
   const activeUsersCount = users.filter(user => user.role === 'user' && user.lastLogin !== null).length;
   const totalUsersCount = users.filter(user => user.role === 'user').length;
@@ -259,6 +267,15 @@ Puntos del Pelado: ${user.peladoScore || 0}
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
+
+  const SortableHeader = ({ sortKey, children }: { sortKey: keyof import('@/lib/types').User, children: React.ReactNode }) => (
+    <TableHead>
+        <Button variant="ghost" onClick={() => requestSort(sortKey)} className="px-1">
+            {children}
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+    </TableHead>
+  );
 
   return (
     <div className="container mx-auto grid gap-8">
@@ -399,17 +416,12 @@ Puntos del Pelado: ${user.peladoScore || 0}
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Legajo</TableHead>
-                                <TableHead>
-                                    <Button variant="ghost" onClick={handleSort} className="px-1">
-                                        Nombre
-                                        <ArrowUpDown className="ml-2 h-4 w-4" />
-                                    </Button>
-                                </TableHead>
-                                <TableHead>Nº Sorteo</TableHead>
-                                <TableHead>Total EDSACoins</TableHead>
-                                <TableHead>Antigüedad</TableHead>
-                                <TableHead>Puntos del Pelado</TableHead>
+                                <SortableHeader sortKey="legajo">Legajo</SortableHeader>
+                                <SortableHeader sortKey="username">Nombre</SortableHeader>
+                                <SortableHeader sortKey="raffleNumber">Nº Sorteo</SortableHeader>
+                                <SortableHeader sortKey="score">Total EDSACoins</SortableHeader>
+                                <SortableHeader sortKey="seniorityScore">Antigüedad</SortableHeader>
+                                <SortableHeader sortKey="peladoScore">Puntos del Pelado</SortableHeader>
                                 <TableHead>Última Sesión</TableHead>
                                 <TableHead className="w-[150px]">Puntos de Trivia</TableHead>
                                 <TableHead className="w-[150px]">Puntos del Pelado</TableHead>
@@ -512,5 +524,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
     </div>
   );
 }
+
+    
 
     
