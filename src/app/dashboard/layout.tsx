@@ -18,9 +18,10 @@ import { Button } from '@/components/ui/button';
 import { useGame } from '@/context/GameContext';
 import { Logo } from '@/components/Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ForcePasswordChange } from '@/components/user/ForcePasswordChange';
 import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const NavLink = ({ href, children, onClick }: { href: string, children: React.ReactNode, onClick?: () => void }) => {
     const pathname = usePathname();
@@ -108,6 +109,42 @@ const BottomNavBar = () => (
     </nav>
 );
 
+function DashboardSkeleton() {
+  return (
+    <div className="flex min-h-screen w-full bg-background">
+      <aside className="hidden w-64 flex-shrink-0 border-r bg-background sm:flex sticky top-0 h-screen">
+        {/* Sidebar Skeleton */}
+        <div className="flex h-full flex-col p-4 space-y-4">
+          <div className="flex items-center gap-2 h-16">
+            <Skeleton className="h-12 w-12 rounded-full" />
+            <Skeleton className="h-6 w-24" />
+          </div>
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        </div>
+      </aside>
+      <div className="flex flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:justify-end sm:px-6">
+            <Skeleton className="h-8 w-8 sm:hidden" />
+           <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-6 w-6 rounded-full" />
+                <Skeleton className="h-6 w-20" />
+              </div>
+           </div>
+        </header>
+        <main className="flex-1 p-4">
+            <Skeleton className="h-48 w-full" />
+        </main>
+      </div>
+    </div>
+  );
+}
+
 
 export default function DashboardLayout({
   children,
@@ -117,21 +154,22 @@ export default function DashboardLayout({
   const { player } = useGame();
   const router = useRouter();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  if (typeof window !== 'undefined' && !player) {
+  useEffect(() => {
+    // This effect runs only on the client
+    if (!player) {
       router.replace('/');
-      return (
-        <div className="flex min-h-screen items-center justify-center">
-          Redirigiendo al inicio...
-        </div>
-      );
-  }
-  
-  if (!player) {
-    // Evita el renderizado en el servidor si no hay jugador
-    return null;
+    } else {
+      setIsLoading(false);
+    }
+  }, [player, router]);
+
+  if (isLoading) {
+    return <DashboardSkeleton />;
   }
 
+  // Once loading is false, we know `player` is not null.
   return (
     <div className="flex min-h-screen w-full bg-background">
       <aside className="hidden w-64 flex-shrink-0 border-r bg-background sm:flex sticky top-0 h-screen">
@@ -153,7 +191,7 @@ export default function DashboardLayout({
            <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <UserIcon className="h-5 w-5 text-muted-foreground" />
-                <span className="font-semibold">{player.username}</span>
+                <span className="font-semibold">{player!.username}</span>
               </div>
            </div>
         </header>
