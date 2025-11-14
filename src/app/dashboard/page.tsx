@@ -77,7 +77,8 @@ export default function DashboardHomePage() {
                   </>
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full px-2">
-                    <p className="text-xs text-muted-foreground text-center">Aún no tienes un ticket de sorteo asignado</p>
+                    <Ticket className="h-8 w-8 mx-auto text-muted-foreground/50"/>
+                    <p className="text-xs font-semibold text-muted-foreground/80 mt-2">Sorteo pronto</p>
                   </div>
                 )}
               </div>
