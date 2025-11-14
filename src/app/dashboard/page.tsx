@@ -68,7 +68,7 @@ export default function DashboardHomePage() {
                 <p className="text-3xl sm:text-4xl font-extrabold text-amber-400 -mt-2">{player.username.toUpperCase()}!</p>
                 <p className="text-xs sm:text-sm text-muted-foreground font-bold mt-1">PANEL DE JUGADOR EDSAFEST</p>
               </div>
-              <div className="bg-background/70 p-3 rounded-xl text-center">
+              <div className="relative bg-gradient-to-br from-primary/10 to-accent/10 p-3 rounded-xl text-center border-2 border-primary/50">
                 {player.raffleNumber ? (
                   <>
                     <Ticket className="h-8 w-8 mx-auto text-primary"/>
