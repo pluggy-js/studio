@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useGame } from '@/context/GameContext';
@@ -27,7 +28,8 @@ export function ResultsScreen() {
   const trivia = useMemo(() => trivias.find(t => t.id === triviaId), [trivias, triviaId]);
   
   const currentUser = useMemo(() => {
-    return users.find(u => u.username === player?.username);
+    if (!player) return null;
+    return users.find(u => u.username === player.username);
   }, [users, player]);
 
   const triviaResults = currentUser?.answers?.[triviaId || ''];

@@ -123,9 +123,9 @@ export default function AdminLayout({
               <p className="text-sm text-muted-foreground hidden sm:block">Panel de Administrador</p>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="ghost" size="sm" className="flex">
+                  <Button variant="ghost" size="sm" className="flex items-center">
                     <LogOut className="mr-2 h-4 w-4" />
-                    Cerrar Sesión
+                    <span className="hidden sm:inline">Cerrar Sesión</span>
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>

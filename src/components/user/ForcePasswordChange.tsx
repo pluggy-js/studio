@@ -19,7 +19,9 @@ export function ForcePasswordChange() {
   }
 
   const handlePasswordChanged = (newPassword: string) => {
-    changeUserPassword(player.username, newPassword);
+    if (player) {
+        changeUserPassword(player.username, newPassword);
+    }
     setShowPasswordChange(false);
   };
 

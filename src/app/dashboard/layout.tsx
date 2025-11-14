@@ -172,14 +172,11 @@ export default function DashboardLayout({
   const { player, setPlayer } = useGame();
   const router = useRouter();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
+  
   useEffect(() => {
     // This effect runs only on the client
-    if (!player) {
+    if (player === null) {
       router.replace('/');
-    } else {
-      setIsLoading(false);
     }
   }, [player, router]);
   
@@ -188,7 +185,7 @@ export default function DashboardLayout({
     router.push('/');
   };
 
-  if (isLoading) {
+  if (!player) {
     return <DashboardSkeleton />;
   }
 
@@ -214,7 +211,7 @@ export default function DashboardLayout({
            <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <UserIcon className="h-5 w-5 text-muted-foreground" />
-                <span className="font-semibold">{player!.username}</span>
+                <span className="font-semibold">{player.username}</span>
               </div>
                <AlertDialog>
                     <AlertDialogTrigger asChild>
