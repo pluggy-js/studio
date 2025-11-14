@@ -60,7 +60,7 @@ export default function DashboardHomePage() {
 
   return (
     <div className="grid gap-6">
-      <div className="bg-card/80 border border-border p-6 rounded-2xl neon-border neon-shadow">
+      <div className="bg-card/80 border border-border p-6 rounded-2xl neon-shadow">
           <div className="flex flex-col sm:flex-row justify-between items-start gap-6">
               <div className="flex items-center gap-4">
                   <ConfettiIcon className="w-12 h-12 text-amber-400"/>

@@ -59,8 +59,8 @@ export default function RafflePage() {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-muted-foreground">Tu número para el sorteo es:</p>
-                <p className="text-6xl font-bold text-primary mt-2">{player.raffleNumber}</p>
+                <RaffleTicketIcon className="h-12 w-12 mx-auto text-primary" />
+                <p className="text-6xl font-bold text-primary mt-2">#{String(player.raffleNumber).padStart(3, '0')}</p>
             </CardContent>
         </Card>
       </div>
