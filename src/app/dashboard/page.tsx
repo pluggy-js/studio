@@ -64,7 +64,7 @@ export default function DashboardHomePage() {
       <div className="bg-card/80 border border-border p-6 rounded-2xl neon-shadow">
           <div className="flex flex-col sm:flex-row justify-between items-start gap-6">
               <div className="flex items-center gap-4">
-                  <ConfettiIcon className="h-12 w-12 text-primary" />
+                  
                   <div>
                     <h1 className="text-2xl font-bold">¡BIENVENIDO,</h1>
                     <p className="text-4xl font-extrabold text-amber-400 -mt-2">{player.username.toUpperCase()}!</p>
