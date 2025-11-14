@@ -4,12 +4,12 @@
 import { useGame } from '@/context/GameContext';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Play, BarChart2, Check, Trophy } from 'lucide-react';
+import { Play, BarChart2, Check, Trophy, Ticket } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import type { User } from '@/lib/types';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { Progress } from '@/components/ui/progress';
-import { EdsaCoinIcon, MissionIcon, RaffleTicketIcon } from '@/components/Logo';
+import { EdsaCoinIcon, MissionIcon } from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
@@ -71,7 +71,7 @@ export default function DashboardHomePage() {
               <div className="bg-background/70 p-3 rounded-xl text-center">
                 {player.raffleNumber ? (
                   <>
-                    <RaffleTicketIcon className="h-8 w-8 mx-auto text-primary"/>
+                    <Ticket className="h-8 w-8 mx-auto text-primary"/>
                     <p className="text-2xl font-bold text-primary mt-1">#{String(player.raffleNumber).padStart(3, '0')}</p>
                     <p className="text-xs text-muted-foreground font-semibold">Tu Nº de Sorteo</p>
                   </>
