@@ -133,13 +133,17 @@ function DashboardSkeleton() {
       <aside className="hidden w-64 flex-shrink-0 border-r bg-background sm:flex sticky top-0 h-screen">
         {/* Sidebar Skeleton */}
         <div className="flex h-full flex-col p-4 space-y-4">
-          <div className="flex items-center gap-2 h-16">
-            <Skeleton className="h-12 w-12 rounded-full" />
+          <div className="flex items-center gap-2 h-16 px-2">
+            <Skeleton className="h-10 w-10" />
             <Skeleton className="h-6 w-24" />
           </div>
           <div className="flex-1 space-y-2">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <div className="mt-auto space-y-2 border-t pt-4">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
           </div>
@@ -155,7 +159,7 @@ function DashboardSkeleton() {
               </div>
            </div>
         </header>
-        <main className="flex-1 p-4">
+        <main className="flex-1 p-4 sm:px-6 sm:py-0 md:gap-8">
             <Skeleton className="h-48 w-full" />
         </main>
       </div>
@@ -172,8 +176,10 @@ export default function DashboardLayout({
   const { player, setPlayer } = useGame();
   const router = useRouter();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
   
   useEffect(() => {
+    setIsClient(true);
     // This effect runs only on the client
     if (player === null) {
       router.replace('/');
@@ -185,7 +191,7 @@ export default function DashboardLayout({
     router.push('/');
   };
 
-  if (!player) {
+  if (!isClient || !player) {
     return <DashboardSkeleton />;
   }
 
