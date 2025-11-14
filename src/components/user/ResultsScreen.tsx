@@ -68,18 +68,18 @@ export function ResultsScreen() {
   }
   
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4 dark:bg-gray-900">
-      <Card className="w-full max-w-lg text-center">
-        <CardHeader>
+    <main className="flex min-h-screen flex-col items-center justify-center p-4">
+      <div className="w-full max-w-lg text-center">
+        <div className="flex flex-col items-center p-6">
           <Trophy className="mx-auto h-16 w-16 text-yellow-500" />
-          <CardTitle className="mt-4 text-3xl font-headline">
+          <h2 className="mt-4 text-3xl font-headline font-semibold leading-none tracking-tight">
             ¡Trivia Finalizada!
-          </CardTitle>
-          <CardDescription className="text-lg">
+          </h2>
+          <p className="text-lg text-muted-foreground">
             Estos son tus resultados, {player.username}.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
+          </p>
+        </div>
+        <div className="space-y-6 p-6 pt-0">
           <div className="space-y-2">
             <p className="text-muted-foreground">Puntuación de esta trivia</p>
             <p className="text-5xl font-bold text-primary">+{triviaScore}</p>
@@ -96,18 +96,18 @@ export function ResultsScreen() {
                       const wasCorrect = triviaResults[q.id];
                       return (
                         <div key={q.id} className={cn("flex items-start justify-between rounded-md border p-3",
-                            wasCorrect === true && "bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-800",
-                            wasCorrect === false && "bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800",
-                             wasCorrect === undefined && "bg-muted/50 border-muted"
+                            wasCorrect === true && "bg-green-100/10 dark:bg-green-900/30 border-green-200/20 dark:border-green-800/50",
+                            wasCorrect === false && "bg-red-100/10 dark:bg-red-900/30 border-red-200/20 dark:border-red-800/50",
+                             wasCorrect === undefined && "bg-muted/10 border-muted/50"
                         )}>
                           <p className={cn("flex-1 pr-4 text-sm",
-                            wasCorrect === true && "text-green-800 dark:text-green-200",
-                            wasCorrect === false && "text-red-800 dark:text-red-200",
+                            wasCorrect === true && "text-green-400",
+                            wasCorrect === false && "text-red-400",
                           )}>{index + 1}. {q.text}</p>
                           <div className="flex items-center gap-2 shrink-0">
                             {wasCorrect === true && (
                                 <>
-                                    <span className="text-xs font-bold text-green-600">+{q.points || 10}</span>
+                                    <span className="text-xs font-bold text-green-500">+{q.points || 10}</span>
                                     <CheckCircle2 className="h-5 w-5 text-green-500" />
                                 </>
                             )}
@@ -126,14 +126,14 @@ export function ResultsScreen() {
               </div>
            )}
 
-        </CardContent>
-        <CardFooter>
+        </div>
+        <div className="flex items-center p-6 pt-0">
           <Button className="w-full" onClick={handleGoToDashboard}>
             <Home className="mr-2 h-4 w-4" />
             Volver al Panel
           </Button>
-        </CardFooter>
-      </Card>
+        </div>
+      </div>
     </main>
   );
 }
