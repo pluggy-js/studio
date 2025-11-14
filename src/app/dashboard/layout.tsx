@@ -20,6 +20,7 @@ import { Logo } from '@/components/Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useState } from 'react';
 import { ForcePasswordChange } from '@/components/user/ForcePasswordChange';
+import { cn } from '@/lib/utils';
 
 const NavLink = ({ href, children, onClick }: { href: string, children: React.ReactNode, onClick?: () => void }) => {
     const pathname = usePathname();
@@ -80,6 +81,33 @@ const SidebarContent = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     );
 }
 
+const BottomNavLink = ({ href, children, icon: Icon }: { href: string; children: React.ReactNode; icon: React.ElementType }) => {
+    const pathname = usePathname();
+    const isActive = pathname === href;
+
+    return (
+        <Link href={href} className={cn(
+            "flex flex-col items-center justify-center gap-1 p-2 rounded-lg transition-colors w-full",
+            isActive ? "text-primary" : "text-muted-foreground hover:bg-muted/50"
+        )}>
+            <Icon className="w-6 h-6" />
+            <span className="text-xs font-medium">{children}</span>
+        </Link>
+    );
+};
+
+const BottomNavBar = () => (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/50 bg-background/80 p-2 backdrop-blur-sm sm:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-4 items-center justify-around gap-1 rounded-2xl bg-card/50 p-1">
+            {navItems.map(item => (
+                <BottomNavLink key={item.href} href={item.href} icon={item.icon}>
+                    {item.label}
+                </BottomNavLink>
+            ))}
+        </div>
+    </nav>
+);
+
 
 export default function DashboardLayout({
   children,
@@ -109,7 +137,7 @@ export default function DashboardLayout({
       <aside className="hidden w-64 flex-shrink-0 border-r bg-background sm:flex sticky top-0 h-screen">
         <SidebarContent />
       </aside>
-      <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col pb-20 sm:pb-0">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:justify-end sm:px-6">
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild>
@@ -133,6 +161,7 @@ export default function DashboardLayout({
             {children}
         </main>
       </div>
+      <BottomNavBar />
       <ForcePasswordChange />
     </div>
   );
