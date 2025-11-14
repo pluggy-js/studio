@@ -202,9 +202,9 @@ export default function DashboardLayout({
         <SidebarContent />
       </aside>
       <div className="flex flex-1 flex-col pb-20 sm:pb-0">
-        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:justify-end sm:px-6">
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
             
-           <div className="flex items-center gap-4">
+           <div className="ml-auto flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <UserIcon className="h-5 w-5 text-muted-foreground" />
                 <span className="font-semibold">{player.username}</span>

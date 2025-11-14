@@ -109,7 +109,7 @@ export default function AdminLayout({
       <div className="flex flex-1 flex-col">
         <header className="flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
             
-            <div className="flex items-center gap-4 ml-auto">
+            <div className="ml-auto flex items-center gap-4">
               <p className="text-sm text-muted-foreground hidden sm:block">Panel de Administrador</p>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
