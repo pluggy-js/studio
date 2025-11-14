@@ -4,13 +4,14 @@
 import { useGame } from '@/context/GameContext';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Play, BarChart2, Check, Trophy } from 'lucide-react';
+import { Play, BarChart2, Check, Trophy, Ticket } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import type { User } from '@/lib/types';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { Progress } from '@/components/ui/progress';
-import { ConfettiIcon, EdsaCoinIcon, MissionIcon, RaffleTicketIcon } from '@/components/Logo';
+import { EdsaCoinIcon, MissionIcon } from '@/components/Logo';
 import { cn } from '@/lib/utils';
+import Image from 'next/image';
 
 export default function DashboardHomePage() {
   const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex, setInitialScore, clearPreviousScore } = useGame();
@@ -63,7 +64,7 @@ export default function DashboardHomePage() {
       <div className="bg-card/80 border border-border p-6 rounded-2xl neon-shadow">
           <div className="flex flex-col sm:flex-row justify-between items-start gap-6">
               <div className="flex items-center gap-4">
-                  <ConfettiIcon className="w-12 h-12 text-amber-400"/>
+                  <Image src="/mi-confeti.png" alt="Confeti" width={48} height={48} />
                   <div>
                     <h1 className="text-2xl font-bold">¡BIENVENIDO,</h1>
                     <p className="text-4xl font-extrabold text-amber-400 -mt-2">{player.username.toUpperCase()}!</p>
@@ -73,7 +74,7 @@ export default function DashboardHomePage() {
               <div className="bg-background/70 p-4 rounded-xl text-center w-full sm:w-auto">
                 {player.raffleNumber ? (
                   <>
-                    <RaffleTicketIcon className="h-10 w-10 mx-auto text-primary"/>
+                    <Ticket className="h-10 w-10 mx-auto text-primary"/>
                     <p className="text-3xl font-bold text-primary mt-1">#{String(player.raffleNumber).padStart(3, '0')}</p>
                     <p className="text-xs text-muted-foreground font-semibold mt-1">Tu Nº de Sorteo</p>
                   </>
