@@ -113,8 +113,8 @@ export function GameScreen() {
   const progressPercentage = (timeLeft / currentQuestion.timer) * 100;
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4 dark:bg-gray-900">
-      <Card className="w-full max-w-2xl">
+    <main className="flex min-h-screen flex-col items-center justify-center p-4">
+      <div className="w-full max-w-2xl">
         <CardHeader>
            <p className="text-sm text-center text-muted-foreground font-bold mb-2">{activeTrivia?.name}</p>
           <div className="mb-4">
@@ -172,7 +172,7 @@ export function GameScreen() {
                 </div>
             )}
         </CardContent>
-      </Card>
+      </div>
     </main>
   );
 }
