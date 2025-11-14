@@ -52,13 +52,13 @@ export function MissionIcon(props: SVGProps<SVGSVGElement>) {
 
 export function EdsaCoinIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      viewBox="0 0 24 24" 
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
       fill="currentColor"
       {...props}
     >
-      <path d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM15 15.75h-4.5v-1.5H15v1.5Zm0-3.75h-4.5v-1.5H15v1.5Zm0-3.75H9v-1.5h6v1.5Z" />
+      <path d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12 17.27l-5.18 2.73 1-5.76-4.17-4.06 5.78-.84L12 4l2.57 5.34 5.78.84-4.17 4.06 1 5.76L12 17.27Z" />
     </svg>
   );
 }
@@ -91,5 +91,6 @@ export function RaffleTicketIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+    
     
     
