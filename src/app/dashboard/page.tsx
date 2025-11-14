@@ -90,7 +90,7 @@ export default function DashboardHomePage() {
             <h2 className="text-xl font-bold text-amber-400">TUS EDSACOINS</h2>
           </div>
           <div className="flex items-baseline gap-3">
-            <p className="text-6xl font-bold text-cyan-400">
+            <p className="text-6xl font-bold text-cyan-400 drop-shadow-cyan-neon">
                 <AnimatedCounter from={fromScore} to={toScore} />
             </p>
           </div>

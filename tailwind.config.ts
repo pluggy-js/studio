@@ -96,6 +96,9 @@ export default {
       boxShadow: {
         'primary-neon': '0 0 5px hsl(var(--primary)), 0 0 10px hsl(var(--primary) / 0.8)',
       },
+      dropShadow: {
+        'cyan-neon': '0 0 10px rgba(0, 255, 255, 0.7)',
+      }
     },
   },
   plugins: [require('tailwindcss-animate')],
