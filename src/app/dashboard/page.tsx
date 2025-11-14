@@ -103,7 +103,10 @@ export default function DashboardHomePage() {
               allMissionsCompleted && "from-green-400 to-emerald-500"
             )}
           />
-          <p className="text-center font-semibold text-cyan-400 text-sm mt-2">
+          <p className={cn(
+            "text-center font-semibold text-cyan-400 text-sm mt-2",
+            allMissionsCompleted && "text-green-400"
+          )}>
             {remainingTrivias > 0
               ? `¡TE QUEDAN ${remainingTrivias} ${remainingTrivias === 1 ? 'MISIÓN' : 'MISIONES'} POR DELANTE!`
               : '¡COMPLETASTE TODAS LAS MISIONES!'}
