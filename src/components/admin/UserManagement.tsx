@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -30,8 +31,23 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History } from "lucide-react";
 import { RaffleTicketIcon } from '@/components/Logo';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -39,6 +55,8 @@ import * as z from "zod";
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Separator } from "@/components/ui/separator";
+import { UserTriviaHistory } from "./UserTriviaHistory";
+import type { User } from "@/lib/types";
 
 const newUserSchema = z.object({
     legajo: z.string().min(1, { message: 'El legajo es requerido' }),
@@ -163,6 +181,7 @@ export function UserManagement() {
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [actionToConfirm, setActionToConfirm] = useState<{ type: 'delete' | 'reset', username: string } | null>(null);
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
+  const [historyUser, setHistoryUser] = useState<User | null>(null);
 
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<NewUserFormValues>({
@@ -355,8 +374,33 @@ Puntos del Pelado: ${user.peladoScore || 0}
                     {filteredUsers.length > 0 ? (
                         filteredUsers.map((user) => (
                             <Card key={user.username} className="p-4">
-                                <p className="font-bold text-lg">{user.username}</p>
-                                <p className="text-sm text-muted-foreground">Legajo: {user.legajo}</p>
+                                <div className="flex justify-between items-start">
+                                    <div>
+                                        <p className="font-bold text-lg">{user.username}</p>
+                                        <p className="text-sm text-muted-foreground">Legajo: {user.legajo}</p>
+                                    </div>
+                                     <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" className="h-8 w-8 p-0">
+                                                <span className="sr-only">Abrir menú</span>
+                                                <MoreHorizontal className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem onClick={() => setHistoryUser(user)}>
+                                                <History className="mr-2 h-4 w-4" /> Ver Historial
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem onClick={() => openConfirmationDialog('reset', user.username)}>
+                                                <KeyRound className="mr-2 h-4 w-4" /> Restablecer Contraseña
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem className="text-destructive" onClick={() => openConfirmationDialog('delete', user.username)}>
+                                                <Trash2 className="mr-2 h-4 w-4" /> Eliminar Usuario
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
+
                                 <Separator className="my-2" />
                                 <div className="space-y-3 text-sm">
                                     <div className="flex justify-between">
@@ -387,23 +431,6 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                         <span className="text-muted-foreground font-semibold">Puntos del Pelado:</span>
                                         <ManagePeladoCoinsForm username={user.username} />
                                     </div>
-                                </div>
-                                <Separator className="my-3" />
-                                <div className="flex items-center justify-end gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => openConfirmationDialog('reset', user.username)}
-                                    >
-                                        <KeyRound className="h-4 w-4"/>
-                                    </Button>
-                                    <Button
-                                        variant="destructive"
-                                        size="sm"
-                                        onClick={() => openConfirmationDialog('delete', user.username)}
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
                                 </div>
                             </Card>
                         ))
@@ -464,27 +491,30 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                             <ManagePeladoCoinsForm username={user.username} />
                                         </TableCell>
                                         <TableCell className="text-right">
-                                            {user.role !== 'admin' && (
-                                                <div className="flex gap-1 justify-end">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        onClick={() => openConfirmationDialog('reset', user.username)}
-                                                        title="Restablecer contraseña"
-                                                    >
-                                                        <KeyRound className="h-4 w-4" />
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button variant="ghost" className="h-8 w-8 p-0">
+                                                        <span className="sr-only">Abrir menú</span>
+                                                        <MoreHorizontal className="h-4 w-4" />
                                                     </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="text-destructive hover:text-destructive"
-                                                        onClick={() => openConfirmationDialog('delete', user.username)}
-                                                        title="Eliminar usuario"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                </div>
-                                            )}
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="end">
+                                                    <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                                                    <DropdownMenuItem onClick={() => setHistoryUser(user)}>
+                                                        <History className="mr-2 h-4 w-4" />
+                                                        Ver Historial
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuSeparator />
+                                                    <DropdownMenuItem onClick={() => openConfirmationDialog('reset', user.username)}>
+                                                        <KeyRound className="mr-2 h-4 w-4" />
+                                                        Restablecer Contraseña
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => openConfirmationDialog('delete', user.username)}>
+                                                        <Trash2 className="mr-2 h-4 w-4" />
+                                                        Eliminar Usuario
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
                                         </TableCell>
                                     </TableRow>
                                 ))
@@ -522,12 +552,20 @@ Puntos del Pelado: ${user.peladoScore || 0}
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
+        
+        <Dialog open={!!historyUser} onOpenChange={(isOpen) => !isOpen && setHistoryUser(null)}>
+            <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                    <DialogTitle>Historial de Trivias de {historyUser?.username}</DialogTitle>
+                    <DialogDescription>
+                        Aquí puedes ver el detalle de las trivias completadas y las respuestas del usuario.
+                    </DialogDescription>
+                </DialogHeader>
+                {historyUser && <UserTriviaHistory user={historyUser} />}
+            </DialogContent>
+        </Dialog>
     </div>
   );
 }
-
-    
-
-    
 
     
