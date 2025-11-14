@@ -7,7 +7,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen flex-col items-center justify-start pt-24 sm:justify-center sm:pt-0 p-8">
       <div className="flex flex-col items-center gap-4 mb-8">
         <Logo />
-        <h1 className="text-4xl font-headline font-bold text-primary">
+        <h1 className="text-4xl font-headline font-bold">
           EDSAFEST Trivia
         </h1>
         <p className="text-muted-foreground">Inicia sesión con tu legajo para unirte al evento</p>
