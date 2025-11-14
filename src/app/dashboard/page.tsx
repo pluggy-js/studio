@@ -147,7 +147,7 @@ export default function DashboardHomePage() {
                            {!isCompleted ? (
                                 <Button 
                                     onClick={() => handlePlay(trivia.id)} 
-                                    className="w-full sm:w-auto bg-primary/20 text-primary-foreground border border-primary hover:bg-primary/40"
+                                    className="w-full sm:w-auto bg-primary/20 text-foreground border border-primary hover:bg-primary/40 shadow-primary-neon"
                                 >
                                     Jugar Trivia
                                 </Button>
