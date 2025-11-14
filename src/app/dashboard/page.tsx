@@ -75,6 +75,7 @@ export default function DashboardHomePage() {
                   <>
                     <RaffleTicketIcon className="h-10 w-10 mx-auto text-primary"/>
                     <p className="text-3xl font-bold text-primary mt-1">#{String(player.raffleNumber).padStart(3, '0')}</p>
+                    <p className="text-xs text-muted-foreground font-semibold mt-1">Tu Nº de Sorteo</p>
                   </>
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full px-4">
