@@ -3,21 +3,13 @@
 
 import { useGame } from '@/context/GameContext';
 import { useRouter } from 'next/navigation';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Play, BarChart2 } from 'lucide-react';
+import { Play, BarChart2, Check, Trophy } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import type { User } from '@/lib/types';
-import { Coins, Ticket } from 'lucide-react';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
-
+import { Progress } from '@/components/ui/progress';
+import { ConfettiIcon, EdsaCoinIcon, MissionIcon, RaffleTicketIcon } from '@/components/Logo';
 
 export default function DashboardHomePage() {
   const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex, setInitialScore, clearPreviousScore } = useGame();
@@ -35,12 +27,10 @@ export default function DashboardHomePage() {
   };
   
   useEffect(() => {
-    // Clear the previous score after a short delay to allow animation to complete
-    // and prevent re-animating on re-renders.
     if (player?.previousScore !== undefined) {
       const timer = setTimeout(() => {
         clearPreviousScore();
-      }, 2000); // Duration should be slightly longer than animation
+      }, 2000); 
       return () => clearTimeout(timer);
     }
   }, [player, clearPreviousScore]);
@@ -59,86 +49,110 @@ export default function DashboardHomePage() {
   
   const fromScore = player.previousScore ?? player.score;
   const toScore = player.score;
+  const scoreGoal = 1000;
+  const scoreProgress = Math.min((toScore / scoreGoal) * 100, 100);
 
   return (
-    <div className="grid gap-8">
-      <Card>
-          <CardHeader className="flex flex-row justify-between items-start">
-              <div>
-                <CardTitle className="text-3xl font-headline">¡Hola, {player.username}!</CardTitle>
-                <CardDescription>Bienvenido al panel de EDSAFEST Trivia.</CardDescription>
+    <div className="grid gap-6">
+      <div className="bg-card/80 border border-border p-6 rounded-2xl neon-border neon-shadow">
+          <div className="flex flex-col sm:flex-row justify-between items-start gap-6">
+              <div className="flex items-center gap-4">
+                  <ConfettiIcon className="w-12 h-12 text-amber-400"/>
+                  <div>
+                    <h1 className="text-2xl font-bold">¡BIENVENIDO,</h1>
+                    <p className="text-4xl font-extrabold text-amber-400 -mt-2">{player.username.toUpperCase()}!</p>
+                    <p className="text-sm text-muted-foreground font-bold">PANEL DE JUGADOR EDSAFEST</p>
+                  </div>
               </div>
-              <div className="text-right">
-                <p className="font-bold text-sm text-muted-foreground flex items-center justify-end gap-2"><Ticket className="h-4 w-4"/> Tu número del sorteo</p>
-                <p className="text-4xl font-bold text-primary">{player.raffleNumber || '-'}</p>
+              <div className="bg-background/70 p-4 rounded-xl text-center w-full sm:w-auto">
+                {player.raffleNumber ? (
+                  <>
+                    <RaffleTicketIcon className="h-10 w-10 mx-auto text-primary"/>
+                    <p className="text-3xl font-bold text-primary mt-1">#{String(player.raffleNumber).padStart(3, '0')}</p>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full px-4">
+                    <p className="text-xs text-muted-foreground text-center">Aún no tienes un ticket de sorteo asignado</p>
+                  </div>
+                )}
               </div>
-          </CardHeader>
-          <CardContent>
-              <p className="text-muted-foreground">Tus EDSACoins</p>
-              <div className="flex items-center gap-2">
-                <Coins className="h-8 w-8 text-primary" />
-                <p className="text-4xl font-bold">
-                    <AnimatedCounter from={fromScore} to={toScore} />
-                </p>
-              </div>
-          </CardContent>
-      </Card>
-      <div>
-        <h2 className="text-2xl font-bold font-headline mb-4">Juegos Activos</h2>
+          </div>
+      </div>
+      
+      <div className="bg-card/80 border border-border p-6 rounded-2xl neon-border">
+          <div className="flex items-center gap-3 mb-4">
+            <EdsaCoinIcon className="w-8 h-8 text-amber-400"/>
+            <h2 className="text-xl font-bold text-amber-400">TUS EDSACOINS</h2>
+          </div>
+          <div className="flex items-baseline gap-3">
+            <p className="text-6xl font-bold text-cyan-400">
+                <AnimatedCounter from={fromScore} to={toScore} />
+            </p>
+          </div>
+          <Progress value={scoreProgress} className="w-full mt-4 h-3 bg-slate-800" indicatorClassName="bg-gradient-to-r from-cyan-400 to-primary"/>
+          <p className="text-center font-semibold text-cyan-400 text-sm mt-2">¡SIGUE JUGANDO PARA ALCANZAR {scoreGoal}!</p>
+      </div>
+
+      <div className="bg-card/80 border border-border p-6 rounded-2xl neon-border">
+         <div className="flex items-center gap-3 mb-4">
+            <MissionIcon className="w-8 h-8 text-amber-400"/>
+            <h2 className="text-xl font-bold text-amber-400">TUS MISIONES</h2>
+          </div>
         {activeTrivias.length > 0 ? (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4">
             {activeTrivias.map(trivia => {
                 const isCompleted = currentUser?.completedTrivias?.includes(trivia.id);
                 return (
-                    <Card key={trivia.id} className={`flex flex-col ${isCompleted ? 'bg-muted/70' : ''}`}>
-                        <CardHeader>
-                            <CardTitle>{trivia.name}</CardTitle>
-                            <CardDescription>{trivia.questions.length} preguntas</CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex-grow">
-                            {isCompleted ? (
-                                <p className="text-sm font-semibold text-muted-foreground">
-                                    Ya completaste esta trivia.
-                                </p>
+                    <div key={trivia.id} className="bg-background/70 border border-border/50 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                            <div className="bg-secondary p-3 rounded-lg">
+                                <Trophy className="w-6 h-6 text-amber-400" />
+                            </div>
+                            <div>
+                                <p className="font-bold text-lg">{trivia.name}</p>
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold">
+                                    <span>{trivia.questions.length} PREGUNTAS</span>
+                                    {isCompleted && (
+                                        <>
+                                            <span className="text-muted-foreground/50">•</span>
+                                            <div className="flex items-center gap-1 text-green-400">
+                                                <span>COMPLETADA</span>
+                                                <Check className="w-4 h-4"/>
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex gap-2 w-full sm:w-auto">
+                           {!isCompleted ? (
+                                <Button 
+                                    onClick={() => handlePlay(trivia.id)} 
+                                    className="w-full sm:w-auto bg-primary/20 text-primary-foreground border border-primary hover:bg-primary/40"
+                                >
+                                    Jugar Trivia
+                                </Button>
                             ) : (
-                                <p className="text-sm font-semibold text-green-600 dark:text-green-400">
-                                ¡Esta trivia está activa ahora mismo!
-                                </p>
-                            )}
-                        </CardContent>
-                        <CardFooter className="flex flex-col gap-2">
-                            <Button 
-                                onClick={() => handlePlay(trivia.id)} 
-                                className="w-full"
-                                disabled={isCompleted}
-                            >
-                            <Play className="mr-2 h-4 w-4" />
-                            Jugar Trivia
-                            </Button>
-                             {isCompleted && (
                                 <Button
                                     onClick={() => handleViewResults(trivia.id)}
-                                    variant="secondary"
-                                    className="w-full"
+                                    variant="outline"
+                                    className="w-full sm:w-auto bg-secondary/50 border-border"
                                 >
-                                    <BarChart2 className="mr-2 h-4 w-4" />
                                     Ver Resultados
                                 </Button>
                             )}
-                        </CardFooter>
-                    </Card>
+                        </div>
+                    </div>
                 )
             })}
             </div>
         ) : (
-            <Card>
-                <CardHeader>
-                    <CardTitle>No hay juegos por ahora</CardTitle>
-                    <CardDescription>
-                        El administrador no ha activado ninguna trivia en este momento. Vuelve a intentarlo más tarde.
-                    </CardDescription>
-                </CardHeader>
-            </Card>
+             <div className="text-center py-8 px-6 bg-background/50 rounded-lg">
+                <p className="font-bold">No hay misiones por ahora</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                    Vuelve a intentarlo más tarde.
+                </p>
+            </div>
         )}
       </div>
     </div>
