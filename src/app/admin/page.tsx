@@ -1,6 +1,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Gamepad2, Gift, Users, Ticket } from 'lucide-react';
+import { Gamepad2, Gift, Users } from 'lucide-react';
+import { RaffleTicketIcon } from '@/components/Logo';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
@@ -53,7 +54,7 @@ export default function AdminPage() {
         </Card>
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Ticket/> Sorteo</CardTitle>
+                <CardTitle className="flex items-center gap-2"><RaffleTicketIcon/> Sorteo</CardTitle>
                 <CardDescription>Activa el sorteo, visualiza los números de los participantes y asigna Edsacoins.</CardDescription>
             </CardHeader>
             <CardContent>

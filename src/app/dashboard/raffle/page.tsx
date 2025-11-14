@@ -10,8 +10,9 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Ticket, PartyPopper } from 'lucide-react';
+import { PartyPopper } from 'lucide-react';
 import { useState, useMemo } from 'react';
+import { RaffleTicketIcon } from '@/components/Logo';
 
 
 export default function RafflePage() {
@@ -118,7 +119,7 @@ export default function RafflePage() {
             </CardContent>
             <CardContent>
                 <Button className="w-full" disabled={!selectedNumber} onClick={handleConfirmNumber}>
-                    <Ticket className="mr-2 h-4 w-4" />
+                    <RaffleTicketIcon className="mr-2 h-4 w-4" />
                     {selectedNumber ? `Confirmar número ${selectedNumber}` : 'Elige un número'}
                 </Button>
             </CardContent>

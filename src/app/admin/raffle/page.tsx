@@ -12,11 +12,12 @@ import {
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useMemo, useState } from 'react';
-import { User, Ticket, AlertTriangle, BadgePercent } from 'lucide-react';
+import { User, AlertTriangle, BadgePercent } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
+import { RaffleTicketIcon } from '@/components/Logo';
 
 function RaffleAdminActions() {
     const { resetRaffle, removeRaffleNumberByNumber } = useGame();
@@ -131,7 +132,7 @@ export default function AdminRafflePage() {
   return (
     <div className="grid gap-8">
         <div className="mb-6">
-            <h1 className="text-3xl font-bold font-headline flex items-center gap-3"><Ticket/> Gestión del Sorteo</h1>
+            <h1 className="text-3xl font-bold font-headline flex items-center gap-3"><RaffleTicketIcon/> Gestión del Sorteo</h1>
             <p className="text-muted-foreground">
                 Activa el sorteo y visualiza los participantes.
             </p>
