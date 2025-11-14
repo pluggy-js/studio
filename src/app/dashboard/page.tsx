@@ -43,12 +43,16 @@ export default function DashboardHomePage() {
     return users.find(u => u.username === player.username);
   }, [player, users]);
 
-  if (!player) {
+  if (!player || !currentUser) {
     return null;
   }
   
   const fromScore = player.previousScore ?? player.score;
   const toScore = player.score;
+  
+  const completedTriviasCount = currentUser.completedTrivias?.filter(id => activeTriviaIds.includes(id)).length || 0;
+  const remainingTrivias = activeTrivias.length - completedTriviasCount;
+  
   const scoreGoal = 1000;
   const scoreProgress = Math.min((toScore / scoreGoal) * 100, 100);
 
@@ -90,7 +94,11 @@ export default function DashboardHomePage() {
             </p>
           </div>
           <Progress value={scoreProgress} className="w-full mt-4 h-3 bg-slate-800" indicatorClassName="bg-gradient-to-r from-cyan-400 to-primary"/>
-          <p className="text-center font-semibold text-cyan-400 text-sm mt-2">¡SIGUE JUGANDO PARA ALCANZAR {scoreGoal}!</p>
+          <p className="text-center font-semibold text-cyan-400 text-sm mt-2">
+            {remainingTrivias > 0
+              ? `¡TE QUEDAN ${remainingTrivias} ${remainingTrivias === 1 ? 'MISIÓN' : 'MISIONES'} POR DELANTE!`
+              : '¡COMPLETASTE TODAS LAS MISIONES!'}
+          </p>
       </div>
 
       <div className="bg-card/80 border border-border p-6 rounded-2xl neon-border">
