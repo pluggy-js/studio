@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { LayoutDashboard, Users, LogOut, Gamepad2, Gift, PanelLeft } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useState } from 'react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 const NavLink = ({ href, children, onClick }: { href: string, children: React.ReactNode, onClick?: () => void }) => {
     const pathname = usePathname();
@@ -62,10 +63,26 @@ const SidebarContent = ({ onLinkClick }: { onLinkClick?: () => void }) => {
         </NavLink>
       </nav>
       <div className="p-4 mt-auto border-t">
-        <Button onClick={handleLogout} variant="ghost" className="w-full justify-start">
-          <LogOut className="mr-2 h-4 w-4" />
-          <span>Cerrar Sesión</span>
-        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="ghost" className="w-full justify-start">
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>Cerrar Sesión</span>
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>¿Cerrar Sesión?</AlertDialogTitle>
+              <AlertDialogDescription>
+                ¿Estás seguro de que quieres cerrar la sesión de administrador?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={handleLogout}>Cerrar Sesión</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   );
@@ -104,10 +121,26 @@ export default function AdminLayout({
             </Sheet>
             <div className="flex items-center gap-4 ml-auto">
               <p className="text-sm text-muted-foreground hidden sm:block">Panel de Administrador</p>
-              <Button variant="ghost" size="sm" onClick={handleLogout} className="flex">
-                <LogOut className="mr-2 h-4 w-4" />
-                Cerrar Sesión
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="ghost" size="sm" className="flex">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Cerrar Sesión
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>¿Cerrar Sesión?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      ¿Estás seguro de que quieres cerrar la sesión de administrador?
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleLogout}>Cerrar Sesión</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
         </header>
         <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">{children}</main>

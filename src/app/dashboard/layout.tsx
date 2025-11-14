@@ -22,6 +22,8 @@ import { useState, useEffect } from 'react';
 import { ForcePasswordChange } from '@/components/user/ForcePasswordChange';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
 
 const NavLink = ({ href, children, onClick }: { href: string, children: React.ReactNode, onClick?: () => void }) => {
     const pathname = usePathname();
@@ -73,10 +75,26 @@ const SidebarContent = ({ onLinkClick }: { onLinkClick?: () => void }) => {
                     <Settings className="mr-2 h-4 w-4" />
                     <span>Preferencias</span>
                 </NavLink>
-                <Button onClick={handleLogout} variant="ghost" className="w-full justify-start mt-2">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Cerrar Sesión</span>
-                </Button>
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="ghost" className="w-full justify-start mt-2">
+                          <LogOut className="mr-2 h-4 w-4" />
+                          <span>Cerrar Sesión</span>
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>¿Cerrar Sesión?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Se cerrará tu sesión y volverás a la pantalla de inicio.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleLogout}>Cerrar Sesión</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
         </div>
     );
@@ -151,7 +169,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { player } = useGame();
+  const { player, setPlayer } = useGame();
   const router = useRouter();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -164,6 +182,11 @@ export default function DashboardLayout({
       setIsLoading(false);
     }
   }, [player, router]);
+  
+  const handleLogout = () => {
+    setPlayer(null);
+    router.push('/');
+  };
 
   if (isLoading) {
     return <DashboardSkeleton />;
@@ -193,6 +216,25 @@ export default function DashboardLayout({
                 <UserIcon className="h-5 w-5 text-muted-foreground" />
                 <span className="font-semibold">{player!.username}</span>
               </div>
+               <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                            <LogOut className="h-4 w-4" />
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>¿Cerrar Sesión?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Se cerrará tu sesión y volverás a la pantalla de inicio.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleLogout}>Cerrar Sesión</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
            </div>
         </header>
         <main className="flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8 overflow-y-auto">
