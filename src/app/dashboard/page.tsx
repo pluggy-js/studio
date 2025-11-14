@@ -84,7 +84,7 @@ export default function DashboardHomePage() {
           </div>
       </div>
       
-      <div className="bg-card/80 border border-border p-6 rounded-2xl neon-border">
+      <div className="bg-gradient-to-br from-primary/20 to-accent/10 border border-border p-6 rounded-2xl neon-border">
           <div className="flex items-center gap-3 mb-4">
             <EdsaCoinIcon className="w-8 h-8 text-amber-400"/>
             <h2 className="text-xl font-bold text-amber-400">TUS EDSACOINS</h2>
