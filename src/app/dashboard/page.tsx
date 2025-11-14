@@ -9,7 +9,7 @@ import { useEffect, useMemo } from 'react';
 import type { User } from '@/lib/types';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { Progress } from '@/components/ui/progress';
-import { EdsaCoinIcon, MissionIcon } from '@/components/Logo';
+import { EdsaCoinIcon, MissionIcon, ConfettiIcon } from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
@@ -64,7 +64,7 @@ export default function DashboardHomePage() {
       <div className="bg-card/80 border border-border p-6 rounded-2xl neon-shadow">
           <div className="flex flex-col sm:flex-row justify-between items-start gap-6">
               <div className="flex items-center gap-4">
-                  <Image src="/mi-confeti.png" alt="Confeti" width={48} height={48} />
+                  <ConfettiIcon className="h-12 w-12 text-primary" />
                   <div>
                     <h1 className="text-2xl font-bold">¡BIENVENIDO,</h1>
                     <p className="text-4xl font-extrabold text-amber-400 -mt-2">{player.username.toUpperCase()}!</p>
