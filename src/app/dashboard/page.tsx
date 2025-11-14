@@ -4,12 +4,12 @@
 import { useGame } from '@/context/GameContext';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Play, BarChart2, Check, Trophy, Ticket } from 'lucide-react';
+import { Play, BarChart2, Check, Trophy } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import type { User } from '@/lib/types';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { Progress } from '@/components/ui/progress';
-import { EdsaCoinIcon, MissionIcon, ConfettiIcon } from '@/components/Logo';
+import { EdsaCoinIcon, MissionIcon, RaffleTicketIcon } from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
@@ -61,25 +61,22 @@ export default function DashboardHomePage() {
 
   return (
     <div className="grid gap-6">
-      <div className="bg-card/80 border border-border p-6 rounded-2xl neon-shadow">
-          <div className="flex flex-col sm:flex-row justify-between items-start gap-6">
-              <div className="flex items-center gap-4">
-                  
-                  <div>
-                    <h1 className="text-2xl font-bold">¡BIENVENIDO,</h1>
-                    <p className="text-4xl font-extrabold text-amber-400 -mt-2">{player.username.toUpperCase()}!</p>
-                    <p className="text-sm text-muted-foreground font-bold">PANEL DE JUGADOR EDSAFEST</p>
-                  </div>
+      <div className="bg-card/80 border border-border p-4 sm:p-6 rounded-2xl neon-shadow">
+          <div className="flex justify-between items-center gap-4">
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold">¡BIENVENIDO,</h1>
+                <p className="text-3xl sm:text-4xl font-extrabold text-amber-400 -mt-2">{player.username.toUpperCase()}!</p>
+                <p className="text-xs sm:text-sm text-muted-foreground font-bold mt-1">PANEL DE JUGADOR EDSAFEST</p>
               </div>
-              <div className="bg-background/70 p-4 rounded-xl text-center w-full sm:w-auto">
+              <div className="bg-background/70 p-3 rounded-xl text-center">
                 {player.raffleNumber ? (
                   <>
-                    <Ticket className="h-10 w-10 mx-auto text-primary"/>
-                    <p className="text-3xl font-bold text-primary mt-1">#{String(player.raffleNumber).padStart(3, '0')}</p>
-                    <p className="text-xs text-muted-foreground font-semibold mt-1">Tu Nº de Sorteo</p>
+                    <RaffleTicketIcon className="h-8 w-8 mx-auto text-primary"/>
+                    <p className="text-2xl font-bold text-primary mt-1">#{String(player.raffleNumber).padStart(3, '0')}</p>
+                    <p className="text-xs text-muted-foreground font-semibold">Tu Nº de Sorteo</p>
                   </>
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-full px-4">
+                  <div className="flex flex-col items-center justify-center h-full px-2">
                     <p className="text-xs text-muted-foreground text-center">Aún no tienes un ticket de sorteo asignado</p>
                   </div>
                 )}
