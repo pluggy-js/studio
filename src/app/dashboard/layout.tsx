@@ -203,17 +203,7 @@ export default function DashboardLayout({
       </aside>
       <div className="flex flex-1 flex-col pb-20 sm:pb-0">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:justify-end sm:px-6">
-            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                <SheetTrigger asChild>
-                    <Button size="icon" variant="outline" className="sm:hidden">
-                        <PanelLeft className="h-5 w-5" />
-                        <span className="sr-only">Toggle Sidebar</span>
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="sm:max-w-xs p-0">
-                    <SidebarContent onLinkClick={() => setIsSheetOpen(false)} />
-                </SheetContent>
-            </Sheet>
+            
            <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <UserIcon className="h-5 w-5 text-muted-foreground" />

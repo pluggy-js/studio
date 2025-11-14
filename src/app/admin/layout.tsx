@@ -108,17 +108,7 @@ export default function AdminLayout({
       </aside>
       <div className="flex flex-1 flex-col">
         <header className="flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                <SheetTrigger asChild>
-                    <Button size="icon" variant="outline" className="sm:hidden">
-                        <PanelLeft className="h-5 w-5" />
-                        <span className="sr-only">Toggle Sidebar</span>
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="sm:max-w-xs p-0">
-                    <SidebarContent onLinkClick={() => setIsSheetOpen(false)} />
-                </SheetContent>
-            </Sheet>
+            
             <div className="flex items-center gap-4 ml-auto">
               <p className="text-sm text-muted-foreground hidden sm:block">Panel de Administrador</p>
               <AlertDialog>
