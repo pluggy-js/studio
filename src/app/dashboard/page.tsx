@@ -10,6 +10,7 @@ import type { User } from '@/lib/types';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { Progress } from '@/components/ui/progress';
 import { ConfettiIcon, EdsaCoinIcon, MissionIcon, RaffleTicketIcon } from '@/components/Logo';
+import { cn } from '@/lib/utils';
 
 export default function DashboardHomePage() {
   const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex, setInitialScore, clearPreviousScore } = useGame();
@@ -51,10 +52,11 @@ export default function DashboardHomePage() {
   const toScore = player.score;
   
   const completedTriviasCount = currentUser.completedTrivias?.filter(id => activeTriviaIds.includes(id)).length || 0;
-  const remainingTrivias = activeTrivias.length - completedTriviasCount;
+  const totalActiveTrivias = activeTrivias.length;
+  const remainingTrivias = totalActiveTrivias - completedTriviasCount;
   
-  const scoreGoal = 1000;
-  const scoreProgress = Math.min((toScore / scoreGoal) * 100, 100);
+  const missionsProgress = totalActiveTrivias > 0 ? (completedTriviasCount / totalActiveTrivias) * 100 : 0;
+  const allMissionsCompleted = remainingTrivias <= 0 && totalActiveTrivias > 0;
 
   return (
     <div className="grid gap-6">
@@ -93,7 +95,14 @@ export default function DashboardHomePage() {
                 <AnimatedCounter from={fromScore} to={toScore} />
             </p>
           </div>
-          <Progress value={scoreProgress} className="w-full mt-4 h-3 bg-slate-800" indicatorClassName="bg-gradient-to-r from-cyan-400 to-primary"/>
+          <Progress 
+            value={allMissionsCompleted ? 100 : missionsProgress} 
+            className="w-full mt-4 h-3 bg-slate-800" 
+            indicatorClassName={cn(
+              "bg-gradient-to-r from-cyan-400 to-primary",
+              allMissionsCompleted && "from-green-400 to-emerald-500"
+            )}
+          />
           <p className="text-center font-semibold text-cyan-400 text-sm mt-2">
             {remainingTrivias > 0
               ? `¡TE QUEDAN ${remainingTrivias} ${remainingTrivias === 1 ? 'MISIÓN' : 'MISIONES'} POR DELANTE!`
