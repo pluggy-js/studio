@@ -107,7 +107,7 @@ export default function DashboardHomePage() {
             allMissionsCompleted && "text-green-400"
           )}>
             {remainingTrivias > 0
-              ? `¡TE QUEDAN ${remainingTrivias} ${remainingTrivias === 1 ? 'MISIÓN' : 'MISIONES'} POR DELANTE!`
+              ? '¡TENÉS MISIONES DISPONIBLES!'
               : '¡COMPLETASTE TODAS LAS MISIONES!'}
           </p>
       </div>
