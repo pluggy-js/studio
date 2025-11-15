@@ -242,7 +242,7 @@ export default function UsersPage() {
     );
   }, [users, searchTerm, sortConfig]);
   
-  const activeUsersCount = users.filter(user => user.role === 'user' && user.lastLogin !== null).length;
+  const activeUsersCount = useMemo(() => users.filter(user => user.role === 'user' && user.lastLogin !== null).length, [users]);
   const totalUsersCount = users.filter(user => user.role === 'user').length;
 
   const handleExportUsers = () => {
@@ -600,4 +600,5 @@ Puntos del Pelado: ${user.peladoScore || 0}
   );
 }
 
+    
     
