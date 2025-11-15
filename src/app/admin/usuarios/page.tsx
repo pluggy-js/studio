@@ -181,7 +181,6 @@ export default function UsersPage() {
       role: "user",
       score: data.seniorityScore || 0,
       seniorityScore: data.seniorityScore || 0,
-      lastLogin: null,
       userType: data.userType,
     });
 
@@ -398,12 +397,12 @@ Puntos del Pelado: ${user.peladoScore || 0}
                             <Card key={user.username} className="p-4">
                                 <div className="flex justify-between items-start">
                                     <div>
-                                        <p className="font-bold text-lg flex items-center gap-2">
+                                        <div className="font-bold text-lg flex items-center gap-2">
                                           {user.username}
                                           <Badge variant={user.userType === 'invitado' ? 'secondary' : 'outline'}>
                                               {user.userType === 'empleado' ? 'Empleado' : 'Invitado'}
                                           </Badge>
-                                        </p>
+                                        </div>
                                         <p className="text-sm text-muted-foreground">Legajo: {user.legajo}</p>
                                     </div>
                                      <DropdownMenu>
