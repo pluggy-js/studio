@@ -179,7 +179,7 @@ export default function GamePage() {
                         <XCircle className="h-4 w-4" />
                         <AlertTitle>¡Incorrecto!</AlertTitle>
                          <AlertDescription>
-                            La respuesta correcta era: <strong>{currentQuestion.correctAnswer}</strong>
+                            La respuesta es incorrecta.
                         </AlertDescription>
                     </Alert>
                 )}
