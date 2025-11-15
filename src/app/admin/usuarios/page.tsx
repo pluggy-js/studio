@@ -98,36 +98,35 @@ const PointsManager = ({
   };
 
   return (
-    <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2">
+    <div className="flex items-center gap-1">
       <Input
         type="number"
         value={amount}
         onChange={(e) => setAmount(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
-        className="h-9 md:w-20"
+        className="h-9 w-20"
         placeholder={placeholder}
         min="1"
       />
-      {/* Mobile buttons */}
-      <div className="flex md:hidden gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            onClick={() => handleUpdate('add')}
-            disabled={!amount}
-            >
-            <PlusCircle className="mr-2 h-4 w-4" /> Añadir
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            onClick={() => handleUpdate('subtract')}
-            disabled={!amount}
-            >
-            <MinusCircle className="mr-2 h-4 w-4" /> Quitar
-          </Button>
-      </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="h-9 w-9"
+        onClick={() => handleUpdate('add')}
+        disabled={!amount}
+        >
+        <PlusCircle className="h-4 w-4" />
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="h-9 w-9"
+        onClick={() => handleUpdate('subtract')}
+        disabled={!amount}
+        >
+        <MinusCircle className="h-4 w-4" />
+      </Button>
     </div>
   );
 };
@@ -484,8 +483,8 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                 <SortableHeader sortKey="seniorityScore">Antigüedad</SortableHeader>
                                 <SortableHeader sortKey="peladoScore">Puntos del Pelado</SortableHeader>
                                 <TableHead>Última Sesión</TableHead>
-                                <TableHead className="w-[150px]">Puntos de Trivia</TableHead>
-                                <TableHead className="w-[150px]">Puntos del Pelado</TableHead>
+                                <TableHead className="w-[180px]">Puntos de Trivia</TableHead>
+                                <TableHead className="w-[180px]">Puntos del Pelado</TableHead>
                                 <TableHead className="text-right">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -609,3 +608,4 @@ Puntos del Pelado: ${user.peladoScore || 0}
     
     
     
+
