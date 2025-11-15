@@ -24,11 +24,11 @@ export default function PremiosPage() {
                 <p className="text-muted-foreground">Usa tus EDSACoins para canjear increíbles premios.</p>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {prizes.map((prize) => (
                     <Card key={prize.id} className="flex flex-col">
-                        <CardHeader>
-                           <div className="relative aspect-square w-full overflow-hidden rounded-lg">
+                        <CardHeader className="p-0">
+                           <div className="relative aspect-square w-full overflow-hidden rounded-t-lg">
                                 <Image
                                     src={prize.src}
                                     alt={prize.alt}
@@ -38,18 +38,21 @@ export default function PremiosPage() {
                                 />
                            </div>
                         </CardHeader>
-                        <CardContent className="flex-grow">
-                            <CardTitle>{prize.alt}</CardTitle>
-                            <CardDescription>{prize.description}</CardDescription>
-                        </CardContent>
-                        <CardFooter className="flex flex-col items-start gap-4">
-                            <div className="flex items-center gap-2 font-bold text-lg text-primary">
-                                <Coins className="h-5 w-5" />
+                        <CardContent className="p-4 flex-grow flex flex-col">
+                           <CardTitle className="text-base flex-grow">{prize.alt}</CardTitle>
+                           <div className="flex items-center gap-2 font-bold text-base text-primary my-2">
+                                <Coins className="h-4 w-4" />
                                 <span>{prize.cost}</span>
                             </div>
-                        </CardFooter>
+                          <CardDescription className="text-xs">{prize.description}</CardDescription>
+                        </CardContent>
                     </Card>
                 ))}
+                 {prizes.length === 0 && (
+                    <div className="col-span-full text-center text-muted-foreground py-12">
+                        <p>No hay premios en el catálogo por el momento.</p>
+                    </div>
+                )}
             </div>
         </div>
     )
