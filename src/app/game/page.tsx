@@ -121,6 +121,11 @@ export default function GamePage() {
     if (isSelected) {
       return isCorrect ? "default" : "destructive";
     }
+    
+    // Don't highlight the correct answer if the user chose the wrong one
+    if(selectedAnswer !== currentQuestion.correctAnswer && isCorrect) {
+        return "outline";
+    }
 
     return "outline";
   };
