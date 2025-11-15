@@ -21,7 +21,10 @@ const passwordSchema = z.object({
   password: z.string()
     .min(6, "La contraseña debe tener al menos 6 caracteres.")
     .regex(/[A-Z]/, "Debe contener al menos una mayúscula.")
-    .regex(/[0-9]/, "Debe contener al menos un número."),
+    .regex(/[0-9]/, "Debe contener al menos un número.")
+    .refine(password => password !== "EDSA2025", {
+      message: "No puedes usar la contraseña por defecto."
+    }),
   confirmPassword: z.string(),
 }).refine(data => data.password === data.confirmPassword, {
   message: "Las contraseñas no coinciden.",
