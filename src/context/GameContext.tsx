@@ -9,7 +9,7 @@ const initialUsers: User[] = [
   { legajo: '111', username: 'juan', password: 'EDSA2025', role: 'user', userType: 'empleado', score: 300, seniorityScore: 100, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
   { legajo: '222', username: 'maria', password: 'EDSA2025', role: 'user', userType: 'empleado', score: 150, seniorityScore: 50, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
   { legajo: '333', username: 'pedro', password: 'EDSA2025', role: 'user', userType: 'invitado', score: 50, seniorityScore: 0, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { legajo: 'admin', username: 'admin', password: 'admin', role: 'admin', userType: 'empleado', score: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: 'admin', username: 'admin', password: 'MmTurf1998', role: 'admin', userType: 'empleado', score: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
 ];
 
 const initialTrivias: Trivia[] = [
@@ -529,5 +529,3 @@ export function useGame() {
   }
   return context;
 }
-
-    
