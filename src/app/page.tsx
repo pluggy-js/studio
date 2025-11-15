@@ -5,7 +5,7 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-start pt-24 sm:justify-center sm:pt-0 p-8">
       <div className="flex flex-col items-center gap-4 mb-8">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center">
             <Logo />
             <h1 className="text-5xl font-headline font-extrabold text-primary">EDSA</h1>
         </div>
