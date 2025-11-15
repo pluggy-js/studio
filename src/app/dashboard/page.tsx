@@ -108,7 +108,7 @@ export default function DashboardHomePage() {
           )}>
             {remainingTrivias > 0
               ? '¡TENÉS MISIONES DISPONIBLES!'
-              : '¡COMPLETASTE TODAS LAS MISIONES!'}
+              : '¡COMPLETASTE TODAS LAS MISIONES DISPONIBLES!'}
           </p>
       </div>
 
