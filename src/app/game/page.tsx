@@ -114,8 +114,14 @@ export default function GamePage() {
 
   const getButtonVariant = (option: string) => {
     if (!isAnswered || !currentQuestion) return "outline";
-    if (option === currentQuestion.correctAnswer) return "default";
-    if (option === selectedAnswer) return "destructive";
+    
+    const isCorrect = option === currentQuestion.correctAnswer;
+    const isSelected = option === selectedAnswer;
+
+    if (isSelected) {
+      return isCorrect ? "default" : "destructive";
+    }
+
     return "outline";
   };
   
