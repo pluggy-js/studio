@@ -122,12 +122,12 @@ export default function DashboardHomePage() {
             {activeTrivias.map(trivia => {
                 const isCompleted = currentUser?.completedTrivias?.includes(trivia.id);
                 return (
-                    <div key={trivia.id} className="bg-background/70 border border-border/50 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="flex items-center gap-4">
+                    <div key={trivia.id} className="bg-background/70 border border-border/50 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-4 w-full">
                             <div className="bg-secondary p-3 rounded-lg">
                                 <Trophy className="w-6 h-6 text-amber-400" />
                             </div>
-                            <div>
+                            <div className="w-full">
                                 <p className="font-bold text-lg">{trivia.name}</p>
                                 <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold">
                                     <span>{trivia.questions.length} PREGUNTAS</span>
