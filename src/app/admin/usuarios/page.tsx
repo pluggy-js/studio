@@ -182,7 +182,7 @@ export default function UsersPage() {
     const success = addUser({
       legajo: data.legajo,
       username: data.username,
-      password: "123",
+      password: "EDSA2025",
       role: "user",
       score: data.seniorityScore || 0,
       seniorityScore: data.seniorityScore || 0,
@@ -294,7 +294,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><UserPlus/>Crear Nuevo Usuario</CardTitle>
                 <CardDescription>
-                Crea una nueva cuenta de usuario. La contraseña será '123' por defecto.
+                Crea una nueva cuenta de usuario. La contraseña será 'EDSA2025' por defecto.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -579,7 +579,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
                 <AlertDialogDescription>
                     {actionToConfirm?.type === 'delete'
                     ? `Esta acción eliminará permanentemente al usuario '${actionToConfirm.username}'. No se puede deshacer.`
-                    : `La contraseña del usuario '${actionToConfirm?.username}' se restablecerá a "123".`}
+                    : `La contraseña del usuario '${actionToConfirm?.username}' se restablecerá a "EDSA2025".`}
                 </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -606,5 +606,6 @@ Puntos del Pelado: ${user.peladoScore || 0}
   );
 }
 
+    
     
     

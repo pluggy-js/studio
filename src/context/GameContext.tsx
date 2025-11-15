@@ -6,9 +6,9 @@ import type { User, Question, Player, Trivia, UserAnswers, Prize } from '@/lib/t
 import initialPrizesData from '@/lib/placeholder-images.json';
 
 const initialUsers: User[] = [
-  { legajo: '111', username: 'juan', password: '123', role: 'user', userType: 'empleado', score: 300, seniorityScore: 100, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { legajo: '222', username: 'maria', password: '123', role: 'user', userType: 'empleado', score: 150, seniorityScore: 50, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { legajo: '333', username: 'pedro', password: '123', role: 'user', userType: 'invitado', score: 50, seniorityScore: 0, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: '111', username: 'juan', password: 'EDSA2025', role: 'user', userType: 'empleado', score: 300, seniorityScore: 100, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: '222', username: 'maria', password: 'EDSA2025', role: 'user', userType: 'empleado', score: 150, seniorityScore: 50, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: '333', username: 'pedro', password: 'EDSA2025', role: 'user', userType: 'invitado', score: 50, seniorityScore: 0, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
   { legajo: 'admin', username: 'admin', password: 'admin', role: 'admin', userType: 'empleado', score: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
 ];
 
@@ -165,7 +165,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (player) {
       const userProfile = users.find(u => u.username === player.username);
-      if (userProfile && userProfile.password === '123' && userProfile.role === 'user') {
+      if (userProfile && userProfile.password === 'EDSA2025' && userProfile.role === 'user') {
         setShowPasswordChange(true);
       }
     }
@@ -189,8 +189,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
       const userProfile = users.find(u => u.username === newPlayer.username);
       if (userProfile) {
-        // Show password change modal if password is '123'
-        if (userProfile.password === '123' && userProfile.role === 'user') {
+        // Show password change modal if password is 'EDSA2025'
+        if (userProfile.password === 'EDSA2025' && userProfile.role === 'user') {
           setShowPasswordChange(true);
         }
 
@@ -340,7 +340,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const resetUserPassword = useCallback((username: string) => {
     setUsers(prevUsers =>
       prevUsers.map(u =>
-        u.username === username ? { ...u, password: "123" } : u
+        u.username === username ? { ...u, password: "EDSA2025" } : u
       )
     );
   }, []);
