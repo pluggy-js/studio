@@ -92,13 +92,22 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
         if (item === null) {
             return fallback;
         }
-        // Special handling for initial users to ensure admin exists and new fields.
+        
+        // Special handling for initial users to ensure admin exists and new fields are applied.
         if (key === USERS_STORAGE_KEY) {
             const parsedUsers = JSON.parse(item) as User[];
-            if (!parsedUsers.some(u => u.username === 'admin')) {
+            const adminUser = parsedUsers.find(u => u.username === 'admin');
+
+            // If the stored data has the old admin password, force a reset to the initial state.
+            if (adminUser && adminUser.password === 'admin') {
                 return fallback;
             }
-            // Ensure seniorityScore, peladoScore, and legajo exist
+
+            if (!adminUser) {
+                return fallback;
+            }
+            
+            // Ensure seniorityScore, peladoScore, and legajo exist on all users
             const usersWithDefaults = parsedUsers.map((u, i) => ({
               ...initialUsers.find(iu => iu.username === u.username),
               ...u,
@@ -256,7 +265,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const deleteUser = useCallback((username: string) => {
     setUsers(prevUsers => {
       const updatedUsers = prevUsers.filter(user => user.username !== username);
-      const newActiveUsersCount = updatedUsers.filter(u => u.role === 'user' && u.lastLogin !== null).length;
+      const newActiveUsersCount = updatedUsers.filter(u => u.role === 'user' && u.lastLogin !== null && u.userType === 'empleado').length;
 
       const finalUsers = updatedUsers.map(user => {
         if (user.raffleNumber && user.raffleNumber > newActiveUsersCount) {
