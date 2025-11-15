@@ -54,10 +54,10 @@ export default function DashboardHomePage() {
   
   const completedTriviasCount = currentUser.completedTrivias?.filter(id => activeTriviaIds.includes(id)).length || 0;
   const totalActiveTrivias = activeTrivias.length;
-  const remainingTrivias = totalActiveTrivias - completedTriviasCount;
+  const hasAvailableMissions = completedTriviasCount < totalActiveTrivias;
   
   const missionsProgress = totalActiveTrivias > 0 ? (completedTriviasCount / totalActiveTrivias) * 100 : 0;
-  const allMissionsCompleted = remainingTrivias <= 0 && totalActiveTrivias > 0;
+  const allMissionsCompleted = !hasAvailableMissions && totalActiveTrivias > 0;
 
   return (
     <div className="grid gap-6">
@@ -106,7 +106,7 @@ export default function DashboardHomePage() {
             "text-center font-semibold text-cyan-400 text-sm mt-2",
             allMissionsCompleted && "text-green-400"
           )}>
-            {remainingTrivias > 0
+            {hasAvailableMissions
               ? '¡TENÉS MISIONES DISPONIBLES!'
               : '¡COMPLETASTE TODAS LAS MISIONES DISPONIBLES!'}
           </p>
@@ -122,7 +122,7 @@ export default function DashboardHomePage() {
             {activeTrivias.map(trivia => {
                 const isCompleted = currentUser?.completedTrivias?.includes(trivia.id);
                 return (
-                    <div key={trivia.id} className="bg-background/70 border border-border/50 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div key={trivia.id} className="bg-background/70 border border-border/50 rounded-xl p-4 flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
                         <div className="flex items-center gap-4 w-full">
                             <div className="bg-secondary p-3 rounded-lg">
                                 <Trophy className="w-6 h-6 text-amber-400" />

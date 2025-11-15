@@ -14,7 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Play, BarChart2 } from 'lucide-react';
 import { useMemo } from 'react';
-import type { User } from '@/lib/types';
+import type { User, Trivia } from '@/lib/types';
 
 export default function DashboardGamesPage() {
   const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex, setInitialScore } = useGame();
@@ -30,13 +30,27 @@ export default function DashboardGamesPage() {
   const handleViewResults = (triviaId: string) => {
     router.push(`/results?triviaId=${triviaId}`);
   };
-
-  const activeTrivias = trivias.filter(t => activeTriviaIds.includes(t.id));
-
+  
   const currentUser = useMemo((): User | undefined => {
     if (!player) return undefined;
     return users.find(u => u.username === player.username);
   }, [player, users]);
+
+  const triviasToDisplay = useMemo(() => {
+    if (!currentUser) return [];
+
+    const completedIds = currentUser.completedTrivias || [];
+    
+    const allRelevantTrivias = trivias.filter(trivia => 
+      activeTriviaIds.includes(trivia.id) || completedIds.includes(trivia.id)
+    );
+    
+    // Remove duplicates
+    const uniqueTrivias = Array.from(new Map(allRelevantTrivias.map(t => [t.id, t])).values());
+    
+    return uniqueTrivias;
+  }, [trivias, activeTriviaIds, currentUser]);
+
 
   return (
     <div>
@@ -45,10 +59,12 @@ export default function DashboardGamesPage() {
             <p className="text-muted-foreground">¡Demuestra lo que sabes y gana EDSACoins!</p>
         </div>
 
-        {activeTrivias.length > 0 ? (
+        {triviasToDisplay.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {activeTrivias.map(trivia => {
+            {triviasToDisplay.map(trivia => {
                 const isCompleted = currentUser?.completedTrivias?.includes(trivia.id);
+                const isActive = activeTriviaIds.includes(trivia.id);
+
                 return (
                     <Card key={trivia.id} className={`flex flex-col ${isCompleted ? 'bg-muted/70' : ''}`}>
                         <CardHeader>
@@ -60,21 +76,27 @@ export default function DashboardGamesPage() {
                                 <p className="text-sm font-semibold text-muted-foreground">
                                     Ya completaste esta trivia.
                                 </p>
-                            ) : (
+                            ) : isActive ? (
                                 <p className="text-sm font-semibold text-green-600 dark:text-green-400">
                                 ¡Esta trivia está activa ahora mismo!
+                                </p>
+                            ) : (
+                                <p className="text-sm font-semibold text-muted-foreground">
+                                    Esta trivia ya no está activa.
                                 </p>
                             )}
                         </CardContent>
                         <CardFooter className="flex flex-col gap-2">
-                            <Button 
-                                onClick={() => handlePlay(trivia.id)} 
-                                className="w-full"
-                                disabled={isCompleted}
-                            >
-                            <Play className="mr-2 h-4 w-4" />
-                            Jugar Trivia
-                            </Button>
+                            {isActive && (
+                                <Button 
+                                    onClick={() => handlePlay(trivia.id)} 
+                                    className="w-full"
+                                    disabled={isCompleted}
+                                >
+                                <Play className="mr-2 h-4 w-4" />
+                                Jugar Trivia
+                                </Button>
+                            )}
                             {isCompleted && (
                                 <Button
                                     onClick={() => handleViewResults(trivia.id)}
