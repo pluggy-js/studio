@@ -61,7 +61,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "@/component
 
 
 const newUserSchema = z.object({
-    legajo: z.string().min(1, { message: 'El legajo es requerido' }),
+    legajo: z.string().min(1, { message: 'El DNI es requerido' }),
     username: z.string().min(1, { message: 'El nombre de usuario es requerido' }).regex(/^[^\d]*$/, { message: 'El nombre no puede contener números' }),
     seniorityScore: z.coerce.number().min(0, "Debe ser un número positivo.").default(0),
     userType: z.enum(['empleado', 'invitado'], { required_error: 'Debes seleccionar un tipo de usuario.' }),
@@ -192,7 +192,7 @@ export default function UsersPage() {
     if (success) {
         reset();
     } else {
-        setError(`El legajo '${data.legajo}' o el usuario '${data.username}' ya existen.`);
+        setError(`El DNI '${data.legajo}' o el usuario '${data.username}' ya existen.`);
     }
   };
 
@@ -256,7 +256,7 @@ export default function UsersPage() {
 
     const fileContent = userList.map(user => {
         return `
-Legajo: ${user.legajo}
+DNI: ${user.legajo}
 Nombre: ${user.username}
 Tipo: ${user.userType === 'empleado' ? 'Empleado' : 'Invitado'}
 Total EDSACoins: ${user.score}
@@ -302,8 +302,8 @@ Puntos del Pelado: ${user.peladoScore || 0}
                     <form onSubmit={handleSubmit(handleAddUser)} className="space-y-4">
                         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="legajo">Legajo</Label>
-                                <Input id="legajo" {...register('legajo')} placeholder="ej: 12345"/>
+                                <Label htmlFor="legajo">DNI</Label>
+                                <Input id="legajo" {...register('legajo')} placeholder="ej: 12345678"/>
                                 {errors.legajo && <p className="text-sm text-destructive">{errors.legajo.message}</p>}
                             </div>
                             <div className="space-y-2">
@@ -365,12 +365,12 @@ Puntos del Pelado: ${user.peladoScore || 0}
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Search /> Buscar Usuario</CardTitle>
                 <CardDescription>
-                    Filtra la lista de usuarios por su nombre o legajo.
+                    Filtra la lista de usuarios por su nombre o DNI.
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <Input 
-                    placeholder="Escribe un nombre o legajo para buscar..."
+                    placeholder="Escribe un nombre o DNI para buscar..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -409,7 +409,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                               {user.userType === 'empleado' ? 'Empleado' : 'Invitado'}
                                           </Badge>
                                         </div>
-                                        <p className="text-sm text-muted-foreground">Legajo: {user.legajo}</p>
+                                        <p className="text-sm text-muted-foreground">DNI: {user.legajo}</p>
                                     </div>
                                      <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -476,7 +476,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <SortableHeader sortKey="legajo">Legajo</SortableHeader>
+                                <SortableHeader sortKey="legajo">DNI</SortableHeader>
                                 <SortableHeader sortKey="username">Nombre</SortableHeader>
                                 <SortableHeader sortKey="userType">Tipo</SortableHeader>
                                 <SortableHeader sortKey="raffleNumber">Nº Sorteo</SortableHeader>
@@ -559,7 +559,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={11} className="h-24 text-center">
-                                        No se encontraron usuarios con ese nombre o legajo.
+                                        No se encontraron usuarios con ese nombre o DNI.
                                     </TableCell>
                                 </TableRow>
                             )}

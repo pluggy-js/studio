@@ -12,7 +12,7 @@ export default function LoginPage() {
         <h1 className="text-4xl font-headline font-bold">
           EDSAFEST Trivia
         </h1>
-        <p className="text-muted-foreground">Inicia sesión con tu legajo para unirte al evento</p>
+        <p className="text-muted-foreground">Inicia sesión con tu DNI para unirte al evento</p>
       </div>
       <LoginForm />
     </main>

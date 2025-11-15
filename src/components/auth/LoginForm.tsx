@@ -15,7 +15,7 @@ import { AlertCircle } from 'lucide-react';
 import { useGame } from '@/context/GameContext';
 
 const loginSchema = z.object({
-  legajo: z.string().min(1, { message: 'El legajo es requerido' }),
+  legajo: z.string().min(1, { message: 'El DNI es requerido' }),
   password: z.string().min(1, { message: 'La contraseña es requerida' }),
 });
 
@@ -61,8 +61,8 @@ export function LoginForm() {
             </Alert>
           )}
           <div className="space-y-2">
-            <Label htmlFor="legajo">Legajo</Label>
-            <Input id="legajo" {...register('legajo')} placeholder="ej: 12345" />
+            <Label htmlFor="legajo">DNI</Label>
+            <Input id="legajo" {...register('legajo')} placeholder="ej: 12345678" />
             {errors.legajo && <p className="text-sm text-destructive">{errors.legajo.message}</p>}
           </div>
           <div className="space-y-2">
