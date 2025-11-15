@@ -65,7 +65,7 @@ export default function DashboardHomePage() {
           <div className="flex justify-between items-center gap-4">
               <div>
                 <h1 className="text-xl sm:text-2xl font-bold">¡HOLA,</h1>
-                <p className="text-3xl sm:text-4xl font-extrabold text-amber-400 -mt-2">{player.username.toUpperCase()}!</p>
+                <p className="text-3xl sm:text-4xl font-extrabold text-amber-400">{player.username.toUpperCase()}!</p>
               </div>
               <div className="relative bg-gradient-to-br from-primary/10 to-accent/10 p-3 rounded-xl text-center border-2 border-primary/50">
                 {player.raffleNumber ? (
