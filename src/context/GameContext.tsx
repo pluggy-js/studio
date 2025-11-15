@@ -6,10 +6,10 @@ import type { User, Question, Player, Trivia, UserAnswers, Prize } from '@/lib/t
 import initialPrizesData from '@/lib/placeholder-images.json';
 
 const initialUsers: User[] = [
-  { legajo: '111', username: 'juan', password: '123', role: 'user', score: 300, seniorityScore: 100, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { legajo: '222', username: 'maria', password: '123', role: 'user', score: 150, seniorityScore: 50, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { legajo: '333', username: 'pedro', password: '123', role: 'user', score: 50, seniorityScore: 0, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
-  { legajo: 'admin', username: 'admin', password: 'admin', role: 'admin', score: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: '111', username: 'juan', password: '123', role: 'user', userType: 'empleado', score: 300, seniorityScore: 100, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: '222', username: 'maria', password: '123', role: 'user', userType: 'empleado', score: 150, seniorityScore: 50, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: '333', username: 'pedro', password: '123', role: 'user', userType: 'invitado', score: 50, seniorityScore: 0, peladoScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
+  { legajo: 'admin', username: 'admin', password: 'admin', role: 'admin', userType: 'empleado', score: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
 ];
 
 const initialTrivias: Trivia[] = [
@@ -52,7 +52,7 @@ interface GameContextType {
   setActiveTriviaIds: Dispatch<SetStateAction<string[]>>;
   users: User[];
   setUsers: Dispatch<SetStateAction<User[]>>;
-  addUser: (user: Omit<User, 'role' | 'score' | 'lastLogin' | 'legajo'> & { score: number, seniorityScore: number, legajo: string }) => boolean;
+  addUser: (user: Omit<User, 'role' | 'score' | 'lastLogin' | 'legajo'> & { score: number, seniorityScore: number, legajo: string, userType: 'empleado' | 'invitado' }) => boolean;
   deleteUser: (username: string) => void;
   updateUserScore: (username: string, amount: number) => void;
   updateUserPeladoScore: (username: string, amount: number) => void;
@@ -105,6 +105,7 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
               legajo: u.legajo ?? (initialUsers.find(iu => iu.username === u.username)?.legajo || `${111 + i}`),
               seniorityScore: u.seniorityScore ?? 0,
               peladoScore: u.peladoScore ?? 0,
+              userType: u.userType ?? 'empleado',
             }));
             return usersWithDefaults as T;
         }
@@ -528,3 +529,5 @@ export function useGame() {
   }
   return context;
 }
+
+    

@@ -46,7 +46,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History, Ticket } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History, Ticket, UserCheck, UserX } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -55,11 +55,16 @@ import { es } from 'date-fns/locale';
 import { Separator } from "@/components/ui/separator";
 import { UserTriviaHistory } from "@/components/admin/UserTriviaHistory";
 import type { User } from "@/lib/types";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Badge } from "@/components/ui/badge";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+
 
 const newUserSchema = z.object({
     legajo: z.string().min(1, { message: 'El legajo es requerido' }),
     username: z.string().min(1, { message: 'El nombre de usuario es requerido' }).regex(/^[^\d]*$/, { message: 'El nombre no puede contener números' }),
     seniorityScore: z.coerce.number().min(0, "Debe ser un número positivo.").default(0),
+    userType: z.enum(['empleado', 'invitado'], { required_error: 'Debes seleccionar un tipo de usuario.' }),
 });
 
 type NewUserFormValues = z.infer<typeof newUserSchema>;
@@ -159,9 +164,13 @@ export default function UsersPage() {
   const [historyUser, setHistoryUser] = useState<User | null>(null);
 
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<NewUserFormValues>({
+  const form = useForm<NewUserFormValues>({
     resolver: zodResolver(newUserSchema),
+    defaultValues: {
+      userType: 'empleado',
+    }
   });
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = form;
 
   const handleAddUser = (data: NewUserFormValues) => {
     setError(null);
@@ -172,7 +181,8 @@ export default function UsersPage() {
       role: "user",
       score: data.seniorityScore || 0,
       seniorityScore: data.seniorityScore || 0,
-      lastLogin: null
+      lastLogin: null,
+      userType: data.userType,
     });
 
     if (success) {
@@ -243,6 +253,7 @@ export default function UsersPage() {
         return `
 Legajo: ${user.legajo}
 Nombre: ${user.username}
+Tipo: ${user.userType === 'empleado' ? 'Empleado' : 'Invitado'}
 Total EDSACoins: ${user.score}
 Nº Sorteo: ${user.raffleNumber || 'N/A'}
 Puntos por Antigüedad: ${user.seniorityScore || 0}
@@ -282,30 +293,66 @@ Puntos del Pelado: ${user.peladoScore || 0}
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form onSubmit={handleSubmit(handleAddUser)} className="space-y-4">
-                    <div className="grid md:grid-cols-3 gap-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="legajo">Legajo</Label>
-                            <Input id="legajo" {...register('legajo')} placeholder="ej: 12345"/>
-                            {errors.legajo && <p className="text-sm text-destructive">{errors.legajo.message}</p>}
+                <Form {...form}>
+                    <form onSubmit={handleSubmit(handleAddUser)} className="space-y-4">
+                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="legajo">Legajo</Label>
+                                <Input id="legajo" {...register('legajo')} placeholder="ej: 12345"/>
+                                {errors.legajo && <p className="text-sm text-destructive">{errors.legajo.message}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="username">Nombre</Label>
+                                <Input id="username" {...register('username')} placeholder="ej: Juan Perez"/>
+                                {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="seniorityScore">EDSAcoins por Antigüedad</Label>
+                                <Input id="seniorityScore" type="number" {...register('seniorityScore')} placeholder="ej: 100"/>
+                                {errors.seniorityScore && <p className="text-sm text-destructive">{errors.seniorityScore.message}</p>}
+                            </div>
+                            <FormField
+                                control={form.control}
+                                name="userType"
+                                render={({ field }) => (
+                                    <FormItem className="space-y-2">
+                                        <Label>Tipo de Usuario</Label>
+                                        <FormControl>
+                                            <RadioGroup
+                                                onValueChange={field.onChange}
+                                                defaultValue={field.value}
+                                                className="flex items-center space-x-4 pt-2"
+                                            >
+                                                <FormItem className="flex items-center space-x-2 space-y-0">
+                                                    <FormControl>
+                                                        <RadioGroupItem value="empleado" />
+                                                    </FormControl>
+                                                    <Label className="font-normal flex items-center gap-2">
+                                                        <UserCheck className="h-4 w-4"/> Empleado
+                                                    </Label>
+                                                </FormItem>
+                                                <FormItem className="flex items-center space-x-2 space-y-0">
+                                                    <FormControl>
+                                                        <RadioGroupItem value="invitado" />
+                                                    </FormControl>
+                                                    <Label className="font-normal flex items-center gap-2">
+                                                        <UserX className="h-4 w-4"/> Invitado
+                                                    </Label>
+                                                </FormItem>
+                                            </RadioGroup>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="username">Nombre</Label>
-                            <Input id="username" {...register('username')} placeholder="ej: Juan Perez"/>
-                            {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="seniorityScore">EDSAcoins por Antigüedad</Label>
-                            <Input id="seniorityScore" type="number" {...register('seniorityScore')} placeholder="ej: 100"/>
-                             {errors.seniorityScore && <p className="text-sm text-destructive">{errors.seniorityScore.message}</p>}
-                        </div>
-                    </div>
-                    {error && <p className="text-sm text-destructive">{error}</p>}
-                    <Button type="submit" disabled={isSubmitting}>
-                        <UserPlus className="mr-2 h-4 w-4" />
-                        {isSubmitting ? 'Creando...' : 'Crear Usuario'}
-                    </Button>
-                </form>
+                        {error && <p className="text-sm text-destructive">{error}</p>}
+                        <Button type="submit" disabled={isSubmitting}>
+                            <UserPlus className="mr-2 h-4 w-4" />
+                            {isSubmitting ? 'Creando...' : 'Crear Usuario'}
+                        </Button>
+                    </form>
+                </Form>
             </CardContent>
         </Card>
         
@@ -351,7 +398,12 @@ Puntos del Pelado: ${user.peladoScore || 0}
                             <Card key={user.username} className="p-4">
                                 <div className="flex justify-between items-start">
                                     <div>
-                                        <p className="font-bold text-lg">{user.username}</p>
+                                        <p className="font-bold text-lg flex items-center gap-2">
+                                          {user.username}
+                                          <Badge variant={user.userType === 'invitado' ? 'secondary' : 'outline'}>
+                                              {user.userType === 'empleado' ? 'Empleado' : 'Invitado'}
+                                          </Badge>
+                                        </p>
                                         <p className="text-sm text-muted-foreground">Legajo: {user.legajo}</p>
                                     </div>
                                      <DropdownMenu>
@@ -421,6 +473,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
                             <TableRow>
                                 <SortableHeader sortKey="legajo">Legajo</SortableHeader>
                                 <SortableHeader sortKey="username">Nombre</SortableHeader>
+                                <SortableHeader sortKey="userType">Tipo</SortableHeader>
                                 <SortableHeader sortKey="raffleNumber">Nº Sorteo</SortableHeader>
                                 <SortableHeader sortKey="score">Total EDSACoins</SortableHeader>
                                 <SortableHeader sortKey="seniorityScore">Antigüedad</SortableHeader>
@@ -437,6 +490,11 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.legajo}</TableCell>
                                         <TableCell className="font-medium">{user.username}</TableCell>
+                                        <TableCell>
+                                            <Badge variant={user.userType === 'invitado' ? 'secondary' : 'outline'}>
+                                                {user.userType === 'empleado' ? 'Empleado' : 'Invitado'}
+                                            </Badge>
+                                        </TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-semibold">
                                                 <Ticket className="h-4 w-4 text-green-600"/>
@@ -495,7 +553,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={10} className="h-24 text-center">
+                                    <TableCell colSpan={11} className="h-24 text-center">
                                         No se encontraron usuarios con ese nombre o legajo.
                                     </TableCell>
                                 </TableRow>
@@ -542,3 +600,5 @@ Puntos del Pelado: ${user.peladoScore || 0}
     </div>
   );
 }
+
+    

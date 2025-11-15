@@ -26,6 +26,7 @@ export type User = {
     username: string;
     password?: string;
     role: 'user' | 'admin';
+    userType: 'empleado' | 'invitado';
     score: number;
     seniorityScore?: number;
     peladoScore?: number;
@@ -53,3 +54,5 @@ export type Prize = {
     'data-ai-hint'?: string;
     type?: string;
 }
+
+    
