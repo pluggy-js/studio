@@ -6,7 +6,7 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 595.28 841.89"
       fill="currentColor"
-      className="h-16 w-16 text-primary"
+      className="h-20 w-20 text-primary"
       {...props}
     >
       {/* Parte circular derecha */}
