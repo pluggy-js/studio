@@ -14,6 +14,7 @@ import Image from 'next/image';
 export function GameScreen() {
   const {
     trivias,
+    users,
     currentQuestionIndex,
     setCurrentQuestionIndex,
     submitAnswer,
@@ -24,12 +25,25 @@ export function GameScreen() {
   
   const triviaId = searchParams.get('triviaId');
 
+  const currentUser = useMemo(() => {
+    if (!player) return null;
+    return users.find(u => u.username === player.username);
+  }, [users, player]);
+
   // If there's no player, redirect to login
   useEffect(() => {
     if (!player) {
       router.replace('/');
     }
   }, [player, router]);
+  
+  useEffect(() => {
+    if (currentUser && triviaId && currentUser.completedTrivias?.includes(triviaId)) {
+        // If trivia is already completed, redirect to results page.
+        router.replace(`/results?triviaId=${triviaId}`);
+    }
+  }, [currentUser, triviaId, router]);
+
 
   const [timeLeft, setTimeLeft] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -105,7 +119,7 @@ export function GameScreen() {
     return "outline";
   };
   
-  if (!currentQuestion || !player) {
+  if (!currentQuestion || !player || !currentUser || currentUser.completedTrivias?.includes(triviaId || '')) {
     return <div className="flex min-h-screen items-center justify-center">Cargando trivia...</div>;
   }
   

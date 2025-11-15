@@ -378,43 +378,50 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const submitAnswer = useCallback((username: string, triviaId: string, questionId: string, answer: string | null) => {
-    setUsers(prevUsers =>
-      prevUsers.map(u => {
-        if (u.username === username) {
-          const activeTrivia = trivias.find(t => t.id === triviaId);
-          const currentQuestion = activeTrivia?.questions.find(q => q.id === questionId);
-          if (!currentQuestion) return u;
+    setUsers(prevUsers => {
+        const user = prevUsers.find(u => u.username === username);
 
-          const isCorrect = currentQuestion.correctAnswer === answer;
-          const scoreGained = isCorrect ? (currentQuestion.points || 10) : 0;
-
-          const newAnswers = { ...(u.answers || {}) };
-          if (!newAnswers[triviaId]) {
-            newAnswers[triviaId] = {};
-          }
-          newAnswers[triviaId][questionId] = isCorrect;
-          
-          const updatedUser = {
-            ...u,
-            score: u.score + scoreGained,
-            answers: newAnswers,
-          };
-
-          // Immediately update player state
-          _setPlayer(p => {
-              if (!p || p.username !== username) return p;
-              return {
-                  ...p,
-                  score: updatedUser.score,
-                  answers: updatedUser.answers,
-              };
-          });
-
-          return updatedUser;
+        // Do not update if trivia is already completed
+        if (user && user.completedTrivias?.includes(triviaId)) {
+            return prevUsers;
         }
-        return u;
-      })
-    );
+
+        return prevUsers.map(u => {
+            if (u.username === username) {
+            const activeTrivia = trivias.find(t => t.id === triviaId);
+            const currentQuestion = activeTrivia?.questions.find(q => q.id === questionId);
+            if (!currentQuestion) return u;
+
+            const isCorrect = currentQuestion.correctAnswer === answer;
+            const scoreGained = isCorrect ? (currentQuestion.points || 10) : 0;
+
+            const newAnswers = { ...(u.answers || {}) };
+            if (!newAnswers[triviaId]) {
+                newAnswers[triviaId] = {};
+            }
+            newAnswers[triviaId][questionId] = isCorrect;
+            
+            const updatedUser = {
+                ...u,
+                score: u.score + scoreGained,
+                answers: newAnswers,
+            };
+
+            // Immediately update player state
+            _setPlayer(p => {
+                if (!p || p.username !== username) return p;
+                return {
+                    ...p,
+                    score: updatedUser.score,
+                    answers: updatedUser.answers,
+                };
+            });
+
+            return updatedUser;
+            }
+            return u;
+        })
+    });
   }, [trivias]);
 
   const finalizeTrivia = useCallback((username: string, triviaId: string) => {
