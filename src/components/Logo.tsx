@@ -12,8 +12,8 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
     >
       <text
         x="50"
-        y="65"
-        fontSize="35"
+        y="70"
+        fontSize="45"
         fontWeight="bold"
         textAnchor="middle"
         fill="currentColor"
@@ -54,6 +54,7 @@ export function EdsaCoinIcon(props: SVGProps<SVGSVGElement>) {
 }
     
     
+
 
 
 
