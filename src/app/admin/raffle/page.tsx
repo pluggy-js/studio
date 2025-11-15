@@ -112,7 +112,7 @@ export default function AdminRafflePage() {
   const { users, raffleEnabled, setRaffleEnabled } = useGame();
 
   const activeUsers = useMemo(() => {
-    return users.filter(user => user.role === 'user' && user.lastLogin !== null);
+    return users.filter(user => user.role === 'user' && user.lastLogin !== null && user.userType === 'empleado');
   }, [users]);
 
   const activeUsersCount = activeUsers.length;
@@ -186,7 +186,7 @@ export default function AdminRafflePage() {
         <CardHeader>
           <CardTitle>Participantes del Sorteo</CardTitle>
           <CardDescription>
-            Se han generado {activeUsersCount} casilleros, uno por cada usuario activo.
+            Se han generado {activeUsersCount} casilleros, uno por cada empleado activo. Los invitados no participan.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -195,7 +195,7 @@ export default function AdminRafflePage() {
             </div>
             {activeUsersCount === 0 && (
                 <p className="text-center text-muted-foreground py-8">
-                    No hay usuarios activos para mostrar en el sorteo.
+                    No hay empleados activos para mostrar en el sorteo.
                 </p>
             )}
         </CardContent>

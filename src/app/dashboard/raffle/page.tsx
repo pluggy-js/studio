@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PartyPopper, Ticket } from 'lucide-react';
+import { PartyPopper, Ticket, UserX } from 'lucide-react';
 import { useState, useMemo } from 'react';
 
 
@@ -18,8 +18,13 @@ export default function RafflePage() {
   const { raffleEnabled, users, player, selectRaffleNumber } = useGame();
   const [selectedNumber, setSelectedNumber] = useState<number | null>(null);
 
+  const currentUser = useMemo(() => {
+    if (!player) return null;
+    return users.find(u => u.username === player.username);
+  }, [player, users]);
+
   const activeUsersCount = useMemo(() => {
-    return users.filter(user => user.role === 'user' && user.lastLogin !== null).length;
+    return users.filter(user => user.role === 'user' && user.lastLogin !== null && user.userType === 'empleado').length;
   }, [users]);
   
   const takenNumbers = useMemo(() => {
@@ -60,6 +65,25 @@ export default function RafflePage() {
         )
     });
   }, [activeUsersCount, takenNumbers, selectedNumber]);
+
+  if (currentUser?.userType === 'invitado') {
+    return (
+      <div>
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold font-headline">Sorteo Especial</h1>
+        </div>
+        <Card className="text-center">
+          <CardHeader>
+            <UserX className="mx-auto h-16 w-16 text-muted-foreground" />
+            <CardTitle className="text-2xl mt-4">Sorteo Exclusivo para Empleados</CardTitle>
+            <CardDescription>
+              Como invitado, no puedes participar en el sorteo. ¡Pero puedes seguir disfrutando de las trivias y los premios!
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
   
   if (isPlayerNumberValid) {
     return (
@@ -116,7 +140,7 @@ export default function RafflePage() {
                 </div>
                  {activeUsersCount === 0 && (
                     <p className="text-center text-muted-foreground py-8">
-                        No hay usuarios activos para mostrar en el sorteo.
+                        No hay empleados activos para mostrar en el sorteo.
                     </p>
                 )}
             </CardContent>
