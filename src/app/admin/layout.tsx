@@ -107,15 +107,30 @@ export default function AdminLayout({
         <SidebarContent />
       </aside>
       <div className="flex flex-1 flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
+            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                <SheetTrigger asChild>
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        className="shrink-0 sm:hidden"
+                    >
+                        <PanelLeft className="h-5 w-5" />
+                        <span className="sr-only">Toggle navigation menu</span>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="flex flex-col p-0">
+                    <SidebarContent onLinkClick={() => setIsSheetOpen(false)} />
+                </SheetContent>
+            </Sheet>
             
             <div className="ml-auto flex items-center gap-4">
               <p className="text-sm text-muted-foreground hidden sm:block">Panel de Administrador</p>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="ghost" size="sm" className="flex items-center">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span className="hidden sm:inline">Cerrar Sesión</span>
+                  <Button variant="ghost" size="icon" className="flex items-center">
+                    <LogOut className="h-4 w-4" />
+                    <span className="sr-only sm:hidden">Cerrar Sesión</span>
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
