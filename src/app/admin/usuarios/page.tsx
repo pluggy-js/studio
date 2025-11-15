@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -162,6 +162,11 @@ export default function UsersPage() {
   const [actionToConfirm, setActionToConfirm] = useState<{ type: 'delete' | 'reset', username: string } | null>(null);
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
   const [historyUser, setHistoryUser] = useState<User | null>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
 
   const form = useForm<NewUserFormValues>({
@@ -243,7 +248,8 @@ export default function UsersPage() {
   }, [users, searchTerm, sortConfig]);
   
   const activeUsersCount = useMemo(() => users.filter(user => user.role === 'user' && user.lastLogin !== null).length, [users]);
-  const totalUsersCount = users.filter(user => user.role === 'user').length;
+  const totalUsersCount = useMemo(() => users.filter(user => user.role === 'user').length, [users]);
+
 
   const handleExportUsers = () => {
     const userList = users.filter(user => user.role === 'user');
@@ -384,7 +390,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
                             Exportar tabla como .txt
                         </Button>
                         <span className="text-sm text-muted-foreground font-medium text-center md:text-right">
-                            {activeUsersCount} / {totalUsersCount} activos
+                          {isClient ? `${activeUsersCount} / ${totalUsersCount} activos` : '...'}
                         </span>
                     </div>
                 </div>
