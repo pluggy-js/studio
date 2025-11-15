@@ -98,7 +98,7 @@ const PointsManager = ({
   };
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-2">
       <Input
         type="number"
         value={amount}
@@ -107,26 +107,28 @@ const PointsManager = ({
         placeholder={placeholder}
         min="1"
       />
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className="h-9 w-9"
-        onClick={() => handleUpdate('add')}
-        disabled={!amount}
-        >
-        <PlusCircle className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className="h-9 w-9"
-        onClick={() => handleUpdate('subtract')}
-        disabled={!amount}
-        >
-        <MinusCircle className="h-4 w-4" />
-      </Button>
+      <div className="flex flex-col gap-1">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="h-8 w-8"
+          onClick={() => handleUpdate('add')}
+          disabled={!amount}
+          >
+          <PlusCircle className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="h-8 w-8"
+          onClick={() => handleUpdate('subtract')}
+          disabled={!amount}
+          >
+          <MinusCircle className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
   );
 };
@@ -608,4 +610,5 @@ Puntos del Pelado: ${user.peladoScore || 0}
     
     
     
+
 
