@@ -6,7 +6,7 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 100 100"
-      className="h-12 w-12 text-primary"
+      className="h-16 w-16 text-primary"
       fill="currentColor"
       {...props}
     >
@@ -54,6 +54,7 @@ export function EdsaCoinIcon(props: SVGProps<SVGSVGElement>) {
 }
     
     
+
 
 
 
