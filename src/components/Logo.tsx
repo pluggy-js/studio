@@ -77,24 +77,7 @@ export function ConfettiIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+    
+    
+    
 
-export function RaffleTicketIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      {...props}
-    >
-      <path d="M15.25 3.75a2.25 2.25 0 0 1 2.25 2.25v12a2.25 2.25 0 0 1-2.25 2.25H8.75a2.25 2.25 0 0 1-2.25-2.25v-12a2.25 2.25 0 0 1 2.25-2.25h6.5Zm0 1.5H8.75a.75.75 0 0 0-.75.75v12c0 .414.336.75.75.75h6.5a.75.75 0 0 0 .75-.75v-12a.75.75 0 0 0-.75-.75Z" />
-      <path d="M12 12.75a.75.75 0 0 0 0-1.5h-3a.75.75 0 0 0 0 1.5h3Z" />
-      <path d="M11.25 1.75a.75.75 0 0 0-1.5 0v3a.75.75 0 0 0 1.5 0v-3Zm2.25.75a.75.75 0 0 1 1.5 0v3a.75.75 0 0 1-1.5 0v-3Z" transform="rotate(90 12 4.25)" />
-      <path d="M12 9.25a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm0-1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
-      <path d="M10.75 14.25a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1-.75-.75Zm-2.25 3a.75.75 0 0 1 .75-.75h6a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75Z" />
-    </svg>
-  );
-}
-
-    
-    
-    

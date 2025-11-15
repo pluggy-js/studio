@@ -1,11 +1,11 @@
 
 'use client';
 
-import { Logo, RaffleTicketIcon } from '@/components/Logo';
+import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { LayoutDashboard, Users, LogOut, Gamepad2, Gift, PanelLeft } from 'lucide-react';
+import { LayoutDashboard, Users, LogOut, Gamepad2, Gift, PanelLeft, Ticket } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useState } from 'react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -58,7 +58,7 @@ const SidebarContent = ({ onLinkClick }: { onLinkClick?: () => void }) => {
           <span>Premios</span>
         </NavLink>
         <NavLink href="/admin/raffle" onClick={onLinkClick}>
-          <RaffleTicketIcon className="mr-2 h-4 w-4" />
+          <Ticket className="mr-2 h-4 w-4" />
           <span>Sorteo</span>
         </NavLink>
       </nav>

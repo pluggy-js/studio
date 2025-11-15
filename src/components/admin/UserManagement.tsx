@@ -46,8 +46,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History } from "lucide-react";
-import { RaffleTicketIcon } from '@/components/Logo';
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History, Ticket } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -123,29 +122,6 @@ const PointsManager = ({
             >
             <MinusCircle className="mr-2 h-4 w-4" /> Quitar
           </Button>
-      </div>
-      {/* Desktop buttons */}
-      <div className="hidden md:flex flex-col gap-1">
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="h-4 w-6"
-          onClick={() => handleUpdate('add')}
-          disabled={!amount}
-        >
-          <PlusCircle className="h-3 w-3" />
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="h-4 w-6"
-          onClick={() => handleUpdate('subtract')}
-          disabled={!amount}
-        >
-          <MinusCircle className="h-3 w-3" />
-        </Button>
       </div>
     </div>
   );
@@ -404,7 +380,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                 <div className="space-y-3 text-sm">
                                     <div className="flex justify-between">
                                         <span className="text-muted-foreground">Nº Sorteo:</span>
-                                        <span className="font-medium flex items-center gap-1"><RaffleTicketIcon className="h-4 w-4 text-green-600"/>{user.raffleNumber || '-'}</span>
+                                        <span className="font-medium flex items-center gap-1"><Ticket className="h-4 w-4 text-green-600"/>{user.raffleNumber || '-'}</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <span className="text-muted-foreground">Total EDSACoins:</span>
@@ -463,7 +439,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-semibold">
-                                                <RaffleTicketIcon className="h-4 w-4 text-green-600"/>
+                                                <Ticket className="h-4 w-4 text-green-600"/>
                                                 {user.raffleNumber || '-'}
                                             </div>
                                         </TableCell>
