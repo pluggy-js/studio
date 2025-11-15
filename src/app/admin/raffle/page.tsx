@@ -127,6 +127,28 @@ export default function AdminRafflePage() {
     return selections;
   }, [users]);
 
+  const raffleGrid = useMemo(() => {
+    return Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
+        const userName = raffleSelections.get(num);
+        return (
+          <div
+              key={num}
+              className={cn(
+                "flex flex-col items-center justify-center aspect-square border rounded-lg bg-secondary/50 p-2 text-center",
+                userName && "border-green-500 border-2"
+              )}
+          >
+              <span className="text-lg font-bold">{num}</span>
+              {userName ? (
+                  <span className="text-xs font-semibold text-primary truncate">{userName}</span>
+              ) : (
+                  <User className="h-4 w-4 text-muted-foreground"/>
+              )}
+          </div>
+        );
+    });
+  }, [activeUsersCount, raffleSelections]);
+
 
   return (
     <div className="grid gap-8">
@@ -169,25 +191,7 @@ export default function AdminRafflePage() {
         </CardHeader>
         <CardContent>
             <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-4">
-                {Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
-                    const userName = raffleSelections.get(num);
-                    return (
-                      <div
-                          key={num}
-                          className={cn(
-                            "flex flex-col items-center justify-center aspect-square border rounded-lg bg-secondary/50 p-2 text-center",
-                            userName && "border-green-500 border-2"
-                          )}
-                      >
-                          <span className="text-lg font-bold">{num}</span>
-                          {userName ? (
-                              <span className="text-xs font-semibold text-primary truncate">{userName}</span>
-                          ) : (
-                              <User className="h-4 w-4 text-muted-foreground"/>
-                          )}
-                      </div>
-                    );
-                })}
+                {raffleGrid}
             </div>
             {activeUsersCount === 0 && (
                 <p className="text-center text-muted-foreground py-8">

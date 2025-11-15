@@ -42,6 +42,24 @@ export default function RafflePage() {
   }
 
   const isPlayerNumberValid = player?.raffleNumber && player.raffleNumber <= activeUsersCount;
+
+  const raffleGrid = useMemo(() => {
+    return Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
+        const isTaken = takenNumbers.includes(num);
+        const isSelected = selectedNumber === num;
+        return (
+            <Button
+                key={num}
+                variant={isSelected ? 'default' : isTaken ? 'secondary' : 'outline'}
+                disabled={isTaken}
+                onClick={() => handleSelectNumber(num)}
+                className="aspect-square h-auto w-auto text-base"
+            >
+                {num}
+            </Button>
+        )
+    });
+  }, [activeUsersCount, takenNumbers, selectedNumber]);
   
   if (isPlayerNumberValid) {
     return (
@@ -94,21 +112,7 @@ export default function RafflePage() {
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-10 lg:grid-cols-10 gap-2">
-                    {Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
-                        const isTaken = takenNumbers.includes(num);
-                        const isSelected = selectedNumber === num;
-                        return (
-                            <Button
-                                key={num}
-                                variant={isSelected ? 'default' : isTaken ? 'secondary' : 'outline'}
-                                disabled={isTaken}
-                                onClick={() => handleSelectNumber(num)}
-                                className="aspect-square h-auto w-auto text-base"
-                            >
-                                {num}
-                            </Button>
-                        )
-                    })}
+                    {raffleGrid}
                 </div>
                  {activeUsersCount === 0 && (
                     <p className="text-center text-muted-foreground py-8">
