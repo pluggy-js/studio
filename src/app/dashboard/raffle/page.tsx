@@ -46,10 +46,10 @@ export default function RafflePage() {
     }
   }
 
-  const isPlayerNumberValid = player?.raffleNumber && player.raffleNumber <= activeUsersCount;
+  const isPlayerNumberValid = player?.raffleNumber && player.raffleNumber >= 100 && player.raffleNumber < 100 + activeUsersCount;
 
   const raffleGrid = useMemo(() => {
-    return Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
+    return Array.from({ length: activeUsersCount }, (_, i) => 100 + i).map(num => {
         const isTaken = takenNumbers.includes(num);
         const isSelected = selectedNumber === num;
         return (
@@ -69,7 +69,7 @@ export default function RafflePage() {
   if (currentUser?.userType === 'invitado') {
     return (
       <div>
-        <div className="mb-6 sm:pt-6">
+        <div className="mb-8 sm:pt-6">
           <h1 className="text-3xl font-bold font-headline">Sorteo Especial</h1>
         </div>
         <Card className="text-center">
@@ -88,7 +88,7 @@ export default function RafflePage() {
   if (isPlayerNumberValid) {
     return (
        <div>
-        <div className="mb-6 sm:pt-6">
+        <div className="mb-8 sm:pt-6">
             <h1 className="text-3xl font-bold font-headline">Sorteo Especial</h1>
         </div>
         <Card className="text-center">
@@ -101,7 +101,7 @@ export default function RafflePage() {
             </CardHeader>
             <CardContent>
                 <Ticket className="h-12 w-12 mx-auto text-primary" />
-                <p className="text-6xl font-bold text-primary mt-2">#{String(player.raffleNumber).padStart(3, '0')}</p>
+                <p className="text-6xl font-bold text-primary mt-2">#{player.raffleNumber}</p>
             </CardContent>
         </Card>
       </div>
@@ -110,7 +110,7 @@ export default function RafflePage() {
 
   return (
     <div>
-      <div className="mb-6 sm:pt-6">
+      <div className="mb-8 sm:pt-6">
         <h1 className="text-3xl font-bold font-headline">Sorteo Especial</h1>
         <p className="text-muted-foreground mt-2">
           Elige tu número de la suerte para participar en el sorteo final.
