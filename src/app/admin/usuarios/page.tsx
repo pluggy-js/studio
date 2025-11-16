@@ -102,7 +102,7 @@ const PointsManager = ({
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-col items-center gap-2">
       <Input
         type="number"
         value={amount}
@@ -111,7 +111,7 @@ const PointsManager = ({
         placeholder={placeholder}
         min="1"
       />
-      <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-1">
         <Button
           type="button"
           variant="outline"
