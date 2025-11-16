@@ -56,7 +56,7 @@ export default function DashboardGamesPage() {
     <div>
         <div className="mb-6">
             <h1 className="text-3xl font-bold font-headline">Juegos Activos</h1>
-            <p className="text-muted-foreground">¡Demuestra lo que sabes y gana EDSACoins!</p>
+            <p className="text-muted-foreground mt-2">¡Demuestra lo que sabes y gana EDSACoins!</p>
         </div>
 
         {triviasToDisplay.length > 0 ? (
