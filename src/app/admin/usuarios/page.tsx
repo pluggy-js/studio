@@ -154,6 +154,16 @@ const ManagePeladoCoinsForm = ({ username }: { username: string }) => {
     return <PointsManager onUpdate={handleUpdate} placeholder="Pelado" />;
 };
 
+const ManageRaffleCoinsForm = ({ username }: { username: string }) => {
+    const { updateUserRaffleScore } = useGame();
+
+    const handleUpdate = (value: number, operation: 'add' | 'subtract') => {
+        updateUserRaffleScore(username, operation === 'add' ? value : -value);
+    };
+
+    return <PointsManager onUpdate={handleUpdate} placeholder="Sorteo" />;
+};
+
 
 export default function UsersPage() {
   const { users, addUser, deleteUser, resetUserPassword } = useGame();
@@ -264,6 +274,7 @@ Total EDSACoins: ${user.score}
 Nº Sorteo: ${user.raffleNumber || 'N/A'}
 Puntos por Antigüedad: ${user.seniorityScore || 0}
 Puntos del Pelado: ${user.peladoScore || 0}
+Puntos del Sorteo: ${user.raffleScore || 0}
 Última Sesión: ${formatLastLogin(user.lastLogin)}
 ---------------------------------
         `.trim();
@@ -453,6 +464,10 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                         <span className="font-medium flex items-center gap-1"><Crown className="h-4 w-4 text-purple-500"/>{user.peladoScore || 0}</span>
                                     </div>
                                     <div className="flex justify-between">
+                                        <span className="text-muted-foreground">Puntos del Sorteo:</span>
+                                        <span className="font-medium flex items-center gap-1"><Ticket className="h-4 w-4 text-cyan-500"/>{user.raffleScore || 0}</span>
+                                    </div>
+                                    <div className="flex justify-between">
                                         <span className="text-muted-foreground">Última Sesión:</span>
                                         <span className="font-medium">{formatLastLogin(user.lastLogin)}</span>
                                     </div>
@@ -463,6 +478,10 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                     <div className="flex flex-col items-start gap-2 pt-2">
                                         <span className="text-muted-foreground font-semibold">Puntos del Pelado:</span>
                                         <ManagePeladoCoinsForm username={user.username} />
+                                    </div>
+                                    <div className="flex flex-col items-start gap-2 pt-2">
+                                        <span className="text-muted-foreground font-semibold">Puntos del Sorteo:</span>
+                                        <ManageRaffleCoinsForm username={user.username} />
                                     </div>
                                 </div>
                             </Card>
@@ -484,9 +503,11 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                 <SortableHeader sortKey="score">Total EDSACoins</SortableHeader>
                                 <SortableHeader sortKey="seniorityScore">Antigüedad</SortableHeader>
                                 <SortableHeader sortKey="peladoScore">Puntos del Pelado</SortableHeader>
+                                <SortableHeader sortKey="raffleScore">Puntos del Sorteo</SortableHeader>
                                 <TableHead>Última Sesión</TableHead>
                                 <TableHead className="w-[180px]">Puntos de Trivia</TableHead>
                                 <TableHead className="w-[180px]">Puntos del Pelado</TableHead>
+                                <TableHead className="w-[180px]">Puntos del Sorteo</TableHead>
                                 <TableHead className="text-right">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -522,12 +543,21 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                                 {user.peladoScore || 0}
                                             </div>
                                         </TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1 font-semibold text-muted-foreground">
+                                                <Ticket className="h-4 w-4 text-cyan-500" />
+                                                {user.raffleScore || 0}
+                                            </div>
+                                        </TableCell>
                                         <TableCell>{formatLastLogin(user.lastLogin)}</TableCell>
                                         <TableCell>
                                             <ManageTriviaCoinsForm username={user.username} />
                                         </TableCell>
                                         <TableCell>
                                             <ManagePeladoCoinsForm username={user.username} />
+                                        </TableCell>
+                                        <TableCell>
+                                            <ManageRaffleCoinsForm username={user.username} />
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <DropdownMenu>
@@ -559,7 +589,7 @@ Puntos del Pelado: ${user.peladoScore || 0}
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={11} className="h-24 text-center">
+                                    <TableCell colSpan={12} className="h-24 text-center">
                                         No se encontraron usuarios con ese nombre o DNI.
                                     </TableCell>
                                 </TableRow>
@@ -606,9 +636,3 @@ Puntos del Pelado: ${user.peladoScore || 0}
     </div>
   );
 }
-
-    
-    
-    
-
-

@@ -30,6 +30,7 @@ export type User = {
     score: number;
     seniorityScore?: number;
     peladoScore?: number;
+    raffleScore?: number;
     lastLogin: string | null;
     completedTrivias?: string[];
     answers?: UserAnswers;
@@ -54,5 +55,3 @@ export type Prize = {
     'data-ai-hint'?: string;
     type?: string;
 }
-
-    
