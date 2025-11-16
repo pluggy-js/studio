@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
@@ -577,17 +578,17 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                 </Collapsible>
 
                                 <Separator className="my-3" />
-                                <div className="space-y-4">
-                                     <div className="flex flex-col items-start gap-2">
-                                        <span className="text-muted-foreground font-semibold">Puntos de Trivia:</span>
+                                <div className="grid grid-cols-3 gap-2 text-center">
+                                     <div className="flex flex-col items-center gap-2">
+                                        <span className="text-muted-foreground font-semibold text-xs">Trivia</span>
                                         <ManageTriviaCoinsForm username={user.username} />
                                     </div>
-                                    <div className="flex flex-col items-start gap-2">
-                                        <span className="text-muted-foreground font-semibold">Puntos del Pelado:</span>
+                                    <div className="flex flex-col items-center gap-2">
+                                        <span className="text-muted-foreground font-semibold text-xs">Pelado</span>
                                         <ManagePeladoCoinsForm username={user.username} />
                                     </div>
-                                    <div className="flex flex-col items-start gap-2">
-                                        <span className="text-muted-foreground font-semibold">Puntos del Sorteo:</span>
+                                    <div className="flex flex-col items-center gap-2">
+                                        <span className="text-muted-foreground font-semibold text-xs">Sorteo</span>
                                         <ManageRaffleCoinsForm username={user.username} />
                                     </div>
                                 </div>
@@ -775,3 +776,5 @@ Puntos del Sorteo: ${user.raffleScore || 0}
     </div>
   );
 }
+
+    
