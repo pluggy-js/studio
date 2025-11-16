@@ -61,7 +61,7 @@ export default function DashboardHomePage() {
 
   return (
     <div className="grid gap-6">
-      <div className="bg-card/80 border border-border p-4 sm:p-6 rounded-2xl neon-shadow">
+      <div className="bg-card/80 border border-border p-4 sm:p-6 rounded-2xl neon-shadow mt-6">
           <div className="flex justify-between items-center gap-4">
               <div>
                 <h1 className="text-xl sm:text-2xl font-bold">¡HOLA,</h1>
