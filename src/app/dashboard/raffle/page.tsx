@@ -112,7 +112,7 @@ export default function RafflePage() {
     <div>
       <div className="mb-6">
         <h1 className="text-3xl font-bold font-headline">Sorteo Especial</h1>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground mt-2">
           Elige tu número de la suerte para participar en el sorteo final.
         </p>
       </div>
@@ -121,8 +121,8 @@ export default function RafflePage() {
         <Card>
           <CardHeader>
             <CardTitle>¡Atentos!</CardTitle>
-            <CardDescription>
-                El sorteo aún no se ha abierto, pero pronto vendrán grandes premios.
+            <CardDescription className="mt-2">
+                Aún no se ha abierto la posibilidad de elegir tu número de la suerte, pero pronto participarás por grandes premios.
             </CardDescription>
           </CardHeader>
         </Card>
