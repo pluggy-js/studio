@@ -29,13 +29,15 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 import { useGame } from "@/context/GameContext";
-import { Edit, FilePlus, Trash2, AlertTriangle, Gift, Coins } from "lucide-react";
+import { Edit, FilePlus, Trash2, AlertTriangle, Gift, Coins, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import { PrizeForm } from "@/components/admin/PrizeForm";
 import type { Prize } from "@/lib/types";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 export default function PremiosPage() {
-  const { prizes, setPrizes } = useGame();
+  const { prizes, setPrizes, prizeUrlsEnabled, setPrizeUrlsEnabled } = useGame();
   
   const [editingPrize, setEditingPrize] = useState<Prize | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -96,6 +98,33 @@ export default function PremiosPage() {
               Añadir Premio
             </Button>
           </CardHeader>
+        </Card>
+        
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><ExternalLink /> Control de Enlaces</CardTitle>
+                <CardDescription>
+                    Activa o desactiva la visibilidad del botón "Ver Premio" para todos los usuarios.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="flex items-center space-x-2">
+                    <Switch
+                        id="prize-url-switch"
+                        checked={prizeUrlsEnabled}
+                        onCheckedChange={setPrizeUrlsEnabled}
+                    />
+                    <Label htmlFor="prize-url-switch" className="text-base">
+                        {prizeUrlsEnabled ? 'Enlaces de Premios Visibles' : 'Enlaces de Premios Ocultos'}
+                    </Label>
+                </div>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Catálogo Actual</CardTitle>
+            </CardHeader>
           <CardContent>
             {/* Mobile View */}
             <div className="grid grid-cols-2 gap-4 md:hidden">

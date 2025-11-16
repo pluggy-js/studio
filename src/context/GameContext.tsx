@@ -45,6 +45,7 @@ const ACTIVE_TRIVIAS_STORAGE_KEY = 'edsafest_active_trivias';
 const PLAYER_STORAGE_KEY = 'edsafest_player';
 const RAFFLE_ENABLED_STORAGE_KEY = 'edsafest_raffle_enabled';
 const PRIZES_STORAGE_KEY = 'edsafest_prizes';
+const PRIZE_URLS_ENABLED_STORAGE_KEY = 'edsafest_prize_urls_enabled';
 
 
 interface GameContextType {
@@ -71,6 +72,8 @@ interface GameContextType {
   updateLastLogin: (username: string) => void;
   raffleEnabled: boolean;
   setRaffleEnabled: Dispatch<SetStateAction<boolean>>;
+  prizeUrlsEnabled: boolean;
+  setPrizeUrlsEnabled: Dispatch<SetStateAction<boolean>>;
   finalizeTrivia: (username: string, triviaId: string) => void;
   selectRaffleNumber: (username: string, number: number) => boolean;
   setInitialScore: () => void;
@@ -157,6 +160,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [prizes, setPrizes] = useState<Prize[]>(() => getFromStorage(PRIZES_STORAGE_KEY, initialPrizes));
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [raffleEnabled, setRaffleEnabled] = useState<boolean>(() => getFromStorage(RAFFLE_ENABLED_STORAGE_KEY, false));
+  const [prizeUrlsEnabled, setPrizeUrlsEnabled] = useState<boolean>(() => getFromStorage(PRIZE_URLS_ENABLED_STORAGE_KEY, true));
   const [showPasswordChange, setShowPasswordChange] = useState(false);
 
 
@@ -179,6 +183,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setToStorage(RAFFLE_ENABLED_STORAGE_KEY, raffleEnabled);
   }, [raffleEnabled]);
+
+  useEffect(() => {
+    setToStorage(PRIZE_URLS_ENABLED_STORAGE_KEY, prizeUrlsEnabled);
+  }, [prizeUrlsEnabled]);
 
   useEffect(() => {
     setToStorage(PRIZES_STORAGE_KEY, prizes);
@@ -555,6 +563,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     submitAnswer,
     updateLastLogin,
     raffleEnabled, setRaffleEnabled,
+    prizeUrlsEnabled, setPrizeUrlsEnabled,
     finalizeTrivia,
     selectRaffleNumber,
     setInitialScore,
