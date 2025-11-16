@@ -102,12 +102,12 @@ const PointsManager = ({
   };
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col md:flex-row items-center gap-2">
       <Input
         type="number"
         value={amount}
         onChange={(e) => setAmount(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
-        className="h-9 w-20 text-center"
+        className="h-9 w-20 text-center md:w-24"
         placeholder={placeholder}
         min="1"
       />
@@ -784,5 +784,7 @@ Puntos del Sorteo: ${user.raffleScore || 0}
     </div>
   );
 }
+
+    
 
     
