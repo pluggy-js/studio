@@ -31,7 +31,6 @@ export default function GamePage() {
     return users.find(u => u.username === player.username);
   }, [users, player]);
 
-  // If there's no player, redirect to login
   useEffect(() => {
     if (!player) {
       router.replace('/');
@@ -40,65 +39,35 @@ export default function GamePage() {
   
   useEffect(() => {
     if (currentUser && triviaId && currentUser.completedTrivias?.includes(triviaId)) {
-        // If trivia is already completed, redirect to results page.
         router.replace(`/results?triviaId=${triviaId}`);
     }
   }, [currentUser, triviaId, router]);
 
 
-  const [timeLeft, setTimeLeft] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [isAnswered, setIsAnswered] = useState(false);
-
   const activeTrivia = useMemo(() => trivias.find(t => t.id === triviaId), [trivias, triviaId]);
   const currentQuestion = useMemo(() => activeTrivia?.questions[currentQuestionIndex], [activeTrivia, currentQuestionIndex]);
 
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const [timeLeft, setTimeLeft] = useState(currentQuestion?.timer || 0);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [isAnswered, setIsAnswered] = useState(false);
 
+  // Effect to reset state when the question changes
   useEffect(() => {
-    if (!triviaId || !activeTrivia) {
-      // Redirect if trivia is not found, but only on client side after mount
-      if (typeof window !== 'undefined') {
-        router.push('/dashboard');
-      }
+    if (currentQuestion) {
+      setTimeLeft(currentQuestion.timer);
+      setSelectedAnswer(null);
+      setIsAnswered(false);
     }
-  }, [triviaId, activeTrivia, router]);
+  }, [currentQuestion]);
   
-  const goToNextQuestion = () => {
-    if (activeTrivia && player && triviaId && currentQuestionIndex >= activeTrivia.questions.length - 1) {
-      router.push(`/results?triviaId=${triviaId}`);
-    } else {
-      setCurrentQuestionIndex(prevIndex => prevIndex + 1);
-    }
-  };
-
-  const handleTimeUp = () => {
-    if (isAnswered) return;
-    
-    setIsAnswered(true); // Mark as answered to show feedback
-    if(player && triviaId && currentQuestion) {
-      submitAnswer(player.username, triviaId, currentQuestion.id, null);
-    }
-    setTimeout(goToNextQuestion, 2000); // Wait 2s before next question
-  };
-
+  // Effect for the countdown timer
   useEffect(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
+    if (isAnswered || !currentQuestion) return;
 
-    if (!currentQuestion) return;
-
-    setTimeLeft(currentQuestion.timer);
-    setSelectedAnswer(null);
-    setIsAnswered(false); // Reset answer state for new question
-
-    timerRef.current = setInterval(() => {
+    const timer = setInterval(() => {
       setTimeLeft(prevTime => {
         if (prevTime <= 1) {
-          if (timerRef.current) {
-            clearInterval(timerRef.current);
-          }
+          clearInterval(timer);
           handleTimeUp();
           return 0;
         }
@@ -106,27 +75,45 @@ export default function GamePage() {
       });
     }, 1000);
 
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-    };
+    return () => clearInterval(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentQuestion]);
+  }, [isAnswered, currentQuestion]);
 
+  const goToNextQuestion = () => {
+    if (activeTrivia && currentQuestionIndex >= activeTrivia.questions.length - 1) {
+      router.push(`/results?triviaId=${triviaId}`);
+    } else {
+      setCurrentQuestionIndex(prevIndex => prevIndex + 1);
+    }
+  };
+
+  // Effect to automatically move to the next question after an answer
+  useEffect(() => {
+    if (isAnswered) {
+      const nextQuestionTimer = setTimeout(() => {
+        goToNextQuestion();
+      }, 2000); // 2-second delay
+      return () => clearTimeout(nextQuestionTimer);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAnswered]);
+
+
+  const handleTimeUp = () => {
+    if (isAnswered) return; // Prevent multiple executions
+
+    if(player && triviaId && currentQuestion) {
+      submitAnswer(player.username, triviaId, currentQuestion.id, null);
+    }
+    setIsAnswered(true);
+  };
 
   const handleAnswerClick = (option: string) => {
     if (isAnswered || !player || !triviaId || !currentQuestion) return;
 
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-
-    setIsAnswered(true);
     setSelectedAnswer(option);
     submitAnswer(player.username, triviaId, currentQuestion.id, option); 
-
-    setTimeout(goToNextQuestion, 2000); // Wait 2s before showing next question
+    setIsAnswered(true);
   };
 
   const getButtonVariant = (option: string) => {
@@ -139,7 +126,8 @@ export default function GamePage() {
       return isCorrect ? "default" : "destructive";
     }
     
-    if(selectedAnswer !== currentQuestion.correctAnswer && isCorrect) {
+    // Don't reveal the correct answer if the user chose the wrong one.
+    if (selectedAnswer !== currentQuestion.correctAnswer && isCorrect) {
         return "outline";
     }
 
