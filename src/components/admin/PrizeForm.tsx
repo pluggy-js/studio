@@ -26,6 +26,7 @@ const prizeSchema = z.object({
   description: z.string().min(10, "La descripción debe tener al menos 10 caracteres."),
   cost: z.coerce.number().min(1, "El costo debe ser de al menos 1."),
   src: z.string().min(1, "Debes subir una imagen para el premio."),
+  productUrl: z.string().url("Debe ser una URL válida (ej: https://...).").optional().or(z.literal('')),
 });
 
 type PrizeFormValues = z.infer<typeof prizeSchema>;
@@ -46,6 +47,7 @@ export function PrizeForm({ prize, onSave, onCancel }: PrizeFormProps) {
         description: "",
         cost: 10,
         src: "",
+        productUrl: "",
       };
 
   const form = useForm<PrizeFormValues>({
@@ -63,6 +65,7 @@ export function PrizeForm({ prize, onSave, onCancel }: PrizeFormProps) {
       description: data.description,
       cost: data.cost,
       src: data.src,
+      productUrl: data.productUrl,
       type: 'prize',
     });
   }
@@ -126,6 +129,20 @@ export function PrizeForm({ prize, onSave, onCancel }: PrizeFormProps) {
               <FormLabel>Costo (en EDSACoins)</FormLabel>
               <FormControl>
                 <Input type="number" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="productUrl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>URL del Producto (Opcional)</FormLabel>
+              <FormControl>
+                <Input placeholder="https://ejemplo.com/producto" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

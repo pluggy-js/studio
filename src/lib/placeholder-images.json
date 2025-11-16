@@ -8,6 +8,7 @@
       "alt": "Auriculares Inalámbricos",
       "description": "Experimenta el sonido de alta fidelidad sin cables.",
       "cost": 150,
+      "productUrl": "https://www.example.com/auriculares",
       "data-ai-hint": "wireless headphones"
     },
     {
@@ -17,6 +18,7 @@
       "alt": "Smartwatch",
       "description": "Mantente conectado y monitoriza tu actividad física.",
       "cost": 250,
+      "productUrl": "https://www.example.com/smartwatch",
       "data-ai-hint": "smartwatch"
     },
     {
@@ -26,6 +28,7 @@
       "alt": "Teclado Mecánico",
       "description": "Escritura precisa y satisfactoria para profesionales.",
       "cost": 180,
+      "productUrl": "https://www.example.com/keyboard",
       "data-ai-hint": "mechanical keyboard"
     },
     {
@@ -35,6 +38,7 @@
       "alt": "Tablet 10 pulgadas",
       "description": "Ideal para trabajo, estudio y entretenimiento.",
       "cost": 400,
+      "productUrl": "https://www.example.com/tablet",
       "data-ai-hint": "tablet device"
     },
     {
@@ -44,6 +48,7 @@
         "alt": "Mochila para Laptop",
         "description": "Protege tus dispositivos con estilo y comodidad.",
         "cost": 120,
+        "productUrl": "https://www.example.com/backpack",
         "data-ai-hint": "laptop backpack"
     },
     {
@@ -53,6 +58,7 @@
         "alt": "Power Bank 20000mAh",
         "description": "Nunca te quedes sin batería en tus viajes.",
         "cost": 90,
+        "productUrl": "https://www.example.com/powerbank",
         "data-ai-hint": "power bank"
     }
   ]

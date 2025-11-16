@@ -52,6 +52,7 @@ export type Prize = {
     alt: string;
     description: string;
     cost: number;
+    productUrl?: string;
     'data-ai-hint'?: string;
     type?: string;
 }

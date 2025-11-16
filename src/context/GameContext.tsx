@@ -120,6 +120,18 @@ const getFromStorage = <T>(key: string, fallback: T): T => {
             }));
             return usersWithDefaults as T;
         }
+
+        if (key === PRIZES_STORAGE_KEY) {
+            const parsedPrizes = JSON.parse(item) as Prize[];
+            const prizesWithDefaults = parsedPrizes.map(p => ({
+                ...initialPrizes.find(ip => ip.id === p.id),
+                ...p,
+                productUrl: p.productUrl ?? initialPrizes.find(ip => ip.id === p.id)?.productUrl,
+            }));
+            return prizesWithDefaults as T;
+        }
+
+
         return JSON.parse(item);
     } catch (error) {
         console.warn(`Error reading localStorage key “${key}”:`, error);

@@ -10,8 +10,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import Image from 'next/image';
-import { Coins } from 'lucide-react';
+import { Coins, ExternalLink } from 'lucide-react';
 import { useGame } from '@/context/GameContext';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 
 export default function PremiosPage() {
@@ -19,7 +21,7 @@ export default function PremiosPage() {
 
     return (
         <div>
-            <div className="mb-6">
+            <div className="mb-8">
                 <h1 className="text-3xl font-bold font-headline">Catálogo de Premios</h1>
                 <p className="text-muted-foreground mt-2">Usa tus EDSACoins para canjear increíbles premios.</p>
             </div>
@@ -46,6 +48,16 @@ export default function PremiosPage() {
                             </div>
                           <CardDescription className="text-xs">{prize.description}</CardDescription>
                         </CardContent>
+                         <CardFooter className="flex flex-col items-start gap-2 p-4 pt-0">
+                            {prize.productUrl && (
+                                <Button asChild className="w-full">
+                                    <Link href={prize.productUrl} target="_blank" rel="noopener noreferrer">
+                                        <ExternalLink className="mr-2 h-4 w-4" />
+                                        Ver Premio
+                                    </Link>
+                                </Button>
+                            )}
+                        </CardFooter>
                     </Card>
                 ))}
                  {prizes.length === 0 && (
