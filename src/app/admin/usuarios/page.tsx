@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
@@ -46,7 +47,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History, Ticket, UserCheck, UserX } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History, Ticket, UserCheck, UserX, Lock, Unlock } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -58,6 +59,7 @@ import type { User } from "@/lib/types";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 
 const newUserSchema = z.object({
@@ -70,7 +72,7 @@ const newUserSchema = z.object({
 type NewUserFormValues = z.infer<typeof newUserSchema>;
 
 type SortConfig = {
-  key: keyof import('@/lib/types').User;
+  key: keyof import('@/lib/types').User | 'triviaScore';
   direction: 'asc' | 'desc';
 } | null;
 
@@ -164,9 +166,67 @@ const ManageRaffleCoinsForm = ({ username }: { username: string }) => {
     return <PointsManager onUpdate={handleUpdate} placeholder="Sorteo" />;
 };
 
+const TriviaPointsLimitManager = () => {
+    const { triviaPointsLimit, setTriviaPointsLimit } = useGame();
+    const [limit, setLimit] = useState<string>(triviaPointsLimit === null ? '' : String(triviaPointsLimit));
+    
+    const handleSave = () => {
+        const numLimit = parseInt(limit, 10);
+        if (!isNaN(numLimit) && numLimit >= 0) {
+            setTriviaPointsLimit(numLimit);
+        } else {
+            setTriviaPointsLimit(null);
+            setLimit('');
+        }
+    };
+    
+    const handleRemove = () => {
+        setTriviaPointsLimit(null);
+        setLimit('');
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Lock /> Límite de Puntos de Trivia</CardTitle>
+                <CardDescription>
+                    Establece un máximo de puntos que se pueden ganar en las trivias. Si no se establece un límite, los usuarios pueden ganar puntos indefinidamente.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div className="flex-grow w-full sm:w-auto">
+                        <Label htmlFor="trivia-limit">Límite de Puntos</Label>
+                        <Input 
+                            id="trivia-limit"
+                            type="number"
+                            placeholder="Sin límite"
+                            value={limit}
+                            onChange={(e) => setLimit(e.target.value)}
+                            className="mt-2"
+                        />
+                    </div>
+                    <div className="flex gap-2 self-end">
+                        <Button onClick={handleSave}>Guardar Límite</Button>
+                        <Button onClick={handleRemove} variant="ghost" disabled={triviaPointsLimit === null}>
+                            <Unlock className="mr-2 h-4 w-4"/>
+                            Quitar Límite
+                        </Button>
+                    </div>
+                </div>
+                {triviaPointsLimit !== null && (
+                    <p className="text-sm text-muted-foreground mt-4">
+                        El límite actual es de <span className="font-bold text-primary">{triviaPointsLimit}</span> puntos de trivia.
+                    </p>
+                )}
+            </CardContent>
+        </Card>
+    )
+}
+
 
 export default function UsersPage() {
-  const { users, addUser, deleteUser, resetUserPassword } = useGame();
+  const { users, addUser, deleteUser, resetUserPassword, triviaPointsLimit } = useGame();
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isAlertOpen, setIsAlertOpen] = useState(false);
@@ -225,12 +285,16 @@ export default function UsersPage() {
     setActionToConfirm(null);
   };
 
-  const requestSort = (key: keyof import('@/lib/types').User) => {
+  const requestSort = (key: keyof import('@/lib/types').User | 'triviaScore') => {
     let direction: 'asc' | 'desc' = 'asc';
     if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
       direction = 'desc';
     }
     setSortConfig({ key, direction });
+  };
+  
+  const getTriviaScore = (user: User) => {
+    return user.score - (user.seniorityScore || 0) - (user.peladoScore || 0) - (user.raffleScore || 0);
   };
 
 
@@ -239,8 +303,15 @@ export default function UsersPage() {
 
     if (sortConfig !== null) {
       sortableUsers.sort((a, b) => {
-        const aValue = a[sortConfig.key] ?? '';
-        const bValue = b[sortConfig.key] ?? '';
+        let aValue, bValue;
+
+        if (sortConfig.key === 'triviaScore') {
+            aValue = getTriviaScore(a);
+            bValue = getTriviaScore(b);
+        } else {
+            aValue = a[sortConfig.key as keyof User] ?? '';
+            bValue = b[sortConfig.key as keyof User] ?? '';
+        }
         
         if (aValue < bValue) {
           return sortConfig.direction === 'asc' ? -1 : 1;
@@ -266,12 +337,14 @@ export default function UsersPage() {
     const userList = users.filter(user => user.role === 'user');
 
     const fileContent = userList.map(user => {
+        const triviaScore = getTriviaScore(user);
         return `
 DNI: ${user.legajo}
 Nombre: ${user.username}
 Tipo: ${user.userType === 'empleado' ? 'Empleado' : 'Invitado'}
 Total EDSACoins: ${user.score}
 Nº Sorteo: ${user.raffleNumber || 'N/A'}
+Puntos de Trivia: ${triviaScore}
 Puntos por Antigüedad: ${user.seniorityScore || 0}
 Puntos del Pelado: ${user.peladoScore || 0}
 Puntos del Sorteo: ${user.raffleScore || 0}
@@ -291,7 +364,7 @@ Puntos del Sorteo: ${user.raffleScore || 0}
     URL.revokeObjectURL(url);
   };
 
-  const SortableHeader = ({ sortKey, children }: { sortKey: keyof import('@/lib/types').User, children: React.ReactNode }) => (
+  const SortableHeader = ({ sortKey, children }: { sortKey: keyof import('@/lib/types').User | 'triviaScore', children: React.ReactNode }) => (
     <TableHead>
         <Button variant="ghost" onClick={() => requestSort(sortKey)} className="px-1">
             {children}
@@ -302,6 +375,8 @@ Puntos del Sorteo: ${user.raffleScore || 0}
 
   return (
     <div className="container mx-auto grid gap-8">
+        <TriviaPointsLimitManager />
+        
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><UserPlus/>Crear Nuevo Usuario</CardTitle>
@@ -411,7 +486,10 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                 {/* Mobile View */}
                 <div className="md:hidden space-y-4">
                     {filteredUsers.length > 0 ? (
-                        filteredUsers.map((user) => (
+                        filteredUsers.map((user) => {
+                            const triviaScore = getTriviaScore(user);
+                            const limitReached = triviaPointsLimit !== null && triviaScore >= triviaPointsLimit;
+                            return (
                             <Card key={user.username} className="p-4">
                                 <div className="flex justify-between items-start">
                                     <div>
@@ -456,6 +534,22 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                         <span className="font-medium flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</span>
                                     </div>
                                     <div className="flex justify-between">
+                                        <span className="text-muted-foreground">Puntos de Trivia:</span>
+                                        <span className="font-medium flex items-center gap-1">
+                                            {triviaScore}
+                                            {limitReached && (
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger><Lock className="h-4 w-4 text-destructive"/></TooltipTrigger>
+                                                        <TooltipContent>
+                                                            <p>Límite de puntos de trivia alcanzado.</p>
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
+                                            )}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between">
                                         <span className="text-muted-foreground">Por Antigüedad:</span>
                                         <span className="font-medium flex items-center gap-1"><Medal className="h-4 w-4 text-amber-500"/>{user.seniorityScore || 0}</span>
                                     </div>
@@ -485,7 +579,7 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                     </div>
                                 </div>
                             </Card>
-                        ))
+                        )})
                     ) : (
                          <p className="text-center text-muted-foreground py-8">No se encontraron usuarios.</p>
                     )}
@@ -501,6 +595,7 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                 <SortableHeader sortKey="userType">Tipo</SortableHeader>
                                 <SortableHeader sortKey="raffleNumber">Nº Sorteo</SortableHeader>
                                 <SortableHeader sortKey="score">Total EDSACoins</SortableHeader>
+                                <SortableHeader sortKey="triviaScore">Puntos de Trivia</SortableHeader>
                                 <SortableHeader sortKey="seniorityScore">Antigüedad</SortableHeader>
                                 <SortableHeader sortKey="peladoScore">Puntos del Pelado</SortableHeader>
                                 <SortableHeader sortKey="raffleScore">Puntos del Sorteo</SortableHeader>
@@ -513,7 +608,10 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                         </TableHeader>
                         <TableBody>
                             {filteredUsers.length > 0 ? (
-                                filteredUsers.map((user) => (
+                                filteredUsers.map((user) => {
+                                    const triviaScore = getTriviaScore(user);
+                                    const limitReached = triviaPointsLimit !== null && triviaScore >= triviaPointsLimit;
+                                    return (
                                     <TableRow key={user.username}>
                                         <TableCell className="font-medium">{user.legajo}</TableCell>
                                         <TableCell className="font-medium">{user.username}</TableCell>
@@ -530,6 +628,21 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                         </TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-bold"><Coins className="h-4 w-4 text-primary"/>{user.score}</div>
+                                        </TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1 font-semibold">
+                                                {triviaScore}
+                                                {limitReached && (
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger><Lock className="h-4 w-4 text-destructive"/></TooltipTrigger>
+                                                        <TooltipContent>
+                                                            <p>Límite de puntos de trivia alcanzado.</p>
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
+                                                )}
+                                            </div>
                                         </TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-semibold text-muted-foreground">
@@ -586,10 +699,10 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                             </DropdownMenu>
                                         </TableCell>
                                     </TableRow>
-                                ))
+                                )})
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={12} className="h-24 text-center">
+                                    <TableCell colSpan={14} className="h-24 text-center">
                                         No se encontraron usuarios con ese nombre o DNI.
                                     </TableCell>
                                 </TableRow>
@@ -636,3 +749,5 @@ Puntos del Sorteo: ${user.raffleScore || 0}
     </div>
   );
 }
+
+    

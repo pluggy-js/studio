@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback, useEffect } from 'react';
@@ -46,6 +47,7 @@ const PLAYER_STORAGE_KEY = 'edsafest_player';
 const RAFFLE_ENABLED_STORAGE_KEY = 'edsafest_raffle_enabled';
 const PRIZES_STORAGE_KEY = 'edsafest_prizes';
 const PRIZE_URLS_ENABLED_STORAGE_KEY = 'edsafest_prize_urls_enabled';
+const TRIVIA_POINTS_LIMIT_KEY = 'edsafest_trivia_points_limit';
 
 
 interface GameContextType {
@@ -66,14 +68,14 @@ interface GameContextType {
   setTrivias: Dispatch<SetStateAction<Trivia[]>>;
   prizes: Prize[];
   setPrizes: Dispatch<SetStateAction<Prize[]>>;
-  currentQuestionIndex: number;
-  setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
   submitAnswer: (username: string, triviaId: string, questionId: string, answer: string | null) => void;
   updateLastLogin: (username: string) => void;
   raffleEnabled: boolean;
   setRaffleEnabled: Dispatch<SetStateAction<boolean>>;
   prizeUrlsEnabled: boolean;
   setPrizeUrlsEnabled: Dispatch<SetStateAction<boolean>>;
+  triviaPointsLimit: number | null;
+  setTriviaPointsLimit: Dispatch<SetStateAction<number | null>>;
   finalizeTrivia: (username: string, triviaId: string) => void;
   selectRaffleNumber: (username: string, number: number) => boolean;
   setInitialScore: () => void;
@@ -158,10 +160,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [player, _setPlayer] = useState<Player | null>(() => getFromStorage(PLAYER_STORAGE_KEY, null));
   const [trivias, setTrivias] = useState<Trivia[]>(() => getFromStorage(TRIVIAS_STORAGE_KEY, initialTrivias));
   const [prizes, setPrizes] = useState<Prize[]>(() => getFromStorage(PRIZES_STORAGE_KEY, initialPrizes));
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [raffleEnabled, setRaffleEnabled] = useState<boolean>(() => getFromStorage(RAFFLE_ENABLED_STORAGE_KEY, false));
   const [prizeUrlsEnabled, setPrizeUrlsEnabled] = useState<boolean>(() => getFromStorage(PRIZE_URLS_ENABLED_STORAGE_KEY, true));
   const [showPasswordChange, setShowPasswordChange] = useState(false);
+  const [triviaPointsLimit, setTriviaPointsLimit] = useState<number | null>(() => getFromStorage(TRIVIA_POINTS_LIMIT_KEY, null));
 
 
   useEffect(() => {
@@ -191,6 +193,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setToStorage(PRIZES_STORAGE_KEY, prizes);
   }, [prizes]);
+  
+  useEffect(() => {
+    setToStorage(TRIVIA_POINTS_LIMIT_KEY, triviaPointsLimit);
+  }, [triviaPointsLimit]);
 
   // Effect to check password on initial load/refresh
   useEffect(() => {
@@ -441,48 +447,54 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setUsers(prevUsers => {
         const user = prevUsers.find(u => u.username === username);
 
-        // Do not update if trivia is already completed
-        if (user && user.completedTrivias?.includes(triviaId)) {
+        if (!user || user.completedTrivias?.includes(triviaId)) {
             return prevUsers;
         }
 
         return prevUsers.map(u => {
             if (u.username === username) {
-            const activeTrivia = trivias.find(t => t.id === triviaId);
-            const currentQuestion = activeTrivia?.questions.find(q => q.id === questionId);
-            if (!currentQuestion) return u;
+                const activeTrivia = trivias.find(t => t.id === triviaId);
+                const currentQuestion = activeTrivia?.questions.find(q => q.id === questionId);
+                if (!currentQuestion) return u;
 
-            const isCorrect = currentQuestion.correctAnswer === answer;
-            const scoreGained = isCorrect ? (currentQuestion.points || 10) : 0;
+                const isCorrect = currentQuestion.correctAnswer === answer;
+                let scoreGained = 0;
 
-            const newAnswers = { ...(u.answers || {}) };
-            if (!newAnswers[triviaId]) {
-                newAnswers[triviaId] = {};
-            }
-            newAnswers[triviaId][questionId] = isCorrect;
-            
-            const updatedUser = {
-                ...u,
-                score: u.score + scoreGained,
-                answers: newAnswers,
-            };
+                if (isCorrect) {
+                    const currentTriviaPoints = u.score - (u.seniorityScore || 0) - (u.peladoScore || 0) - (u.raffleScore || 0);
+                    if (triviaPointsLimit === null || currentTriviaPoints < triviaPointsLimit) {
+                         scoreGained = currentQuestion.points || 10;
+                    }
+                }
 
-            // Immediately update player state
-            _setPlayer(p => {
-                if (!p || p.username !== username) return p;
-                return {
-                    ...p,
-                    score: updatedUser.score,
-                    answers: updatedUser.answers,
+                const newAnswers = { ...(u.answers || {}) };
+                if (!newAnswers[triviaId]) {
+                    newAnswers[triviaId] = {};
+                }
+                newAnswers[triviaId][questionId] = isCorrect;
+                
+                const updatedUser = {
+                    ...u,
+                    score: u.score + scoreGained,
+                    answers: newAnswers,
                 };
-            });
 
-            return updatedUser;
+                _setPlayer(p => {
+                    if (!p || p.username !== username) return p;
+                    return {
+                        ...p,
+                        score: updatedUser.score,
+                        answers: updatedUser.answers,
+                    };
+                });
+
+                return updatedUser;
             }
             return u;
-        })
+        });
     });
-  }, [trivias]);
+}, [trivias, triviaPointsLimit]);
+
 
   const finalizeTrivia = useCallback((username: string, triviaId: string) => {
     let updatedUser: User | null = null;
@@ -559,11 +571,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     player, setPlayer,
     trivias, setTrivias,
     prizes, setPrizes,
-    currentQuestionIndex, setCurrentQuestionIndex,
     submitAnswer,
     updateLastLogin,
     raffleEnabled, setRaffleEnabled,
     prizeUrlsEnabled, setPrizeUrlsEnabled,
+    triviaPointsLimit, setTriviaPointsLimit,
     finalizeTrivia,
     selectRaffleNumber,
     setInitialScore,
@@ -589,3 +601,5 @@ export function useGame() {
   }
   return context;
 }
+
+    
