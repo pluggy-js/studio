@@ -21,12 +21,12 @@ export default function UserSettingsPage() {
 
     return (
         <div>
-            <div className="mb-6">
+            <div className="mb-6 sm:pt-6">
                 <h1 className="text-3xl font-bold font-headline flex items-center gap-3">
                     <Settings/>
                     Preferencias
                 </h1>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground mt-2">
                     Gestiona la configuración de tu cuenta.
                 </p>
             </div>

@@ -21,7 +21,7 @@ export default function PremiosPage() {
 
     return (
         <div>
-            <div className="mb-8">
+            <div className="mb-8 sm:pt-6">
                 <h1 className="text-3xl font-bold font-headline">Catálogo de Premios</h1>
                 <p className="text-muted-foreground mt-2">Usa tus EDSACoins para canjear increíbles premios.</p>
             </div>

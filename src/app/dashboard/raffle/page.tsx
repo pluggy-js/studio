@@ -69,7 +69,7 @@ export default function RafflePage() {
   if (currentUser?.userType === 'invitado') {
     return (
       <div>
-        <div className="mb-6">
+        <div className="mb-6 sm:pt-6">
           <h1 className="text-3xl font-bold font-headline">Sorteo Especial</h1>
         </div>
         <Card className="text-center">
@@ -88,7 +88,7 @@ export default function RafflePage() {
   if (isPlayerNumberValid) {
     return (
        <div>
-        <div className="mb-6">
+        <div className="mb-6 sm:pt-6">
             <h1 className="text-3xl font-bold font-headline">Sorteo Especial</h1>
         </div>
         <Card className="text-center">
@@ -110,7 +110,7 @@ export default function RafflePage() {
 
   return (
     <div>
-      <div className="mb-6">
+      <div className="mb-6 sm:pt-6">
         <h1 className="text-3xl font-bold font-headline">Sorteo Especial</h1>
         <p className="text-muted-foreground mt-2">
           Elige tu número de la suerte para participar en el sorteo final.
