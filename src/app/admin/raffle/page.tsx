@@ -134,13 +134,13 @@ export default function AdminRafflePage() {
           <div
               key={num}
               className={cn(
-                "flex flex-col items-center justify-center aspect-square border rounded-lg bg-secondary/50 p-2 text-center",
+                "flex flex-col items-center justify-center border rounded-lg bg-secondary/50 p-2 text-center",
                 userName && "border-green-500 border-2"
               )}
           >
               <span className="text-lg font-bold">{num}</span>
               {userName ? (
-                  <span className="text-xs font-semibold text-primary truncate">{userName}</span>
+                  <span className="text-xs font-semibold text-primary break-words">{userName}</span>
               ) : (
                   <User className="h-4 w-4 text-muted-foreground"/>
               )}
