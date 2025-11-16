@@ -226,7 +226,7 @@ const TriviaPointsLimitManager = () => {
 
 
 export default function UsersPage() {
-  const { users, addUser, deleteUser, resetUserPassword, triviaPointsLimit } = useGame();
+  const { users, addUser, deleteUser, resetUserPassword, triviaPointsLimit, updateUserScore, updateUserPeladoScore, updateUserRaffleScore } = useGame();
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isAlertOpen, setIsAlertOpen] = useState(false);
@@ -375,8 +375,6 @@ Puntos del Sorteo: ${user.raffleScore || 0}
 
   return (
     <div className="container mx-auto grid gap-8">
-        <TriviaPointsLimitManager />
-        
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><UserPlus/>Crear Nuevo Usuario</CardTitle>
@@ -447,6 +445,8 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                 </Form>
             </CardContent>
         </Card>
+        
+        <TriviaPointsLimitManager />
         
         <Card>
             <CardHeader>
@@ -749,5 +749,3 @@ Puntos del Sorteo: ${user.raffleScore || 0}
     </div>
   );
 }
-
-    
