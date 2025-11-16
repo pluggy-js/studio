@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
@@ -45,9 +44,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuGroup,
 } from "@/components/ui/dropdown-menu";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History, Ticket, UserCheck, UserX, Lock, Unlock } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History, Ticket, UserCheck, UserX, Lock, Unlock, MoreVertical, ChevronsUpDown } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -60,6 +60,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 
 const newUserSchema = z.object({
@@ -523,60 +524,77 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                     </DropdownMenu>
                                 </div>
 
-                                <Separator className="my-2" />
-                                <div className="space-y-3 text-sm">
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Nº Sorteo:</span>
-                                        <span className="font-medium flex items-center gap-1"><Ticket className="h-4 w-4 text-green-600"/>{user.raffleNumber || '-'}</span>
+                                <Separator className="my-3" />
+
+                                <Collapsible>
+                                    <div className="space-y-3 text-sm">
+                                        <div className="flex justify-between">
+                                            <span className="text-muted-foreground">Nº Sorteo:</span>
+                                            <span className="font-medium flex items-center gap-1"><Ticket className="h-4 w-4 text-green-600"/>{user.raffleNumber || '-'}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-muted-foreground">Total EDSACoins:</span>
+                                            <span className="font-bold text-lg flex items-center gap-1"><Coins className="h-5 w-5 text-primary"/>{user.score}</span>
+                                        </div>
+
+                                        <CollapsibleContent className="space-y-2 pt-2 animate-in fade-in-0">
+                                             <div className="flex justify-between">
+                                                <span className="text-muted-foreground">Puntos de Trivia:</span>
+                                                <span className="font-medium flex items-center gap-1">
+                                                    {triviaScore}
+                                                    {limitReached && (
+                                                        <TooltipProvider>
+                                                            <Tooltip>
+                                                                <TooltipTrigger><Lock className="h-4 w-4 text-destructive"/></TooltipTrigger>
+                                                                <TooltipContent>
+                                                                    <p>Límite de puntos de trivia alcanzado.</p>
+                                                                </TooltipContent>
+                                                            </Tooltip>
+                                                        </TooltipProvider>
+                                                    )}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-muted-foreground">Por Antigüedad:</span>
+                                                <span className="font-medium flex items-center gap-1"><Medal className="h-4 w-4 text-amber-500"/>{user.seniorityScore || 0}</span>
+                                            </div>
+                                             <div className="flex justify-between">
+                                                <span className="text-muted-foreground">Puntos del Pelado:</span>
+                                                <span className="font-medium flex items-center gap-1"><Crown className="h-4 w-4 text-purple-500"/>{user.peladoScore || 0}</span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-muted-foreground">Puntos del Sorteo:</span>
+                                                <span className="font-medium flex items-center gap-1"><Ticket className="h-4 w-4 text-cyan-500"/>{user.raffleScore || 0}</span>
+                                            </div>
+                                        </CollapsibleContent>
                                     </div>
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Total EDSACoins:</span>
-                                        <span className="font-medium flex items-center gap-1"><Coins className="h-4 w-4 text-primary"/>{user.score}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Puntos de Trivia:</span>
-                                        <span className="font-medium flex items-center gap-1">
-                                            {triviaScore}
-                                            {limitReached && (
-                                                <TooltipProvider>
-                                                    <Tooltip>
-                                                        <TooltipTrigger><Lock className="h-4 w-4 text-destructive"/></TooltipTrigger>
-                                                        <TooltipContent>
-                                                            <p>Límite de puntos de trivia alcanzado.</p>
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                </TooltipProvider>
-                                            )}
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Por Antigüedad:</span>
-                                        <span className="font-medium flex items-center gap-1"><Medal className="h-4 w-4 text-amber-500"/>{user.seniorityScore || 0}</span>
-                                    </div>
-                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Puntos del Pelado:</span>
-                                        <span className="font-medium flex items-center gap-1"><Crown className="h-4 w-4 text-purple-500"/>{user.peladoScore || 0}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Puntos del Sorteo:</span>
-                                        <span className="font-medium flex items-center gap-1"><Ticket className="h-4 w-4 text-cyan-500"/>{user.raffleScore || 0}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Última Sesión:</span>
-                                        <span className="font-medium">{formatLastLogin(user.lastLogin)}</span>
-                                    </div>
-                                    <div className="flex flex-col items-start gap-2 pt-2">
+                                    <CollapsibleTrigger asChild>
+                                        <Button variant="ghost" size="sm" className="w-full mt-2">
+                                            <ChevronsUpDown className="mr-2 h-4 w-4" />
+                                            Ver Desglose
+                                        </Button>
+                                    </CollapsibleTrigger>
+                                </Collapsible>
+
+                                <Separator className="my-3" />
+                                <div className="space-y-4">
+                                     <div className="flex flex-col items-start gap-2">
                                         <span className="text-muted-foreground font-semibold">Puntos de Trivia:</span>
                                         <ManageTriviaCoinsForm username={user.username} />
                                     </div>
-                                    <div className="flex flex-col items-start gap-2 pt-2">
+                                    <div className="flex flex-col items-start gap-2">
                                         <span className="text-muted-foreground font-semibold">Puntos del Pelado:</span>
                                         <ManagePeladoCoinsForm username={user.username} />
                                     </div>
-                                    <div className="flex flex-col items-start gap-2 pt-2">
+                                    <div className="flex flex-col items-start gap-2">
                                         <span className="text-muted-foreground font-semibold">Puntos del Sorteo:</span>
                                         <ManageRaffleCoinsForm username={user.username} />
                                     </div>
+                                </div>
+                                <Separator className="my-3" />
+                                <div className="text-sm flex justify-between">
+                                    <span className="text-muted-foreground">Última Sesión:</span>
+                                    <span className="font-medium">{formatLastLogin(user.lastLogin)}</span>
                                 </div>
                             </Card>
                         )})
@@ -595,10 +613,7 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                 <SortableHeader sortKey="userType">Tipo</SortableHeader>
                                 <SortableHeader sortKey="raffleNumber">Nº Sorteo</SortableHeader>
                                 <SortableHeader sortKey="score">Total EDSACoins</SortableHeader>
-                                <SortableHeader sortKey="triviaScore">Puntos de Trivia</SortableHeader>
-                                <SortableHeader sortKey="seniorityScore">Antigüedad</SortableHeader>
-                                <SortableHeader sortKey="peladoScore">Puntos del Pelado</SortableHeader>
-                                <SortableHeader sortKey="raffleScore">Puntos del Sorteo</SortableHeader>
+                                <TableHead>Detalle Puntos</TableHead>
                                 <TableHead>Última Sesión</TableHead>
                                 <TableHead className="w-[180px]">Puntos de Trivia</TableHead>
                                 <TableHead className="w-[180px]">Puntos del Pelado</TableHead>
@@ -630,37 +645,48 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                             <div className="flex items-center gap-1 font-bold"><Coins className="h-4 w-4 text-primary"/>{user.score}</div>
                                         </TableCell>
                                         <TableCell>
-                                            <div className="flex items-center gap-1 font-semibold">
-                                                {triviaScore}
-                                                {limitReached && (
-                                                <TooltipProvider>
-                                                    <Tooltip>
-                                                        <TooltipTrigger><Lock className="h-4 w-4 text-destructive"/></TooltipTrigger>
-                                                        <TooltipContent>
-                                                            <p>Límite de puntos de trivia alcanzado.</p>
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                </TooltipProvider>
-                                                )}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-1 font-semibold text-muted-foreground">
-                                                <Medal className="h-4 w-4 text-amber-500" />
-                                                {user.seniorityScore || 0}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-1 font-semibold text-muted-foreground">
-                                                <Crown className="h-4 w-4 text-purple-500" />
-                                                {user.peladoScore || 0}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-1 font-semibold text-muted-foreground">
-                                                <Ticket className="h-4 w-4 text-cyan-500" />
-                                                {user.raffleScore || 0}
-                                            </div>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button variant="ghost" size="icon">
+                                                        <MoreVertical className="h-4 w-4" />
+                                                        <span className="sr-only">Ver desglose de puntos</span>
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="start">
+                                                    <DropdownMenuLabel>Desglose de Puntos</DropdownMenuLabel>
+                                                    <DropdownMenuSeparator />
+                                                    <DropdownMenuGroup>
+                                                         <DropdownMenuItem className="flex justify-between">
+                                                            <div className="flex items-center gap-1">
+                                                                Puntos de Trivia
+                                                                {limitReached && (
+                                                                <TooltipProvider>
+                                                                    <Tooltip>
+                                                                        <TooltipTrigger><Lock className="h-3 w-3 text-destructive"/></TooltipTrigger>
+                                                                        <TooltipContent>
+                                                                            <p>Límite alcanzado.</p>
+                                                                        </TooltipContent>
+                                                                    </Tooltip>
+                                                                </TooltipProvider>
+                                                                )}
+                                                            </div>
+                                                            <span className="font-semibold">{triviaScore}</span>
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem className="flex justify-between">
+                                                            <div className="flex items-center gap-1"><Medal className="h-4 w-4 text-amber-500" /> Antigüedad</div>
+                                                            <span className="font-semibold">{user.seniorityScore || 0}</span>
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem className="flex justify-between">
+                                                            <div className="flex items-center gap-1"><Crown className="h-4 w-4 text-purple-500" /> Puntos del Pelado</div>
+                                                            <span className="font-semibold">{user.peladoScore || 0}</span>
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem className="flex justify-between">
+                                                            <div className="flex items-center gap-1"><Ticket className="h-4 w-4 text-cyan-500" /> Puntos del Sorteo</div>
+                                                            <span className="font-semibold">{user.raffleScore || 0}</span>
+                                                        </DropdownMenuItem>
+                                                    </DropdownMenuGroup>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
                                         </TableCell>
                                         <TableCell>{formatLastLogin(user.lastLogin)}</TableCell>
                                         <TableCell>
