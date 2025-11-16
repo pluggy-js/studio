@@ -14,13 +14,12 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
 export default function DashboardHomePage() {
-  const { player, users, trivias, activeTriviaIds, setCurrentQuestionIndex, setInitialScore, clearPreviousScore } = useGame();
+  const { player, users, trivias, activeTriviaIds, setInitialScore, clearPreviousScore, raffleEnabled } = useGame();
   const router = useRouter();
 
   const handlePlay = (triviaId: string) => {
     if (!player) return;
     setInitialScore();
-    setCurrentQuestionIndex(0);
     router.push(`/game?user=${player.username}&triviaId=${triviaId}`);
   };
 
@@ -77,7 +76,9 @@ export default function DashboardHomePage() {
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full px-2">
                     <Ticket className="h-8 w-8 mx-auto text-muted-foreground/50"/>
-                    <p className="text-xs font-semibold text-muted-foreground/80 mt-2">Sorteo pronto</p>
+                    <p className="text-xs font-semibold text-muted-foreground/80 mt-2 text-center">
+                      {raffleEnabled ? "¡Ya puedes elegir tu número!" : "Sorteo pronto"}
+                    </p>
                   </div>
                 )}
               </div>
