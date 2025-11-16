@@ -48,6 +48,7 @@ const RAFFLE_ENABLED_STORAGE_KEY = 'edsafest_raffle_enabled';
 const PRIZES_STORAGE_KEY = 'edsafest_prizes';
 const PRIZE_URLS_ENABLED_STORAGE_KEY = 'edsafest_prize_urls_enabled';
 const TRIVIA_POINTS_LIMIT_KEY = 'edsafest_trivia_points_limit';
+const CURRENT_QUESTION_INDEX_KEY = 'edsafest_current_question_index';
 
 
 interface GameContextType {
@@ -85,6 +86,8 @@ interface GameContextType {
   resetTriviaForAllUsers: (triviaId: string) => void;
   showPasswordChange: boolean;
   setShowPasswordChange: Dispatch<SetStateAction<boolean>>;
+  currentQuestionIndex: number;
+  setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -164,6 +167,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [prizeUrlsEnabled, setPrizeUrlsEnabled] = useState<boolean>(() => getFromStorage(PRIZE_URLS_ENABLED_STORAGE_KEY, true));
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [triviaPointsLimit, setTriviaPointsLimit] = useState<number | null>(() => getFromStorage(TRIVIA_POINTS_LIMIT_KEY, null));
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => getFromStorage(CURRENT_QUESTION_INDEX_KEY, 0));
 
 
   useEffect(() => {
@@ -197,6 +201,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setToStorage(TRIVIA_POINTS_LIMIT_KEY, triviaPointsLimit);
   }, [triviaPointsLimit]);
+
+  useEffect(() => {
+    setToStorage(CURRENT_QUESTION_INDEX_KEY, currentQuestionIndex);
+  }, [currentQuestionIndex]);
 
   // Effect to check password on initial load/refresh
   useEffect(() => {
@@ -585,6 +593,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     resetTriviaForAllUsers,
     showPasswordChange,
     setShowPasswordChange,
+    currentQuestionIndex,
+    setCurrentQuestionIndex,
   };
 
   return (
@@ -601,5 +611,3 @@ export function useGame() {
   }
   return context;
 }
-
-    
