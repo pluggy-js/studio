@@ -73,13 +73,13 @@ export default function GamePage() {
   };
 
   const handleTimeUp = () => {
-    if (!isAnswered) {
-      setIsAnswered(true); // Mark as answered to show feedback
-      if(player && triviaId && currentQuestion) {
-        submitAnswer(player.username, triviaId, currentQuestion.id, null);
-      }
-      setTimeout(goToNextQuestion, 2000); // Wait 2s before next question
+    if (isAnswered) return;
+    
+    setIsAnswered(true); // Mark as answered to show feedback
+    if(player && triviaId && currentQuestion) {
+      submitAnswer(player.username, triviaId, currentQuestion.id, null);
     }
+    setTimeout(goToNextQuestion, 2000); // Wait 2s before next question
   };
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export default function GamePage() {
 
     setTimeLeft(currentQuestion.timer);
     setSelectedAnswer(null);
-    setIsAnswered(false);
+    setIsAnswered(false); // Reset answer state for new question
 
     timerRef.current = setInterval(() => {
       setTimeLeft(prevTime => {
