@@ -452,6 +452,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const submitAnswer = useCallback((username: string, triviaId: string, questionId: string, answer: string | null) => {
+    let updatedUserForPlayer: User | null = null;
+    
     setUsers(prevUsers => {
         const user = prevUsers.find(u => u.username === username);
 
@@ -459,7 +461,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
             return prevUsers;
         }
 
-        return prevUsers.map(u => {
+        const updatedUsers = prevUsers.map(u => {
             if (u.username === username) {
                 const activeTrivia = trivias.find(t => t.id === triviaId);
                 const currentQuestion = activeTrivia?.questions.find(q => q.id === questionId);
@@ -486,20 +488,27 @@ export function GameProvider({ children }: { children: ReactNode }) {
                     score: u.score + scoreGained,
                     answers: newAnswers,
                 };
-
-                _setPlayer(p => {
-                    if (!p || p.username !== username) return p;
-                    return {
-                        ...p,
-                        score: updatedUser.score,
-                        answers: updatedUser.answers,
-                    };
-                });
-
+                
+                updatedUserForPlayer = updatedUser;
                 return updatedUser;
             }
             return u;
         });
+
+        // Update player state after users state has been prepared.
+        // This is safe to do inside the setUsers callback.
+        if (updatedUserForPlayer) {
+          _setPlayer(p => {
+              if (!p || p.username !== username) return p;
+              return {
+                  ...p,
+                  score: updatedUserForPlayer!.score,
+                  answers: updatedUserForPlayer!.answers,
+              };
+          });
+        }
+        
+        return updatedUsers;
     });
 }, [trivias, triviaPointsLimit]);
 
