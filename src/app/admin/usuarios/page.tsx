@@ -45,10 +45,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuGroup,
 } from "@/components/ui/dropdown-menu";
 import { useGame } from "@/context/GameContext";
-import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History, Ticket, UserCheck, UserX, Lock, Unlock, MoreVertical, ChevronsUpDown } from "lucide-react";
+import { UserPlus, Users, Trash2, Coins, KeyRound, Search, AlertTriangle, Medal, Crown, PlusCircle, MinusCircle, Download, ArrowUpDown, MoreHorizontal, History, Ticket, UserCheck, UserX, Lock, Unlock, ChevronsUpDown } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -62,6 +61,7 @@ import { Badge } from "@/components/ui/badge";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Switch } from "@/components/ui/switch";
 
 
 const newUserSchema = z.object({
@@ -236,6 +236,8 @@ export default function UsersPage() {
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
   const [historyUser, setHistoryUser] = useState<User | null>(null);
   const [isClient, setIsClient] = useState(false);
+  const [showDetailedPoints, setShowDetailedPoints] = useState(false);
+
 
   useEffect(() => {
     setIsClient(true);
@@ -447,7 +449,7 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                 </Form>
             </CardContent>
         </Card>
-        
+
         <TriviaPointsLimitManager />
         
         <Card>
@@ -474,6 +476,14 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                         <CardDescription>Lista de todos los usuarios registrados en el sistema.</CardDescription>
                     </div>
                     <div className="flex flex-col sm:flex-row w-full md:w-auto items-stretch md:items-center gap-4">
+                       <div className="flex items-center space-x-2">
+                            <Switch
+                                id="show-detailed-points"
+                                checked={showDetailedPoints}
+                                onCheckedChange={setShowDetailedPoints}
+                            />
+                            <Label htmlFor="show-detailed-points">Mostrar desglose de puntos</Label>
+                        </div>
                         <Button onClick={handleExportUsers} variant="outline">
                             <Download className="mr-2 h-4 w-4" />
                             Exportar tabla como .txt
@@ -614,7 +624,14 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                 <SortableHeader sortKey="userType">Tipo</SortableHeader>
                                 <SortableHeader sortKey="raffleNumber">Nº Sorteo</SortableHeader>
                                 <SortableHeader sortKey="score">Total EDSACoins</SortableHeader>
-                                <TableHead>Detalle Puntos</TableHead>
+                                {showDetailedPoints && (
+                                    <>
+                                        <SortableHeader sortKey="triviaScore">Ptos. Trivia</SortableHeader>
+                                        <SortableHeader sortKey="seniorityScore">Ptos. Antigüedad</SortableHeader>
+                                        <SortableHeader sortKey="peladoScore">Ptos. Pelado</SortableHeader>
+                                        <SortableHeader sortKey="raffleScore">Ptos. Sorteo</SortableHeader>
+                                    </>
+                                )}
                                 <TableHead>Última Sesión</TableHead>
                                 <TableHead className="w-[180px]">Puntos de Trivia</TableHead>
                                 <TableHead className="w-[180px]">Puntos del Pelado</TableHead>
@@ -645,50 +662,41 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-bold"><Coins className="h-4 w-4 text-primary"/>{user.score}</div>
                                         </TableCell>
-                                        <TableCell>
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon">
-                                                        <MoreVertical className="h-4 w-4" />
-                                                        <span className="sr-only">Ver desglose de puntos</span>
-                                                    </Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="start">
-                                                    <DropdownMenuLabel>Desglose de Puntos</DropdownMenuLabel>
-                                                    <DropdownMenuSeparator />
-                                                    <DropdownMenuGroup>
-                                                         <DropdownMenuItem className="flex justify-between">
-                                                            <div className="flex items-center gap-1">
-                                                                Puntos de Trivia
-                                                                {limitReached && (
-                                                                <TooltipProvider>
-                                                                    <Tooltip>
-                                                                        <TooltipTrigger><Lock className="h-3 w-3 text-destructive"/></TooltipTrigger>
-                                                                        <TooltipContent>
-                                                                            <p>Límite alcanzado.</p>
-                                                                        </TooltipContent>
-                                                                    </Tooltip>
-                                                                </TooltipProvider>
-                                                                )}
-                                                            </div>
-                                                            <span className="font-semibold">{triviaScore}</span>
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuItem className="flex justify-between">
-                                                            <div className="flex items-center gap-1"><Medal className="h-4 w-4 text-amber-500" /> Antigüedad</div>
-                                                            <span className="font-semibold">{user.seniorityScore || 0}</span>
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuItem className="flex justify-between">
-                                                            <div className="flex items-center gap-1"><Crown className="h-4 w-4 text-purple-500" /> Puntos del Pelado</div>
-                                                            <span className="font-semibold">{user.peladoScore || 0}</span>
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuItem className="flex justify-between">
-                                                            <div className="flex items-center gap-1"><Ticket className="h-4 w-4 text-cyan-500" /> Puntos del Sorteo</div>
-                                                            <span className="font-semibold">{user.raffleScore || 0}</span>
-                                                        </DropdownMenuItem>
-                                                    </DropdownMenuGroup>
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        </TableCell>
+                                        {showDetailedPoints && (
+                                            <>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-1 font-semibold">
+                                                        {triviaScore}
+                                                        {limitReached && (
+                                                            <TooltipProvider>
+                                                                <Tooltip>
+                                                                    <TooltipTrigger><Lock className="h-3 w-3 text-destructive"/></TooltipTrigger>
+                                                                    <TooltipContent><p>Límite de puntos de trivia alcanzado.</p></TooltipContent>
+                                                                </Tooltip>
+                                                            </TooltipProvider>
+                                                        )}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-1 font-semibold">
+                                                        <Medal className="h-4 w-4 text-amber-500" />
+                                                        {user.seniorityScore || 0}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-1 font-semibold">
+                                                        <Crown className="h-4 w-4 text-purple-500" />
+                                                        {user.peladoScore || 0}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-1 font-semibold">
+                                                        <Ticket className="h-4 w-4 text-cyan-500" />
+                                                        {user.raffleScore || 0}
+                                                    </div>
+                                                </TableCell>
+                                            </>
+                                        )}
                                         <TableCell>{formatLastLogin(user.lastLogin)}</TableCell>
                                         <TableCell>
                                             <ManageTriviaCoinsForm username={user.username} />
@@ -729,7 +737,7 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                 )})
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={14} className="h-24 text-center">
+                                    <TableCell colSpan={showDetailedPoints ? 15 : 10} className="h-24 text-center">
                                         No se encontraron usuarios con ese nombre o DNI.
                                     </TableCell>
                                 </TableRow>
