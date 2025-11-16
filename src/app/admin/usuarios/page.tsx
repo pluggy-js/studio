@@ -107,7 +107,7 @@ const PointsManager = ({
         type="number"
         value={amount}
         onChange={(e) => setAmount(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
-        className="h-9 w-20"
+        className="h-9 w-20 text-center"
         placeholder={placeholder}
         min="1"
       />
@@ -476,7 +476,7 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                         <CardDescription>Lista de todos los usuarios registrados en el sistema.</CardDescription>
                     </div>
                     <div className="flex flex-col sm:flex-row w-full md:w-auto items-stretch md:items-center gap-4">
-                       <div className="flex items-center space-x-2">
+                       <div className="hidden md:flex items-center space-x-2">
                             <Switch
                                 id="show-detailed-points"
                                 checked={showDetailedPoints}
