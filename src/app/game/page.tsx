@@ -62,22 +62,32 @@ export default function GamePage() {
   
   // Effect for the countdown timer
   useEffect(() => {
-    if (isAnswered || !currentQuestion) return;
+    if (isAnswered || !currentQuestion || timeLeft <= 0) return;
 
     const timer = setInterval(() => {
-      setTimeLeft(prevTime => {
-        if (prevTime <= 1) {
-          clearInterval(timer);
-          handleTimeUp();
-          return 0;
-        }
-        return prevTime - 1;
-      });
+      setTimeLeft(prevTime => prevTime - 1);
     }, 1000);
 
     return () => clearInterval(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAnswered, currentQuestion]);
+  }, [isAnswered, currentQuestion, timeLeft]);
+
+  const handleTimeUp = () => {
+    if (isAnswered) return; // Prevent multiple executions
+
+    if(player && triviaId && currentQuestion) {
+      submitAnswer(player.username, triviaId, currentQuestion.id, null);
+    }
+    setIsAnswered(true);
+  };
+  
+  // Effect to handle when time runs out
+  useEffect(() => {
+    if (!isAnswered && timeLeft === 0 && currentQuestion) {
+      handleTimeUp();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeLeft, isAnswered, currentQuestion]);
+
 
   const goToNextQuestion = () => {
     if (activeTrivia && currentQuestionIndex >= activeTrivia.questions.length - 1) {
@@ -98,15 +108,6 @@ export default function GamePage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAnswered]);
 
-
-  const handleTimeUp = () => {
-    if (isAnswered) return; // Prevent multiple executions
-
-    if(player && triviaId && currentQuestion) {
-      submitAnswer(player.username, triviaId, currentQuestion.id, null);
-    }
-    setIsAnswered(true);
-  };
 
   const handleAnswerClick = (option: string) => {
     if (isAnswered || !player || !triviaId || !currentQuestion) return;
