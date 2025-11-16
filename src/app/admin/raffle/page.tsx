@@ -29,7 +29,7 @@ function RaffleAdminActions() {
     
     const handleFreeNumber = () => {
         const num = parseInt(numberToFree, 10);
-        if (!isNaN(num) && num >= 100) {
+        if (!isNaN(num) && num >= 1) {
             removeRaffleNumberByNumber(num);
         }
         setIsFreeNumberDialogOpen(false);
@@ -65,7 +65,7 @@ function RaffleAdminActions() {
                             <Input
                                 id="number-to-free"
                                 type="number"
-                                placeholder="Ej: 142"
+                                placeholder="Ej: 42"
                                 value={numberToFree}
                                 onChange={(e) => setNumberToFree(e.target.value)}
                             />
@@ -128,7 +128,7 @@ export default function AdminRafflePage() {
   }, [users]);
 
   const raffleGrid = useMemo(() => {
-    return Array.from({ length: activeUsersCount }, (_, i) => 100 + i).map(num => {
+    return Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
         const userName = raffleSelections.get(num);
         return (
           <div

@@ -46,10 +46,10 @@ export default function RafflePage() {
     }
   }
 
-  const isPlayerNumberValid = player?.raffleNumber && player.raffleNumber >= 100 && player.raffleNumber < 100 + activeUsersCount;
+  const isPlayerNumberValid = player?.raffleNumber && player.raffleNumber >= 1 && player.raffleNumber <= activeUsersCount;
 
   const raffleGrid = useMemo(() => {
-    return Array.from({ length: activeUsersCount }, (_, i) => 100 + i).map(num => {
+    return Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
         const isTaken = takenNumbers.includes(num);
         const isSelected = selectedNumber === num;
         return (
