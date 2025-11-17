@@ -21,14 +21,14 @@ import { doc, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 function RaffleAdminActions() {
-    const { users, updateGlobalConfig } = useGame();
+    const { users } = useGame();
     const [numberToFree, setNumberToFree] = useState('');
     const [isFreeNumberDialogOpen, setIsFreeNumberDialogOpen] = useState(false);
 
     const handleResetRaffle = async () => {
         const batch = writeBatch(db);
         users.forEach(user => {
-            if (user.id && user.raffleNumber !== null) {
+            if (user.id && user.raffleNumber !== null && user.raffleNumber !== undefined) {
                 const userRef = doc(db, "users", user.id);
                 batch.update(userRef, { raffleNumber: null });
             }

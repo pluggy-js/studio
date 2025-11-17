@@ -112,8 +112,8 @@ export default function GamePage() {
     if (isAnswered || !currentUser?.id || !triviaId || !currentQuestion) return;
 
     setSelectedAnswer(option);
+    setIsAnswered(true); // Set answered state immediately for UI feedback
     await submitAnswer(currentUser.id, triviaId, currentQuestion.id, option); 
-    setIsAnswered(true);
   };
 
   const getButtonVariant = (option: string) => {
@@ -126,14 +126,15 @@ export default function GamePage() {
       return isCorrect ? "default" : "destructive";
     }
     
-    if (selectedAnswer !== currentQuestion.correctAnswer && isCorrect) {
-        return "outline";
+    if (!isSelected && isCorrect) {
+      // Show correct answer if user chose wrong
+      return "default";
     }
 
     return "outline";
   };
   
-  if (!currentQuestion || !player || !currentUser || currentUser.completedTrivias?.includes(triviaId || '')) {
+  if (!currentQuestion || !player || !currentUser || (triviaId && currentUser.completedTrivias?.includes(triviaId))) {
     return <div className="flex min-h-screen items-center justify-center">Cargando trivia...</div>;
   }
   
@@ -188,12 +189,20 @@ export default function GamePage() {
                             Ganaste {currentQuestion.points} EDSACoins.
                         </AlertDescription>
                     </Alert>
-                ) : (
+                ) : selectedAnswer !== null ? (
                     <Alert variant="destructive">
                         <XCircle className="h-4 w-4" />
                         <AlertTitle>¡Incorrecto!</AlertTitle>
                          <AlertDescription>
-                            La respuesta es incorrecta.
+                            La respuesta correcta era: {currentQuestion.correctAnswer}
+                        </AlertDescription>
+                    </Alert>
+                ) : (
+                   <Alert variant="destructive">
+                        <XCircle className="h-4 w-4" />
+                        <AlertTitle>¡Tiempo!</AlertTitle>
+                         <AlertDescription>
+                            Se acabó el tiempo. La respuesta correcta era: {currentQuestion.correctAnswer}
                         </AlertDescription>
                     </Alert>
                 )}

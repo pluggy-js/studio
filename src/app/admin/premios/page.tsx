@@ -61,7 +61,7 @@ export default function PremiosPage() {
   
   const confirmDeletePrize = (prize: Prize) => {
     setPrizeToDelete(prize);
-    setIsDeleteConfirmOpen(true);
+setIsDeleteConfirmOpen(true);
   }
 
   const handleDeletePrize = async () => {

@@ -127,9 +127,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const configRef = doc(db, "config", "global");
-    const unsubscribe = onSnapshot(configRef, async (doc) => {
-      if (doc.exists()) {
-        setGlobalConfig(doc.data() as GlobalConfig);
+    const unsubscribe = onSnapshot(configRef, async (docSnap) => {
+      if (docSnap.exists()) {
+        setGlobalConfig(docSnap.data() as GlobalConfig);
       } else {
         // If config doesn't exist, create it with default values
         const defaultConfig: GlobalConfig = {
@@ -138,8 +138,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
           prizeUrlsEnabled: true,
           triviaPointsLimit: null,
         };
-        await addDoc(collection(db, 'config'), { ...defaultConfig, id: 'global' });
-        setGlobalConfig(defaultConfig);
+        try {
+            await writeBatch(db).set(configRef, defaultConfig).commit();
+            setGlobalConfig(defaultConfig);
+        } catch (error) {
+            console.error("Error creating global config:", error);
+        }
       }
     });
     return () => unsubscribe();
@@ -290,7 +294,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
     if (isCorrect) {
         const currentTriviaPoints = (user.score || 0) - (user.seniorityScore || 0) - (user.peladoScore || 0) - (user.raffleScore || 0);
-        if (globalConfig?.triviaPointsLimit === null || currentTriviaPoints < globalConfig?.triviaPointsLimit) {
+        if (globalConfig?.triviaPointsLimit === null || globalConfig?.triviaPointsLimit === undefined || currentTriviaPoints < globalConfig.triviaPointsLimit) {
             scoreGained = question.points || 0;
         }
     }
@@ -312,16 +316,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const selectRaffleNumber = async (userId: string, number: number): Promise<boolean> => {
       const userRef = doc(db, "users", userId);
-      const userSnap = await getDoc(userRef);
-      const user = userSnap.data() as User | undefined;
 
+      // Check if number is already taken
       const q = query(collection(db, 'users'), where('raffleNumber', '==', number));
       const querySnapshot = await getDocs(q);
 
-      if (!querySnapshot.empty && user?.raffleNumber !== number) {
-          return false; 
+      if (!querySnapshot.empty) {
+          return false; // Number is taken
       }
 
+      // If not taken, assign it
       await updateDoc(userRef, { raffleNumber: number });
       return true;
   };
@@ -339,7 +343,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // Setters
     setPlayer,
     setShowPasswordChange,
-    setCurrentQuestionIndex,
+setCurrentQuestionIndex,
 
     // Admin Actions
     addUser,
