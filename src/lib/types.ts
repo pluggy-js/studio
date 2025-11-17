@@ -2,7 +2,7 @@
 export type Question = {
   id: string;
   text: string;
-  imageUrl?: string;
+  src?: string;
   options: string[];
   correctAnswer: string;
   timer: number;

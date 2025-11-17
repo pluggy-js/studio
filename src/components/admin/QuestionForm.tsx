@@ -27,19 +27,15 @@ import {
 import type { Question } from "@/lib/types";
 import { PlusCircle, Trash2, Image as ImageIcon } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
-import { storage } from "@/lib/firebase";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 const questionSchema = z.object({
   id: z.string().optional(),
   text: z.string().min(10, "La pregunta debe tener al menos 10 caracteres."),
-  imageUrl: z.string().optional().or(z.literal('')),
+  src: z.string().optional().or(z.literal('')),
   options: z.array(z.string().min(1, "La opción no puede estar vacía.")).min(2, "Debe haber al menos 2 opciones.").max(4, "No puede haber más de 4 opciones."),
   correctAnswer: z.string().min(1, "Debes seleccionar una respuesta correcta."),
   timer: z.coerce.number().min(5, "El tiempo mínimo es 5 segundos.").max(120, "El tiempo máximo es 120 segundos."),
   points: z.coerce.number().gt(0, "Los puntos deben ser mayores que 0."),
-  imageFile: z.instanceof(File).optional(),
 });
 
 type QuestionFormValues = z.infer<typeof questionSchema>;
@@ -53,13 +49,12 @@ interface QuestionFormProps {
 const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
 
 export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) {
-  const [imagePreview, setImagePreview] = useState<string | null>(question?.imageUrl || null);
   
   const defaultValues: Partial<QuestionFormValues> = question
-    ? { ...question, options: question.options.slice(0, 4), imageUrl: question.imageUrl || '' }
+    ? { ...question, options: question.options.slice(0, 4), src: question.src || '' }
     : {
         text: "",
-        imageUrl: "",
+        src: "",
         options: ["", ""],
         correctAnswer: "",
         timer: 30,
@@ -78,16 +73,9 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
   });
 
   const watchedOptions = form.watch("options");
+  const watchedImageSrc = form.watch("src");
   
   async function onSubmit(data: QuestionFormValues) {
-    let finalImageUrl = question?.imageUrl || "";
-
-    if (data.imageFile) {
-        const storageRef = ref(storage, `trivia-images/${Date.now()}_${data.imageFile.name}`);
-        const uploadResult = await uploadBytes(storageRef, data.imageFile);
-        finalImageUrl = await getDownloadURL(uploadResult.ref);
-    }
-    
     onSave({
       id: question?.id || `q-${Date.now()}`,
       text: data.text,
@@ -95,33 +83,31 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
       correctAnswer: data.correctAnswer,
       timer: data.timer,
       points: data.points,
-      imageUrl: finalImageUrl,
+      src: data.src,
     });
 }
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) {
-      removeImage();
+      form.setValue('src', '', { shouldValidate: true });
       return;
-    };
+    }
 
     if (file.size > MAX_FILE_SIZE) {
-        form.setError("imageFile", { message: "La imagen no debe pesar más de 4MB." });
+        form.setError("src", { message: "La imagen no debe pesar más de 4MB." });
         return;
     }
-    form.setValue("imageFile", file);
-    setImagePreview(URL.createObjectURL(file));
-  };
 
-  const removeImage = () => {
-    form.setValue("imageFile", undefined);
-    form.setValue("imageUrl", "");
-    setImagePreview(null);
-    // Also reset the file input
-    const fileInput = document.getElementById('image-upload') as HTMLInputElement;
-    if (fileInput) fileInput.value = '';
-  }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+        form.setValue("src", reader.result as string, { shouldValidate: true });
+    };
+    reader.onerror = () => {
+        form.setError("src", { message: "No se pudo leer el archivo." });
+    }
+    reader.readAsDataURL(file);
+  };
 
 
   return (
@@ -143,7 +129,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
         
         <FormField
           control={form.control}
-          name="imageFile"
+          name="src"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Imagen (Opcional)</FormLabel>
@@ -163,21 +149,21 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
                       <Button type="button" variant="outline" asChild>
                           <span>
                             <ImageIcon className="mr-2"/>
-                            {imagePreview ? 'Cambiar Imagen' : 'Subir Imagen'}
+                            {watchedImageSrc ? 'Cambiar Imagen' : 'Subir Imagen'}
                           </span>
                       </Button>
                    </label>
                 </div>
               </FormControl>
-               {imagePreview && (
+               {watchedImageSrc && (
                  <div className="mt-4 relative w-full h-48 border rounded-lg overflow-hidden">
-                    <Image src={imagePreview} alt="Vista previa" fill className="object-contain"/>
+                    <Image src={watchedImageSrc} alt="Vista previa" fill className="object-contain"/>
                      <Button 
                        type="button"
                        variant="destructive"
                        size="icon"
                        className="absolute top-2 right-2 h-6 w-6"
-                       onClick={removeImage}
+                       onClick={() => form.setValue('src', '', { shouldValidate: true })}
                      >
                        <Trash2 className="h-4 w-4"/>
                      </Button>
@@ -297,5 +283,3 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     </Form>
   );
 }
-
-    
