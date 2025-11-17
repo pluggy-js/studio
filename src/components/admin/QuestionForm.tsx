@@ -47,6 +47,51 @@ interface QuestionFormProps {
 }
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
+const MAX_DIMENSION = 1280; // Max width/height of 1280px
+
+// Función para comprimir y redimensionar la imagen
+const compressImage = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = document.createElement('img');
+      img.src = event.target?.result as string;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let { width, height } = img;
+
+        if (width > height) {
+          if (width > MAX_DIMENSION) {
+            height *= MAX_DIMENSION / width;
+            width = MAX_DIMENSION;
+          }
+        } else {
+          if (height > MAX_DIMENSION) {
+            width *= MAX_DIMENSION / height;
+            height = MAX_DIMENSION;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          return reject(new Error('No se pudo obtener el contexto del canvas.'));
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // Comprimir a JPEG con calidad 0.8
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        resolve(dataUrl);
+      };
+      img.onerror = (error) => reject(error);
+    };
+    reader.onerror = (error) => reject(error);
+  });
+};
+
 
 export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) {
   
@@ -87,26 +132,27 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     });
 }
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) {
       form.setValue('src', '', { shouldValidate: true });
       return;
     }
 
-    if (file.size > MAX_FILE_SIZE) {
-        form.setError("src", { message: "La imagen no debe pesar más de 4MB." });
+    if (file.size > MAX_FILE_SIZE * 2) { // Permitir un tamaño original mayor antes de comprimir
+        form.setError("src", { message: "La imagen es demasiado grande (máx 8MB)." });
         return;
     }
+    
+    form.clearErrors("src");
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-        form.setValue("src", reader.result as string, { shouldValidate: true });
-    };
-    reader.onerror = () => {
-        form.setError("src", { message: "No se pudo leer el archivo." });
+    try {
+        const compressedDataUrl = await compressImage(file);
+        form.setValue("src", compressedDataUrl, { shouldValidate: true });
+    } catch (error) {
+        console.error("Error al comprimir la imagen:", error);
+        form.setError("src", { message: "No se pudo procesar la imagen." });
     }
-    reader.readAsDataURL(file);
   };
 
 
@@ -169,7 +215,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
                      </Button>
                  </div>
                )}
-              <FormDescription>La imagen no debe pesar más de 4MB.</FormDescription>
+              <FormDescription>La imagen se comprimirá automáticamente.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
