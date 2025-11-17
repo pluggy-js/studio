@@ -97,8 +97,8 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
       points: data.points,
       imageUrl: finalImageUrl,
     });
-  }
-  
+}
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
