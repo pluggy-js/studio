@@ -139,27 +139,16 @@ export default function AdminJuegosPage() {
   const handleSaveQuestion = async (questionData: Question) => {
     if (!editingTrivia) return;
 
-    // Create a plain object to avoid Firestore "invalid nested entity" errors.
-    const cleanQuestion: Question = {
-      id: questionData.id,
-      text: questionData.text,
-      options: questionData.options,
-      correctAnswer: questionData.correctAnswer,
-      timer: questionData.timer,
-      points: questionData.points,
-      ...(questionData.imageUrl && { imageUrl: questionData.imageUrl }),
-    };
-
     let updatedQuestions: Question[];
 
     if (editingQuestion) {
-      // Edit: Replace the existing question with the clean one.
+      // Edit: Replace the existing question.
       updatedQuestions = editingTrivia.questions.map(q => 
-        q.id === cleanQuestion.id ? cleanQuestion : q
+        q.id === questionData.id ? questionData : q
       );
     } else {
-      // Add: Append the new clean question.
-      updatedQuestions = [...editingTrivia.questions, cleanQuestion];
+      // Add: Append the new question.
+      updatedQuestions = [...editingTrivia.questions, questionData];
     }
     
     // The main change is here: wait for the database operation to complete.
@@ -429,5 +418,6 @@ export default function AdminJuegosPage() {
   );
 }
 
+    
     
     

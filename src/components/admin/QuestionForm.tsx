@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useForm, useFieldArray } from "react-hook-form";
@@ -38,7 +39,7 @@ const questionSchema = z.object({
   correctAnswer: z.string().min(1, "Debes seleccionar una respuesta correcta."),
   timer: z.coerce.number().min(5, "El tiempo mínimo es 5 segundos.").max(120, "El tiempo máximo es 120 segundos."),
   points: z.coerce.number().gt(0, "Los puntos deben ser mayores que 0."),
-  imageFile: z.any().optional(),
+  imageFile: z.instanceof(File).optional(),
 });
 
 type QuestionFormValues = z.infer<typeof questionSchema>;
@@ -82,10 +83,9 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     let finalImageUrl = question?.imageUrl || "";
 
     if (data.imageFile) {
-        form.setValue('imageUrl', ''); // Clear old URL while new one uploads
         const storageRef = ref(storage, `trivia-images/${Date.now()}_${data.imageFile.name}`);
-        await uploadBytes(storageRef, data.imageFile);
-        finalImageUrl = await getDownloadURL(storageRef);
+        const uploadResult = await uploadBytes(storageRef, data.imageFile);
+        finalImageUrl = await getDownloadURL(uploadResult.ref);
     }
     
     onSave({
@@ -101,7 +101,10 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      removeImage();
+      return;
+    };
 
     if (file.size > MAX_FILE_SIZE) {
         form.setError("imageFile", { message: "La imagen no debe pesar más de 4MB." });
@@ -115,6 +118,9 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     form.setValue("imageFile", undefined);
     form.setValue("imageUrl", "");
     setImagePreview(null);
+    // Also reset the file input
+    const fileInput = document.getElementById('image-upload') as HTMLInputElement;
+    if (fileInput) fileInput.value = '';
   }
 
 
@@ -291,3 +297,5 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     </Form>
   );
 }
+
+    
