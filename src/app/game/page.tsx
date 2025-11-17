@@ -152,7 +152,7 @@ export default function GamePage() {
             <p className="text-center font-bold text-lg mt-2">{timeLeft}s</p>
           </div>
           {currentQuestion.src && (
-            <div className="relative w-full aspect-video mb-4 rounded-lg overflow-hidden">
+            <div className="relative w-full h-48 md:h-72 mb-4 rounded-lg overflow-hidden">
                 <Image 
                     src={currentQuestion.src}
                     alt={`Imagen para la pregunta: ${currentQuestion.text}`}
@@ -214,5 +214,3 @@ export default function GamePage() {
     </main>
   );
 }
-
-    
