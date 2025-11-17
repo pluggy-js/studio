@@ -276,11 +276,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   // === Admin: Trivias / Prizes / Config ===
   const addOrUpdateTrivia = async (triviaData: Omit<Trivia, "id"> & { id?: string }) => {
-    if (triviaData.id) {
-      const triviaRef = doc(db, "trivias", triviaData.id);
-      await updateDoc(triviaRef, triviaData);
+    const { id, ...dataToSave } = triviaData;
+    if (id) {
+      const triviaRef = doc(db, "trivias", id);
+      await updateDoc(triviaRef, dataToSave);
     } else {
-      await addDoc(collection(db, "trivias"), triviaData);
+      await addDoc(collection(db, "trivias"), dataToSave);
     }
   };
 
@@ -447,3 +448,5 @@ export function useGame() {
   }
   return context;
 }
+
+    
