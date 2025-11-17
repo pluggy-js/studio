@@ -1,8 +1,17 @@
 
 "use client";
 
-import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback, useEffect } from 'react';
-import type { User, Trivia, Player, Prize, GlobalConfig } from '@/lib/types';
+import {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+} from "react";
+import type { User, Trivia, Player, Prize, GlobalConfig } from "@/lib/types";
 import { db } from "@/lib/firebase";
 import {
   collection,
@@ -18,14 +27,15 @@ import {
   arrayUnion,
   arrayRemove,
   writeBatch,
-  getDoc
+  getDoc,
+  setDoc,
 } from "firebase/firestore";
 
-const PLAYER_STORAGE_KEY = 'edsafest_player';
+const PLAYER_STORAGE_KEY = "edsafest_player";
 
-// Helper to get player from localStorage
+// === Helpers localStorage ===
 const getPlayerFromStorage = (): Player | null => {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === "undefined") return null;
   try {
     const item = window.localStorage.getItem(PLAYER_STORAGE_KEY);
     return item ? JSON.parse(item) : null;
@@ -35,9 +45,8 @@ const getPlayerFromStorage = (): Player | null => {
   }
 };
 
-// Helper to set player to localStorage
 const setPlayerToStorage = (player: Player | null) => {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player));
   } catch (error) {
@@ -45,13 +54,19 @@ const setPlayerToStorage = (player: Player | null) => {
   }
 };
 
-// Define a more specific type for the context
+// === Context Type ===
 interface GameContextType {
-  // State from Firestore
+  // Firestore state
   users: User[];
   trivias: Trivia[];
   prizes: Prize[];
   globalConfig: GlobalConfig | null;
+
+  // Derivados de config (para compatibilidad con tu UI actual)
+  activeTriviaIds: string[];
+  raffleEnabled: boolean;
+  prizeUrlsEnabled: boolean;
+  triviaPointsLimit: number | null;
 
   // Local state
   player: Player | null;
@@ -60,28 +75,41 @@ interface GameContextType {
   setShowPasswordChange: Dispatch<SetStateAction<boolean>>;
   currentQuestionIndex: number;
   setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
-  
-  // Admin-specific actions (write to Firestore)
-  addUser: (user: Omit<User, 'id' | 'role' | 'score' | 'lastLogin'>) => Promise<{ success: boolean; message?: string }>;
-  deleteUser: (userId: string) => Promise<void>;
-  updateUserScore: (userId: string, amount: number) => Promise<void>;
-  updateUserPeladoScore: (userId: string, amount: number) => Promise<void>;
-  updateUserRaffleScore: (userId: string, amount: number) => Promise<void>;
-  resetUserPassword: (userId: string) => Promise<void>;
-  addOrUpdateTrivia: (trivia: Omit<Trivia, 'id'> & { id?: string }) => Promise<void>;
+
+  // Admin actions (por username, para no romper el resto de tu app)
+  addUser: (user: {
+    legajo: string;
+    username: string;
+    password: string;
+    userType: "empleado" | "invitado";
+    seniorityScore: number;
+  }) => Promise<{ success: boolean; message?: string }>;
+  deleteUser: (username: string) => Promise<void>;
+  updateUserScore: (username: string, amount: number) => Promise<void>;
+  updateUserPeladoScore: (username: string, amount: number) => Promise<void>;
+  updateUserRaffleScore: (username: string, amount: number) => Promise<void>;
+  resetUserPassword: (username: string) => Promise<void>;
+  updateLastLogin: (username: string) => Promise<void>;
+
+  addOrUpdateTrivia: (trivia: Omit<Trivia, "id"> & { id?: string }) => Promise<void>;
   deleteTrivia: (triviaId: string) => Promise<void>;
-  addOrUpdatePrize: (prize: Omit<Prize, 'id'> & { id?: string }) => Promise<void>;
+  addOrUpdatePrize: (prize: Omit<Prize, "id"> & { id?: string }) => Promise<void>;
   deletePrize: (prizeId: string) => Promise<void>;
-  updateGlobalConfig: (newConfig: Partial<GlobalConfig>) => Promise<void>;
+  updateGlobalConfig: (newConfig: any) => Promise<void>;
   resetTriviaForAllUsers: (triviaId: string) => Promise<void>;
-  
-  // User-specific actions (write to Firestore)
-  changeUserPassword: (userId: string, newPassword: string) => Promise<void>;
-  submitAnswer: (userId: string, triviaId: string, questionId: string, answer: string | null) => Promise<void>;
-  finalizeTrivia: (userId: string, triviaId: string) => Promise<void>;
-  selectRaffleNumber: (userId: string, number: number) => Promise<boolean>;
-  
-  // Local UI actions
+
+  // User actions (también por username)
+  changeUserPassword: (username: string, newPassword: string) => Promise<void>;
+  submitAnswer: (
+    username: string,
+    triviaId: string,
+    questionId: string,
+    answer: string | null
+  ) => Promise<void>;
+  finalizeTrivia: (username: string, triviaId: string) => Promise<void>;
+  selectRaffleNumber: (username: string, number: number) => Promise<boolean>;
+
+  // Local UI helpers
   setInitialScore: () => void;
   clearPreviousScore: () => void;
 }
@@ -95,15 +123,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [prizes, setPrizes] = useState<Prize[]>([]);
   const [globalConfig, setGlobalConfig] = useState<GlobalConfig | null>(null);
 
-  // === Local client state ===
+  // === Local state ===
   const [player, _setPlayer] = useState<Player | null>(getPlayerFromStorage);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
-  // === Firestore Listeners ===
+  // === Listeners Firestore ===
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, "users"), (snapshot) => {
-      const data: User[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+      const data: User[] = snapshot.docs.map((d) => ({ id: d.id, ...(d.data() as any) } as User));
       setUsers(data);
     });
     return () => unsubscribe();
@@ -111,7 +139,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, "trivias"), (snapshot) => {
-      const data: Trivia[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Trivia));
+      const data: Trivia[] = snapshot.docs.map((d) => ({ id: d.id, ...(d.data() as any) } as Trivia));
       setTrivias(data);
     });
     return () => unsubscribe();
@@ -119,7 +147,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, "prizes"), (snapshot) => {
-      const data: Prize[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Prize));
+      const data: Prize[] = snapshot.docs.map((d) => ({ id: d.id, ...(d.data() as any) } as Prize));
       setPrizes(data);
     });
     return () => unsubscribe();
@@ -127,115 +155,148 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const configRef = doc(db, "config", "global");
-    const unsubscribe = onSnapshot(configRef, async (docSnap) => {
-      if (docSnap.exists()) {
-        setGlobalConfig(docSnap.data() as GlobalConfig);
+    const unsubscribe = onSnapshot(configRef, async (snap) => {
+      if (snap.exists()) {
+        setGlobalConfig(snap.data() as GlobalConfig);
       } else {
-        // If config doesn't exist, create it with default values
         const defaultConfig: GlobalConfig = {
           activeTriviaIds: [],
           raffleEnabled: false,
           prizeUrlsEnabled: true,
           triviaPointsLimit: null,
         };
-        try {
-            await writeBatch(db).set(configRef, defaultConfig).commit();
-            setGlobalConfig(defaultConfig);
-        } catch (error) {
-            console.error("Error creating global config:", error);
-        }
+        await setDoc(configRef, defaultConfig);
+        setGlobalConfig(defaultConfig);
       }
     });
     return () => unsubscribe();
   }, []);
 
-  // === Player State Management ===
-  const setPlayer = useCallback((newPlayer: Player | null) => {
-    setPlayerToStorage(newPlayer);
-    _setPlayer(newPlayer);
-    
-    if (newPlayer) {
-      const userProfile = users.find(u => u.username === newPlayer.username);
-      if (userProfile?.password === 'EDSA2025' && userProfile.role === 'user') {
-        setShowPasswordChange(true);
-      }
-    } else {
-      setShowPasswordChange(false);
-    }
-  }, [users]);
+  // === setPlayer & password change modal ===
+  const setPlayer = useCallback(
+    (newPlayer: Player | null) => {
+      setPlayerToStorage(newPlayer);
+      _setPlayer(newPlayer);
 
-  // === Local UI Actions ===
+      if (newPlayer) {
+        const userProfile = users.find((u) => u.username === newPlayer.username);
+        if (userProfile?.password === "EDSA2025" && userProfile.role === "user") {
+          setShowPasswordChange(true);
+        }
+      } else {
+        setShowPasswordChange(false);
+      }
+    },
+    [users]
+  );
+
+  // === Local UI helpers ===
   const setInitialScore = useCallback(() => {
-    _setPlayer(p => p ? { ...p, previousScore: p.score } : null);
+    _setPlayer((p) => (p ? { ...p, previousScore: p.score } : null));
   }, []);
 
   const clearPreviousScore = useCallback(() => {
-    _setPlayer(p => {
+    _setPlayer((p) => {
       if (!p || p.previousScore === undefined) return p;
-      const { previousScore, ...rest } = p;
+      const { previousScore, ...rest } = p as any;
       return rest;
     });
   }, []);
 
-  // === Firestore Write Actions ===
+  // Helpers internos para encontrar user por username
+  const findUserByUsername = (username: string): User | undefined =>
+    users.find((u) => u.username === username);
 
-  // --- User Management (Admin) ---
-  const addUser = useCallback(async (user: Omit<User, 'id' | 'role' | 'score' | 'lastLogin'>) => {
-    const q = query(collection(db, "users"), where("legajo", "==", user.legajo));
-    const existing = await getDocs(q);
-    if (!existing.empty) {
-      return { success: false, message: "El DNI ya está registrado." };
-    }
+  // === Admin: Users ===
+  const addUser = useCallback(
+    async (user: {
+      legajo: string;
+      username: string;
+      password: string;
+      userType: "empleado" | "invitado";
+      seniorityScore: number;
+    }) => {
+      const q = query(collection(db, "users"), where("legajo", "==", user.legajo));
+      const existing = await getDocs(q);
+      if (!existing.empty) {
+        return { success: false, message: "El DNI ya está registrado." };
+      }
 
-    const newUser: Omit<User, 'id'> = {
-      ...user,
-      role: 'user',
-      score: user.seniorityScore || 0,
-      peladoScore: 0,
-      raffleScore: 0,
-      lastLogin: null,
-      completedTrivias: [],
-      answers: {},
-      raffleNumber: null,
-    };
-    await addDoc(collection(db, "users"), newUser);
-    return { success: true };
-  }, []);
+      const newUser: Omit<User, "id"> = {
+        legajo: user.legajo,
+        username: user.username,
+        password: user.password,
+        role: "user",
+        userType: user.userType,
+        score: user.seniorityScore || 0,
+        seniorityScore: user.seniorityScore || 0,
+        peladoScore: 0,
+        raffleScore: 0,
+        lastLogin: null,
+        completedTrivias: [],
+        answers: {},
+        raffleNumber: null,
+      };
 
-  const deleteUser = async (userId: string) => {
-    await deleteDoc(doc(db, "users", userId));
+      await addDoc(collection(db, "users"), newUser);
+      return { success: true };
+    },
+    []
+  );
+
+  const deleteUser = async (username: string) => {
+    const user = findUserByUsername(username);
+    if (!user?.id) return;
+    await deleteDoc(doc(db, "users", user.id));
   };
-  
-  const updateUserScore = async (userId: string, amount: number) => {
-    const userRef = doc(db, "users", userId);
-    await updateDoc(userRef, { score: increment(amount) });
+
+  const updateLastLogin = async (username: string) => {
+    const user = findUserByUsername(username);
+    if (!user?.id) return;
+    await updateDoc(doc(db, "users", user.id), {
+      lastLogin: new Date().toISOString(),
+    });
   };
-  
-  const updateUserPeladoScore = async (userId: string, amount: number) => {
-    const userRef = doc(db, "users", userId);
-    await updateDoc(userRef, { 
+
+  const updateUserScore = async (username: string, amount: number) => {
+    const user = findUserByUsername(username);
+    if (!user?.id) return;
+    await updateDoc(doc(db, "users", user.id), {
+      score: increment(amount),
+    });
+  };
+
+  const updateUserPeladoScore = async (username: string, amount: number) => {
+    const user = findUserByUsername(username);
+    if (!user?.id) return;
+    await updateDoc(doc(db, "users", user.id), {
       peladoScore: increment(amount),
-      score: increment(amount) 
+      score: increment(amount),
     });
   };
-  
-  const updateUserRaffleScore = async (userId: string, amount: number) => {
-     const userRef = doc(db, "users", userId);
-     await updateDoc(userRef, { 
+
+  const updateUserRaffleScore = async (username: string, amount: number) => {
+    const user = findUserByUsername(username);
+    if (!user?.id) return;
+    await updateDoc(doc(db, "users", user.id), {
       raffleScore: increment(amount),
-      score: increment(amount) 
+      score: increment(amount),
     });
   };
 
-  const resetUserPassword = async (userId: string) => {
-    await updateDoc(doc(db, "users", userId), { password: "EDSA2025" });
+  const resetUserPassword = async (username: string) => {
+    const user = findUserByUsername(username);
+    if (!user?.id) return;
+    await updateDoc(doc(db, "users", user.id), {
+      password: "EDSA2025",
+    });
   };
 
-  // --- Trivia, Prize, Config Management (Admin) ---
-  const addOrUpdateTrivia = async (triviaData: Omit<Trivia, 'id'> & { id?: string }) => {
+  // === Admin: Trivias / Prizes / Config ===
+  const addOrUpdateTrivia = async (triviaData: Omit<Trivia, "id"> & { id?: string }) => {
     if (triviaData.id) {
-      const triviaRef = doc(db, "trivias", triviaData.id);
-      await updateDoc(triviaRef, triviaData);
+      const { id, ...rest } = triviaData as any;
+      await updateDoc(doc(db, "trivias", triviaData.id), rest);
     } else {
       await addDoc(collection(db, "trivias"), triviaData);
     }
@@ -243,13 +304,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const deleteTrivia = async (triviaId: string) => {
     await deleteDoc(doc(db, "trivias", triviaId));
-    // Also remove from active trivias
-    await updateGlobalConfig({ activeTriviaIds: arrayRemove(triviaId) as any });
+    // quitar de activeTriviaIds
+    await updateGlobalConfig({ activeTriviaIds: arrayRemove(triviaId) });
   };
-  
-  const addOrUpdatePrize = async (prizeData: Omit<Prize, 'id'> & { id?: string }) => {
+
+  const addOrUpdatePrize = async (prizeData: Omit<Prize, "id"> & { id?: string }) => {
     if (prizeData.id) {
-      await updateDoc(doc(db, "prizes", prizeData.id), prizeData);
+      const { id, ...rest } = prizeData as any;
+      await updateDoc(doc(db, "prizes", prizeData.id), rest);
     } else {
       await addDoc(collection(db, "prizes"), prizeData);
     }
@@ -258,129 +320,155 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const deletePrize = async (prizeId: string) => {
     await deleteDoc(doc(db, "prizes", prizeId));
   };
-  
-  const updateGlobalConfig = async (newConfig: Partial<GlobalConfig>) => {
+
+  const updateGlobalConfig = async (newConfig: any) => {
     const configRef = doc(db, "config", "global");
     await updateDoc(configRef, newConfig);
   };
-  
+
   const resetTriviaForAllUsers = async (triviaId: string) => {
-      const batch = writeBatch(db);
-      users.forEach(user => {
-          if (user.id && user.completedTrivias?.includes(triviaId)) {
-              const userRef = doc(db, "users", user.id);
-              batch.update(userRef, { completedTrivias: arrayRemove(triviaId) });
-          }
-      });
-      await batch.commit();
+    const batch = writeBatch(db);
+    users.forEach((user) => {
+      if (user.id && user.completedTrivias?.includes(triviaId)) {
+        const userRef = doc(db, "users", user.id);
+        batch.update(userRef, {
+          completedTrivias: arrayRemove(triviaId),
+        });
+      }
+    });
+    await batch.commit();
   };
 
-
-  // --- Player Actions ---
-  const changeUserPassword = async (userId: string, newPassword: string) => {
-    await updateDoc(doc(db, "users", userId), { password: newPassword });
+  // === Player actions ===
+  const changeUserPassword = async (username: string, newPassword: string) => {
+    const user = findUserByUsername(username);
+    if (!user?.id) return;
+    await updateDoc(doc(db, "users", user.id), {
+      password: newPassword,
+    });
   };
 
-  const submitAnswer = async (userId: string, triviaId: string, questionId: string, answer: string | null) => {
-    const userRef = doc(db, "users", userId);
-    const user = users.find(u => u.id === userId);
-    const trivia = trivias.find(t => t.id === triviaId);
-    const question = trivia?.questions.find(q => q.id === questionId);
+  const submitAnswer = async (
+    username: string,
+    triviaId: string,
+    questionId: string,
+    answer: string | null
+  ) => {
+    const user = findUserByUsername(username);
+    const trivia = trivias.find((t) => t.id === triviaId);
+    const question = trivia?.questions.find((q) => q.id === questionId);
+    if (!user?.id || !trivia || !question) return;
 
-    if (!user || !trivia || !question) return;
-
+    const userRef = doc(db, "users", user.id);
     const isCorrect = question.correctAnswer === answer;
     let scoreGained = 0;
 
     if (isCorrect) {
-        const currentTriviaPoints = (user.score || 0) - (user.seniorityScore || 0) - (user.peladoScore || 0) - (user.raffleScore || 0);
-        if (globalConfig?.triviaPointsLimit === null || globalConfig?.triviaPointsLimit === undefined || currentTriviaPoints < globalConfig.triviaPointsLimit) {
-            scoreGained = question.points || 0;
-        }
+      const currentTriviaPoints =
+        (user.score || 0) -
+        (user.seniorityScore || 0) -
+        (user.peladoScore || 0) -
+        (user.raffleScore || 0);
+
+      if (
+        globalConfig?.triviaPointsLimit === null ||
+        currentTriviaPoints < globalConfig.triviaPointsLimit
+      ) {
+        scoreGained = question.points || 0;
+      }
     }
-    
-    // Using dot notation for nested map update
+
     const answerPath = `answers.${triviaId}.${questionId}`;
     await updateDoc(userRef, {
-        [answerPath]: isCorrect,
-        score: increment(scoreGained)
+      [answerPath]: isCorrect,
+      score: increment(scoreGained),
     });
   };
 
-  const finalizeTrivia = async (userId: string, triviaId: string) => {
-    const userRef = doc(db, "users", userId);
-    await updateDoc(userRef, {
-        completedTrivias: arrayUnion(triviaId)
+  const finalizeTrivia = async (username: string, triviaId: string) => {
+    const user = findUserByUsername(username);
+    if (!user?.id) return;
+    await updateDoc(doc(db, "users", user.id), {
+      completedTrivias: arrayUnion(triviaId),
     });
   };
 
-  const selectRaffleNumber = async (userId: string, number: number): Promise<boolean> => {
-      const userRef = doc(db, "users", userId);
+  const selectRaffleNumber = async (
+    username: string,
+    number: number
+  ): Promise<boolean> => {
+    const user = findUserByUsername(username);
+    if (!user?.id) return false;
 
-      // Check if number is already taken
-      const q = query(collection(db, 'users'), where('raffleNumber', '==', number));
-      const querySnapshot = await getDocs(q);
+    const userRef = doc(db, "users", user.id);
+    const qSnap = await getDocs(
+      query(collection(db, "users"), where("raffleNumber", "==", number))
+    );
 
-      if (!querySnapshot.empty) {
-          return false; // Number is taken
-      }
+    // Si alguien más ya tiene ese número y no soy yo → no se puede
+    if (!qSnap.empty) {
+      const someoneElse = qSnap.docs.find((d) => d.id !== user.id);
+      if (someoneElse) return false;
+    }
 
-      // If not taken, assign it
-      await updateDoc(userRef, { raffleNumber: number });
-      return true;
+    await updateDoc(userRef, { raffleNumber: number });
+    return true;
   };
+
+  // === Derivados de globalConfig ===
+  const activeTriviaIds = globalConfig?.activeTriviaIds || [];
+  const raffleEnabled = globalConfig?.raffleEnabled ?? false;
+  const prizeUrlsEnabled = globalConfig?.prizeUrlsEnabled ?? true;
+  const triviaPointsLimit = globalConfig?.triviaPointsLimit ?? null;
 
   const value: GameContextType = {
-    // State
     users,
     trivias,
     prizes,
     globalConfig,
+    activeTriviaIds,
+    raffleEnabled,
+    prizeUrlsEnabled,
+    triviaPointsLimit,
+
     player,
-    showPasswordChange,
-    currentQuestionIndex,
-
-    // Setters
     setPlayer,
+    showPasswordChange,
     setShowPasswordChange,
-setCurrentQuestionIndex,
+    currentQuestionIndex,
+    setCurrentQuestionIndex,
 
-    // Admin Actions
     addUser,
     deleteUser,
     updateUserScore,
     updateUserPeladoScore,
     updateUserRaffleScore,
     resetUserPassword,
+    updateLastLogin,
+
     addOrUpdateTrivia,
     deleteTrivia,
     addOrUpdatePrize,
     deletePrize,
     updateGlobalConfig,
     resetTriviaForAllUsers,
-    
-    // Player Actions
+
     changeUserPassword,
     submitAnswer,
     finalizeTrivia,
     selectRaffleNumber,
 
-    // Local UI
     setInitialScore,
     clearPreviousScore,
   };
 
-  return (
-    <GameContext.Provider value={value}>
-      {children}
-    </GameContext.Provider>
-  );
+  return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }
 
 export function useGame() {
   const context = useContext(GameContext);
   if (context === undefined) {
-    throw new Error('useGame must be used within a GameProvider');
+    throw new Error("useGame must be used within a GameProvider");
   }
   return context;
 }

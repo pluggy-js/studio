@@ -59,15 +59,20 @@ export function PrizeForm({ prize, onSave, onCancel }: PrizeFormProps) {
   const watchedImageUrl = form.watch("src");
 
   function onSubmit(data: PrizeFormValues) {
-    onSave({
-      id: prize?.id,
+    const dataToSave: Omit<Prize, 'id'> & { id?: string } = {
       alt: data.alt,
       description: data.description,
       cost: data.cost,
       src: data.src,
       productUrl: data.productUrl,
       type: 'prize',
-    });
+    };
+
+    if (prize?.id) {
+      dataToSave.id = prize.id;
+    }
+    
+    onSave(dataToSave);
   }
   
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -142,7 +147,7 @@ export function PrizeForm({ prize, onSave, onCancel }: PrizeFormProps) {
             <FormItem>
               <FormLabel>URL del Producto (Opcional)</FormLabel>
               <FormControl>
-                <Input placeholder="https://ejemplo.com/producto" {...field} />
+                <Input placeholder="https://ejemplo.com/producto" {...field} value={field.value || ''} />
               </FormControl>
               <FormMessage />
             </FormItem>

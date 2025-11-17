@@ -247,14 +247,15 @@ export default function UsersPage() {
   const form = useForm<NewUserFormValues>({
     resolver: zodResolver(newUserSchema),
     defaultValues: {
-      userType: 'empleado',
-      seniorityScore: 0,
-    }
+        legajo: "",
+        username: "",
+        seniorityScore: 0,
+        userType: "empleado"
+      }
   });
 
   const handleAddUser = async (data: NewUserFormValues) => {
     setError(null);
-    form.formState.isSubmitting = true;
     const result = await addUser({
         legajo: data.legajo,
         username: data.username,
@@ -268,7 +269,6 @@ export default function UsersPage() {
     } else {
         setError(result.message || "No se pudo crear el usuario.");
     }
-    form.formState.isSubmitting = false;
 };
 
   const openConfirmationDialog = (type: 'delete' | 'reset', user: User) => {
