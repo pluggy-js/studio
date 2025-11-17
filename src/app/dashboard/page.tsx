@@ -108,7 +108,7 @@ export default function DashboardHomePage() {
             allMissionsCompleted && "text-green-400"
           )}>
             {hasAvailableMissions
-              ? '¡TENÉS MISIONES DISPONIBLES!'
+              ? '¡HAY MISIONES DISPONIBLES COMPLETALAS PARA GANAR EDSACOINS!'
               : '¡COMPLETASTE TODAS LAS MISIONES DISPONIBLES!'}
           </p>
       </div>

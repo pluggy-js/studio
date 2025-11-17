@@ -5,6 +5,17 @@
 import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback, useEffect } from 'react';
 import type { User, Question, Player, Trivia, UserAnswers, Prize } from '@/lib/types';
 import initialPrizesData from '@/lib/placeholder-images.json';
+import { db } from "@/lib/firebase";
+import {
+  collection,
+  addDoc,
+  query,
+  where,
+  getDocs
+} from "firebase/firestore";
+import { onSnapshot } from "firebase/firestore";
+
+
 
 const initialUsers: User[] = [
   { legajo: '111', username: 'juan', password: 'EDSA2025', role: 'user', userType: 'empleado', score: 300, seniorityScore: 100, peladoScore: 0, raffleScore: 0, lastLogin: null, completedTrivias: [], answers: {}, raffleNumber: null },
@@ -159,7 +170,7 @@ const setToStorage = (key: string, value: any) => {
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [activeTriviaIds, setActiveTriviaIds] = useState<string[]>(() => getFromStorage(ACTIVE_TRIVIAS_STORAGE_KEY, ["1"]));
-  const [users, setUsers] = useState<User[]>(() => getFromStorage(USERS_STORAGE_KEY, initialUsers));
+  const [users, setUsers] = useState<User[]>([]);
   const [player, _setPlayer] = useState<Player | null>(() => getFromStorage(PLAYER_STORAGE_KEY, null));
   const [trivias, setTrivias] = useState<Trivia[]>(() => getFromStorage(TRIVIAS_STORAGE_KEY, initialTrivias));
   const [prizes, setPrizes] = useState<Prize[]>(() => getFromStorage(PRIZES_STORAGE_KEY, initialPrizes));
@@ -217,6 +228,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [player?.username]); // Runs when player is loaded from storage
 
+  useEffect(() => {
+    const q = collection(db, "users");
+  
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const data: User[] = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      })) as User[];
+  
+      setUsers(data);
+    });
+  
+    return () => unsubscribe();
+  }, []);
+  
+
 
   const updateLastLogin = useCallback((username: string) => {
     setUsers(prevUsers => 
@@ -270,31 +297,50 @@ export function GameProvider({ children }: { children: ReactNode }) {
         return rest;
     });
   }, []);
-
-  const addUser = useCallback((user: Omit<User, 'role' | 'score' | 'lastLogin'> & { score: number, seniorityScore: number }): boolean => {
-    let success = false;
-    setUsers(currentUsers => {
-      if (currentUsers.some(u => u.legajo === user.legajo || u.username === user.username)) {
-        success = false;
-        return currentUsers;
-      }
-      success = true;
-      const newUser: User = {
-          ...user,
-          role: 'user',
-          score: user.seniorityScore || 0,
-          seniorityScore: user.seniorityScore || 0,
-          peladoScore: 0,
-          raffleScore: 0,
-          completedTrivias: [],
-          answers: {},
-          raffleNumber: null,
-          lastLogin: null
-      };
-      return [...currentUsers, newUser];
-    });
-    return success;
+  const addUser = useCallback(async (user: {
+    legajo: string;
+    username: string;
+    password: string;
+    userType: 'empleado' | 'invitado';
+    seniorityScore: number;
+  }) => {
+  
+    // 1. Validar si ya existe alguien con ese legajo
+    const q = query(
+      collection(db, "users"),
+      where("legajo", "==", user.legajo)
+    );
+  
+    const existing = await getDocs(q);
+  
+    if (!existing.empty) {
+      return { success: false, message: "El DNI ya está registrado." };
+    }
+  
+    // 2. Crear estructura EXACTA de usuario como la tuya
+    const newUser = {
+      legajo: user.legajo,
+      username: user.username,
+      password: user.password,
+      role: "user",
+      userType: user.userType,
+      score: user.seniorityScore,
+      seniorityScore: user.seniorityScore,
+      peladoScore: 0,
+      raffleScore: 0,
+      completedTrivias: [],
+      answers: {},
+      raffleNumber: null,
+      lastLogin: null,
+    };
+  
+    // 3. Guardar en Firestore
+    await addDoc(collection(db, "users"), newUser);
+  
+    // 4. DEVOLVER éxito
+    return { success: true };
   }, []);
+  
 
   const deleteUser = useCallback((username: string) => {
     setUsers(prevUsers => {

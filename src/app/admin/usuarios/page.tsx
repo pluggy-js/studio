@@ -252,24 +252,23 @@ export default function UsersPage() {
   });
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = form;
 
-  const handleAddUser = (data: NewUserFormValues) => {
+  const handleAddUser = async (data: NewUserFormValues) => {
     setError(null);
-    const success = addUser({
-      legajo: data.legajo,
-      username: data.username,
-      password: "EDSA2025",
-      role: "user",
-      score: data.seniorityScore || 0,
-      seniorityScore: data.seniorityScore || 0,
-      userType: data.userType,
+
+    const result = await addUser({
+        legajo: data.legajo,
+        username: data.username,
+        password: "EDSA2025",
+        userType: data.userType,
+        seniorityScore: data.seniorityScore || 0,
     });
 
-    if (success) {
+    if (result.success) {
         reset();
     } else {
-        setError(`El DNI '${data.legajo}' o el usuario '${data.username}' ya existen.`);
+        setError(result.message || "No se pudo crear el usuario.");
     }
-  };
+};
 
   const openConfirmationDialog = (type: 'delete' | 'reset', username: string) => {
     setActionToConfirm({ type, username });

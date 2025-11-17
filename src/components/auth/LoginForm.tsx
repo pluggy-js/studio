@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -14,6 +13,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from 'lucide-react';
 import { useGame } from '@/context/GameContext';
 
+// 🔥 IMPORTS DE FIREBASE
+import { db } from "@/lib/firebase";
+import { collection, query, where, getDocs, updateDoc } from "firebase/firestore";
+
 const loginSchema = z.object({
   legajo: z.string().min(1, { message: 'El DNI es requerido' }),
   password: z.string().min(1, { message: 'La contraseña es requerida' }),
@@ -24,28 +27,61 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const { users, setPlayer, updateLastLogin } = useGame();
+
+  // Desde tu GameContext (pero ya no usaremos el backend local)
+  const { setPlayer } = useGame();
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
 
-  const onSubmit = (data: LoginFormValues) => {
+  const onSubmit = async (data: LoginFormValues) => {
     setError(null);
-    const user = users.find(
-      (u) => u.legajo === data.legajo && u.password === data.password
-    );
 
-    if (user) {
-      setPlayer({ username: user.username, score: user.score });
-      updateLastLogin(user.username);
-      if (user.role === 'admin') {
-        router.push('/admin');
-      } else {
-        router.push('/dashboard');
+    try {
+      // 1. Buscar usuario en Firestore por legajo
+      const q = query(
+        collection(db, "users"),
+        where("legajo", "==", data.legajo)
+      );
+
+      const querySnapshot = await getDocs(q);
+
+      if (querySnapshot.empty) {
+        setError("Usuario no encontrado.");
+        return;
       }
-    } else {
-      setError('Credenciales incorrectas. Por favor, inténtalo de nuevo.');
+
+      const userDoc = querySnapshot.docs[0];
+      const user = userDoc.data();
+
+      // 2. Verificar contraseña
+      if (user.password !== data.password) {
+        setError("Contraseña incorrecta.");
+        return;
+      }
+
+      // 3. Actualizar lastLogin en Firestore
+      await updateDoc(userDoc.ref, {
+        lastLogin: new Date().toISOString(),
+      });
+
+      // 4. Guardar usuario en tu GameContext
+      setPlayer({
+        username: user.username,
+        score: user.score,
+      });
+
+      // 5. Redirección según rol
+      if (user.role === "admin") {
+        router.push("/admin");
+      } else {
+        router.push("/dashboard");
+      }
+
+    } catch (err) {
+      console.error(err);
+      setError("Hubo un error al iniciar sesión.");
     }
   };
 
