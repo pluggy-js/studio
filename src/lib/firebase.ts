@@ -5,12 +5,12 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDQzGyK7fdNVzowmf_48LZKpsjn3zPtEMY",
-  authDomain: "ed-fiesta-app.firebaseapp.com",
-  projectId: "ed-fiesta-app",
-  storageBucket: "ed-fiesta-app.appspot.com",
-  messagingSenderId: "195953170468",
-  appId: "1:195953170468:web:51e056c35959aac23d60b1"
+  apiKey: "AIzaSyBCOYmjnsaJAKbsvP-0tD9_dWWigy9bXVc",
+  authDomain: "edsafest-trivia-copy-657-f3bb7.firebaseapp.com",
+  projectId: "edsafest-trivia-copy-657-f3bb7",
+  storageBucket: "edsafest-trivia-copy-657-f3bb7.firebasestorage.app",
+  messagingSenderId: "846545090052",
+  appId: "1:846545090052:web:4e97d5d2e5d9f50c15e751"
 };
 
 const app = initializeApp(firebaseConfig);

@@ -75,28 +75,38 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
 
   function onSubmit(data: QuestionFormValues) {
     onSave({
-      id: question?.id || Date.now().toString(),
+      id: question?.id || `q-${Date.now()}`,
       ...data,
     });
   }
   
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>): Promise<string | null> => {
+    return new Promise((resolve, reject) => {
+        const file = event.target.files?.[0];
+        if (!file) {
+            resolve(null);
+            return;
+        }
 
-    if (file.size > MAX_FILE_SIZE) {
-        form.setError("imageUrl", { message: "La imagen no debe pesar más de 4MB." });
-        return;
-    }
+        if (file.size > MAX_FILE_SIZE) {
+            form.setError("imageUrl", { message: "La imagen no debe pesar más de 4MB." });
+            reject(new Error("File size exceeded"));
+            return;
+        }
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-        form.setValue("imageUrl", reader.result as string, { shouldValidate: true });
-    };
-    reader.onerror = () => {
-        form.setError("imageUrl", { message: "No se pudo leer el archivo." });
-    }
-    reader.readAsDataURL(file);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            const result = reader.result as string;
+            form.setValue("imageUrl", result, { shouldValidate: true });
+            resolve(result);
+        };
+        reader.onerror = () => {
+            const error = new Error("No se pudo leer el archivo.");
+            form.setError("imageUrl", { message: error.message });
+            reject(error);
+        }
+        reader.readAsDataURL(file);
+    });
   };
 
 
@@ -139,7 +149,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
                       <Button type="button" variant="outline" asChild>
                           <span>
                             <ImageIcon className="mr-2"/>
-                            Subir Imagen
+                            {watchedImageUrl ? 'Cambiar Imagen' : 'Subir Imagen'}
                           </span>
                       </Button>
                    </label>
@@ -153,7 +163,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
                        variant="destructive"
                        size="icon"
                        className="absolute top-2 right-2 h-6 w-6"
-                       onClick={() => form.setValue('imageUrl', '')}
+                       onClick={() => form.setValue('imageUrl', '', { shouldValidate: true })}
                      >
                        <Trash2 className="h-4 w-4"/>
                      </Button>
@@ -265,7 +275,9 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
           <Button type="button" variant="ghost" onClick={onCancel}>
             Cancelar
           </Button>
-          <Button type="submit">Guardar Pregunta</Button>
+          <Button type="submit" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? "Guardando..." : "Guardar Pregunta"}
+          </Button>
         </div>
       </form>
     </Form>
