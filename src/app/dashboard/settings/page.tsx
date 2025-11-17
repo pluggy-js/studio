@@ -6,17 +6,24 @@ import { Settings } from 'lucide-react';
 import { ChangePasswordForm } from '@/components/user/ChangePasswordForm';
 import { useGame } from '@/context/GameContext';
 import { Toaster } from '@/components/ui/toaster';
+import { useMemo } from 'react';
 
 
 export default function UserSettingsPage() {
-    const { player, changeUserPassword } = useGame();
+    const { player, users, changeUserPassword } = useGame();
 
-    if (!player) {
+    const currentUser = useMemo(() => {
+        if (!player) return null;
+        return users.find(u => u.username === player.username);
+    }, [player, users]);
+
+    if (!currentUser || !currentUser.id) {
         return null;
     }
 
-    const handleChangePassword = (newPassword: string) => {
-        changeUserPassword(player.username, newPassword);
+    const handleChangePassword = async (newPassword: string) => {
+        if (!currentUser.id) return;
+        await changeUserPassword(currentUser.id, newPassword);
     };
 
     return (

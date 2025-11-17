@@ -22,6 +22,7 @@ export type UserAnswers = {
 };
 
 export type User = {
+    id?: string; // Firestore document ID
     legajo: string;
     username: string;
     password?: string;
@@ -55,4 +56,11 @@ export type Prize = {
     productUrl?: string;
     'data-ai-hint'?: string;
     type?: string;
+}
+
+export type GlobalConfig = {
+    activeTriviaIds: string[];
+    raffleEnabled: boolean;
+    prizeUrlsEnabled: boolean;
+    triviaPointsLimit: number | null;
 }

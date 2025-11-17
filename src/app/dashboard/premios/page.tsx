@@ -17,7 +17,7 @@ import Link from 'next/link';
 
 
 export default function PremiosPage() {
-    const { prizes, prizeUrlsEnabled } = useGame();
+    const { prizes, globalConfig } = useGame();
 
     return (
         <div>
@@ -49,7 +49,7 @@ export default function PremiosPage() {
                           <CardDescription className="text-xs">{prize.description}</CardDescription>
                         </CardContent>
                          <CardFooter className="flex flex-col items-start gap-2 p-4 pt-0">
-                            {prizeUrlsEnabled && prize.productUrl && (
+                            {globalConfig?.prizeUrlsEnabled && prize.productUrl && (
                                 <Button asChild className="w-full">
                                     <Link href={prize.productUrl} target="_blank" rel="noopener noreferrer">
                                         <ExternalLink className="mr-2 h-4 w-4" />

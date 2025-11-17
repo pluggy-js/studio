@@ -17,7 +17,7 @@ import { useMemo } from 'react';
 import type { User, Trivia } from '@/lib/types';
 
 export default function DashboardGamesPage() {
-  const { player, users, trivias, activeTriviaIds, setInitialScore, setCurrentQuestionIndex } = useGame();
+  const { player, users, trivias, globalConfig, setInitialScore, setCurrentQuestionIndex } = useGame();
   const router = useRouter();
 
   const handlePlay = (triviaId: string) => {
@@ -37,19 +37,20 @@ export default function DashboardGamesPage() {
   }, [player, users]);
 
   const triviasToDisplay = useMemo(() => {
-    if (!currentUser) return [];
+    if (!currentUser || !globalConfig) return [];
 
     const completedIds = currentUser.completedTrivias || [];
+    const activeIds = globalConfig.activeTriviaIds || [];
     
     const allRelevantTrivias = trivias.filter(trivia => 
-      activeTriviaIds.includes(trivia.id) || completedIds.includes(trivia.id)
+      activeIds.includes(trivia.id) || completedIds.includes(trivia.id)
     );
     
     // Remove duplicates
     const uniqueTrivias = Array.from(new Map(allRelevantTrivias.map(t => [t.id, t])).values());
     
     return uniqueTrivias;
-  }, [trivias, activeTriviaIds, currentUser]);
+  }, [trivias, globalConfig, currentUser]);
 
 
   return (
@@ -63,7 +64,7 @@ export default function DashboardGamesPage() {
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {triviasToDisplay.map(trivia => {
                 const isCompleted = currentUser?.completedTrivias?.includes(trivia.id);
-                const isActive = activeTriviaIds.includes(trivia.id);
+                const isActive = globalConfig?.activeTriviaIds.includes(trivia.id);
 
                 return (
                     <Card key={trivia.id} className={`flex flex-col ${isCompleted ? 'bg-muted/70' : ''}`}>
@@ -87,11 +88,10 @@ export default function DashboardGamesPage() {
                             )}
                         </CardContent>
                         <CardFooter className="flex flex-col gap-2">
-                            {isActive && (
+                            {isActive && !isCompleted && (
                                 <Button 
                                     onClick={() => handlePlay(trivia.id)} 
                                     className="w-full"
-                                    disabled={isCompleted}
                                 >
                                 <Play className="mr-2 h-4 w-4" />
                                 Jugar Trivia

@@ -85,19 +85,25 @@ const formatLastLogin = (date: string | null) => {
 };
 
 const PointsManager = ({
+  userId,
   onUpdate,
   placeholder,
 }: {
-  onUpdate: (amount: number, operation: 'add' | 'subtract') => void;
+  userId: string;
+  onUpdate: (userId: string, amount: number) => Promise<void>;
   placeholder: string;
 }) => {
   const [amount, setAmount] = useState<number | ''>('');
+  const [loading, setLoading] = useState(false);
 
-  const handleUpdate = (operation: 'add' | 'subtract') => {
+  const handleUpdate = async (operation: 'add' | 'subtract') => {
     const value = Number(amount);
     if (value > 0) {
-      onUpdate(value, operation);
+      setLoading(true);
+      const updateAmount = operation === 'add' ? value : -value;
+      await onUpdate(userId, updateAmount);
       setAmount('');
+      setLoading(false);
     }
   };
 
@@ -110,6 +116,7 @@ const PointsManager = ({
         className="h-9 w-20 text-center md:w-24"
         placeholder={placeholder}
         min="1"
+        disabled={loading}
       />
       <div className="flex items-center gap-1">
         <Button
@@ -118,7 +125,7 @@ const PointsManager = ({
           size="icon"
           className="h-8 w-8"
           onClick={() => handleUpdate('add')}
-          disabled={!amount}
+          disabled={!amount || loading}
           >
           <PlusCircle className="h-4 w-4" />
         </Button>
@@ -128,7 +135,7 @@ const PointsManager = ({
           size="icon"
           className="h-8 w-8"
           onClick={() => handleUpdate('subtract')}
-          disabled={!amount}
+          disabled={!amount || loading}
           >
           <MinusCircle className="h-4 w-4" />
         </Button>
@@ -138,52 +145,41 @@ const PointsManager = ({
 };
 
 
-const ManageTriviaCoinsForm = ({ username }: { username: string }) => {
+const ManageTriviaCoinsForm = ({ userId }: { userId: string }) => {
     const { updateUserScore } = useGame();
-
-    const handleUpdate = (value: number, operation: 'add' | 'subtract') => {
-        updateUserScore(username, operation === 'add' ? value : -value);
-    };
-
-    return <PointsManager onUpdate={handleUpdate} placeholder="Trivia" />;
+    return <PointsManager userId={userId} onUpdate={updateUserScore} placeholder="Trivia" />;
 };
 
-const ManagePeladoCoinsForm = ({ username }: { username: string }) => {
+const ManagePeladoCoinsForm = ({ userId }: { userId: string }) => {
     const { updateUserPeladoScore } = useGame();
-    
-    const handleUpdate = (value: number, operation: 'add' | 'subtract') => {
-        updateUserPeladoScore(username, operation === 'add' ? value : -value);
-    };
-
-    return <PointsManager onUpdate={handleUpdate} placeholder="Pelado" />;
+    return <PointsManager userId={userId} onUpdate={updateUserPeladoScore} placeholder="Pelado" />;
 };
 
-const ManageRaffleCoinsForm = ({ username }: { username: string }) => {
+const ManageRaffleCoinsForm = ({ userId }: { userId: string }) => {
     const { updateUserRaffleScore } = useGame();
-
-    const handleUpdate = (value: number, operation: 'add' | 'subtract') => {
-        updateUserRaffleScore(username, operation === 'add' ? value : -value);
-    };
-
-    return <PointsManager onUpdate={handleUpdate} placeholder="Sorteo" />;
+    return <PointsManager userId={userId} onUpdate={updateUserRaffleScore} placeholder="Sorteo" />;
 };
 
 const TriviaPointsLimitManager = () => {
-    const { triviaPointsLimit, setTriviaPointsLimit } = useGame();
-    const [limit, setLimit] = useState<string>(triviaPointsLimit === null ? '' : String(triviaPointsLimit));
+    const { globalConfig, updateGlobalConfig } = useGame();
+    const [limit, setLimit] = useState<string>(globalConfig?.triviaPointsLimit === null ? '' : String(globalConfig?.triviaPointsLimit));
     
-    const handleSave = () => {
+    useEffect(() => {
+        setLimit(globalConfig?.triviaPointsLimit === null || globalConfig?.triviaPointsLimit === undefined ? '' : String(globalConfig.triviaPointsLimit))
+    }, [globalConfig?.triviaPointsLimit])
+
+    const handleSave = async () => {
         const numLimit = parseInt(limit, 10);
         if (!isNaN(numLimit) && numLimit >= 0) {
-            setTriviaPointsLimit(numLimit);
+            await updateGlobalConfig({ triviaPointsLimit: numLimit });
         } else {
-            setTriviaPointsLimit(null);
+            await updateGlobalConfig({ triviaPointsLimit: null });
             setLimit('');
         }
     };
     
-    const handleRemove = () => {
-        setTriviaPointsLimit(null);
+    const handleRemove = async () => {
+        await updateGlobalConfig({ triviaPointsLimit: null });
         setLimit('');
     };
 
@@ -210,15 +206,15 @@ const TriviaPointsLimitManager = () => {
                     </div>
                     <div className="flex gap-2 self-end">
                         <Button onClick={handleSave}>Guardar Límite</Button>
-                        <Button onClick={handleRemove} variant="ghost" disabled={triviaPointsLimit === null}>
+                        <Button onClick={handleRemove} variant="ghost" disabled={globalConfig?.triviaPointsLimit === null}>
                             <Unlock className="mr-2 h-4 w-4"/>
                             Quitar Límite
                         </Button>
                     </div>
                 </div>
-                {triviaPointsLimit !== null && (
+                {globalConfig?.triviaPointsLimit !== null && (
                     <p className="text-sm text-muted-foreground mt-4">
-                        El límite actual es de <span className="font-bold text-primary">{triviaPointsLimit}</span> puntos de trivia.
+                        El límite actual es de <span className="font-bold text-primary">{globalConfig?.triviaPointsLimit}</span> puntos de trivia.
                     </p>
                 )}
             </CardContent>
@@ -228,11 +224,11 @@ const TriviaPointsLimitManager = () => {
 
 
 export default function UsersPage() {
-  const { users, addUser, deleteUser, resetUserPassword, triviaPointsLimit, updateUserScore, updateUserPeladoScore, updateUserRaffleScore } = useGame();
+  const { users, addUser, deleteUser, resetUserPassword, globalConfig } = useGame();
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isAlertOpen, setIsAlertOpen] = useState(false);
-  const [actionToConfirm, setActionToConfirm] = useState<{ type: 'delete' | 'reset', username: string } | null>(null);
+  const [actionToConfirm, setActionToConfirm] = useState<{ type: 'delete' | 'reset', user: User } | null>(null);
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
   const [historyUser, setHistoryUser] = useState<User | null>(null);
   const [isClient, setIsClient] = useState(false);
@@ -248,13 +244,13 @@ export default function UsersPage() {
     resolver: zodResolver(newUserSchema),
     defaultValues: {
       userType: 'empleado',
+      seniorityScore: 0,
     }
   });
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = form;
 
   const handleAddUser = async (data: NewUserFormValues) => {
     setError(null);
-
+    form.formState.isSubmitting = true;
     const result = await addUser({
         legajo: data.legajo,
         username: data.username,
@@ -264,24 +260,25 @@ export default function UsersPage() {
     });
 
     if (result.success) {
-        reset();
+        form.reset();
     } else {
         setError(result.message || "No se pudo crear el usuario.");
     }
+    form.formState.isSubmitting = false;
 };
 
-  const openConfirmationDialog = (type: 'delete' | 'reset', username: string) => {
-    setActionToConfirm({ type, username });
+  const openConfirmationDialog = (type: 'delete' | 'reset', user: User) => {
+    setActionToConfirm({ type, user });
     setIsAlertOpen(true);
   };
   
-  const handleConfirmAction = () => {
-    if (!actionToConfirm) return;
+  const handleConfirmAction = async () => {
+    if (!actionToConfirm || !actionToConfirm.user.id) return;
     
     if (actionToConfirm.type === 'delete') {
-      deleteUser(actionToConfirm.username);
+      await deleteUser(actionToConfirm.user.id);
     } else if (actionToConfirm.type === 'reset') {
-      resetUserPassword(actionToConfirm.username);
+      await resetUserPassword(actionToConfirm.user.id);
     }
     
     setIsAlertOpen(false);
@@ -387,23 +384,47 @@ Puntos del Sorteo: ${user.raffleScore || 0}
             </CardHeader>
             <CardContent>
                 <Form {...form}>
-                    <form onSubmit={handleSubmit(handleAddUser)} className="space-y-4">
+                    <form onSubmit={form.handleSubmit(handleAddUser)} className="space-y-4">
                         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="legajo">DNI</Label>
-                                <Input id="legajo" {...register('legajo')} placeholder="ej: 12345678"/>
-                                {errors.legajo && <p className="text-sm text-destructive">{errors.legajo.message}</p>}
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="username">Nombre</Label>
-                                <Input id="username" {...register('username')} placeholder="ej: Juan Perez"/>
-                                {errors.username && <p className="text-sm text-destructive">{errors.username.message}</p>}
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="seniorityScore">EDSAcoins por Antigüedad</Label>
-                                <Input id="seniorityScore" type="number" {...register('seniorityScore')} placeholder="ej: 100"/>
-                                {errors.seniorityScore && <p className="text-sm text-destructive">{errors.seniorityScore.message}</p>}
-                            </div>
+                            <FormField
+                                control={form.control}
+                                name="legajo"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <Label htmlFor="legajo">DNI</Label>
+                                        <FormControl>
+                                             <Input id="legajo" {...field} placeholder="ej: 12345678"/>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="username"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <Label htmlFor="username">Nombre</Label>
+                                         <FormControl>
+                                            <Input id="username" {...field} placeholder="ej: Juan Perez"/>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="seniorityScore"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <Label htmlFor="seniorityScore">EDSAcoins por Antigüedad</Label>
+                                         <FormControl>
+                                            <Input id="seniorityScore" type="number" {...field} placeholder="ej: 100"/>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                             <FormField
                                 control={form.control}
                                 name="userType"
@@ -440,9 +461,9 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                             />
                         </div>
                         {error && <p className="text-sm text-destructive">{error}</p>}
-                        <Button type="submit" disabled={isSubmitting}>
+                        <Button type="submit" disabled={form.formState.isSubmitting}>
                             <UserPlus className="mr-2 h-4 w-4" />
-                            {isSubmitting ? 'Creando...' : 'Crear Usuario'}
+                            {form.formState.isSubmitting ? 'Creando...' : 'Crear Usuario'}
                         </Button>
                     </form>
                 </Form>
@@ -453,18 +474,22 @@ Puntos del Sorteo: ${user.raffleScore || 0}
         
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Search /> Buscar Usuario</CardTitle>
-                <CardDescription>
-                    Filtra la lista de usuarios por su nombre o DNI.
-                </CardDescription>
+                <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+                     <div>
+                        <CardTitle className="flex items-center gap-2"><Search /> Buscar Usuario</CardTitle>
+                        <CardDescription>
+                            Filtra la lista de usuarios por su nombre o DNI.
+                        </CardDescription>
+                     </div>
+                     <div className="w-full md:w-auto md:max-w-xs">
+                        <Input 
+                            placeholder="Escribe un nombre o DNI para buscar..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                     </div>
+                </div>
             </CardHeader>
-            <CardContent>
-                <Input 
-                    placeholder="Escribe un nombre o DNI para buscar..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
-            </CardContent>
         </Card>
 
         <Card>
@@ -475,17 +500,17 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                         <CardDescription>Lista de todos los usuarios registrados en el sistema.</CardDescription>
                     </div>
                     <div className="flex flex-col sm:flex-row w-full md:w-auto items-stretch md:items-center gap-4">
-                       <div className="hidden md:flex items-center space-x-2">
+                       <div className="flex items-center space-x-2">
                             <Switch
                                 id="show-detailed-points"
                                 checked={showDetailedPoints}
                                 onCheckedChange={setShowDetailedPoints}
                             />
-                            <Label htmlFor="show-detailed-points">Mostrar desglose de puntos</Label>
+                            <Label htmlFor="show-detailed-points">Mostrar desglose</Label>
                         </div>
                         <Button onClick={handleExportUsers} variant="outline">
                             <Download className="mr-2 h-4 w-4" />
-                            Exportar tabla como .txt
+                            Exportar .txt
                         </Button>
                         <span className="text-sm text-muted-foreground font-medium text-center md:text-right">
                           {isClient ? `${activeUsersCount} / ${totalUsersCount} activos` : '...'}
@@ -498,10 +523,11 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                 <div className="md:hidden space-y-4">
                     {filteredUsers.length > 0 ? (
                         filteredUsers.map((user) => {
+                            if (!user.id) return null;
                             const triviaScore = getTriviaScore(user);
-                            const limitReached = triviaPointsLimit !== null && triviaScore >= triviaPointsLimit;
+                            const limitReached = globalConfig?.triviaPointsLimit !== null && triviaScore >= globalConfig?.triviaPointsLimit;
                             return (
-                            <Card key={user.username} className="p-4">
+                            <Card key={user.id} className="p-4">
                                 <div className="flex justify-between items-start">
                                     <div>
                                         <div className="font-bold text-lg flex items-center gap-2">
@@ -524,10 +550,10 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                                 <History className="mr-2 h-4 w-4" /> Ver Historial
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
-                                            <DropdownMenuItem onClick={() => openConfirmationDialog('reset', user.username)}>
+                                            <DropdownMenuItem onClick={() => openConfirmationDialog('reset', user)}>
                                                 <KeyRound className="mr-2 h-4 w-4" /> Restablecer Contraseña
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem className="text-destructive" onClick={() => openConfirmationDialog('delete', user.username)}>
+                                            <DropdownMenuItem className="text-destructive" onClick={() => openConfirmationDialog('delete', user)}>
                                                 <Trash2 className="mr-2 h-4 w-4" /> Eliminar Usuario
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
@@ -590,15 +616,15 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                 <div className="grid grid-cols-3 gap-2 text-center">
                                      <div className="flex flex-col items-center gap-2">
                                         <span className="text-muted-foreground font-semibold text-xs">Trivia</span>
-                                        <ManageTriviaCoinsForm username={user.username} />
+                                        <ManageTriviaCoinsForm userId={user.id} />
                                     </div>
                                     <div className="flex flex-col items-center gap-2">
                                         <span className="text-muted-foreground font-semibold text-xs">Pelado</span>
-                                        <ManagePeladoCoinsForm username={user.username} />
+                                        <ManagePeladoCoinsForm userId={user.id} />
                                     </div>
                                     <div className="flex flex-col items-center gap-2">
                                         <span className="text-muted-foreground font-semibold text-xs">Sorteo</span>
-                                        <ManageRaffleCoinsForm username={user.username} />
+                                        <ManageRaffleCoinsForm userId={user.id} />
                                     </div>
                                 </div>
                                 <Separator className="my-3" />
@@ -641,10 +667,11 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                         <TableBody>
                             {filteredUsers.length > 0 ? (
                                 filteredUsers.map((user) => {
+                                    if (!user.id) return null;
                                     const triviaScore = getTriviaScore(user);
-                                    const limitReached = triviaPointsLimit !== null && triviaScore >= triviaPointsLimit;
+                                    const limitReached = globalConfig?.triviaPointsLimit !== null && triviaScore >= globalConfig?.triviaPointsLimit;
                                     return (
-                                    <TableRow key={user.username}>
+                                    <TableRow key={user.id}>
                                         <TableCell className="font-medium">{user.legajo}</TableCell>
                                         <TableCell className="font-medium">{user.username}</TableCell>
                                         <TableCell>
@@ -698,13 +725,13 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                         )}
                                         <TableCell>{formatLastLogin(user.lastLogin)}</TableCell>
                                         <TableCell>
-                                            <ManageTriviaCoinsForm username={user.username} />
+                                            <ManageTriviaCoinsForm userId={user.id} />
                                         </TableCell>
                                         <TableCell>
-                                            <ManagePeladoCoinsForm username={user.username} />
+                                            <ManagePeladoCoinsForm userId={user.id} />
                                         </TableCell>
                                         <TableCell>
-                                            <ManageRaffleCoinsForm username={user.username} />
+                                            <ManageRaffleCoinsForm userId={user.id} />
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <DropdownMenu>
@@ -721,11 +748,11 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                                         Ver Historial
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
-                                                    <DropdownMenuItem onClick={() => openConfirmationDialog('reset', user.username)}>
+                                                    <DropdownMenuItem onClick={() => openConfirmationDialog('reset', user)}>
                                                         <KeyRound className="mr-2 h-4 w-4" />
                                                         Restablecer Contraseña
                                                     </DropdownMenuItem>
-                                                    <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => openConfirmationDialog('delete', user.username)}>
+                                                    <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => openConfirmationDialog('delete', user)}>
                                                         <Trash2 className="mr-2 h-4 w-4" />
                                                         Eliminar Usuario
                                                     </DropdownMenuItem>
@@ -756,8 +783,8 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                     {actionToConfirm?.type === 'delete'
-                    ? `Esta acción eliminará permanentemente al usuario '${actionToConfirm.username}'. No se puede deshacer.`
-                    : `La contraseña del usuario '${actionToConfirm?.username}' se restablecerá a "EDSA2025".`}
+                    ? `Esta acción eliminará permanentemente al usuario '${actionToConfirm.user.username}'. No se puede deshacer.`
+                    : `La contraseña del usuario '${actionToConfirm?.user.username}' se restablecerá a "EDSA2025".`}
                 </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -783,7 +810,3 @@ Puntos del Sorteo: ${user.raffleScore || 0}
     </div>
   );
 }
-
-    
-
-    

@@ -33,7 +33,7 @@ type PrizeFormValues = z.infer<typeof prizeSchema>;
 
 interface PrizeFormProps {
   prize: Prize | null;
-  onSave: (data: Prize) => void;
+  onSave: (data: Omit<Prize, 'id'> & { id?: string }) => void;
   onCancel: () => void;
 }
 
@@ -60,7 +60,7 @@ export function PrizeForm({ prize, onSave, onCancel }: PrizeFormProps) {
 
   function onSubmit(data: PrizeFormValues) {
     onSave({
-      id: prize?.id || `prize-${Date.now()}`,
+      id: prize?.id,
       alt: data.alt,
       description: data.description,
       cost: data.cost,
@@ -201,7 +201,9 @@ export function PrizeForm({ prize, onSave, onCancel }: PrizeFormProps) {
           <Button type="button" variant="ghost" onClick={onCancel}>
             Cancelar
           </Button>
-          <Button type="submit">Guardar Premio</Button>
+          <Button type="submit" disabled={form.formState.isSubmitting}>
+             {form.formState.isSubmitting ? "Guardando..." : "Guardar Premio"}
+          </Button>
         </div>
       </form>
     </Form>

@@ -35,9 +35,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { arrayRemove, arrayUnion } from "firebase/firestore";
 
 export default function AdminJuegosPage() {
-  const { trivias, setTrivias, activeTriviaIds, setActiveTriviaIds, resetTriviaForAllUsers } = useGame();
+  const { trivias, globalConfig, updateGlobalConfig, addOrUpdateTrivia, deleteTrivia, resetTriviaForAllUsers } = useGame();
   
   const [editingTrivia, setEditingTrivia] = useState<Trivia | null>(null);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
@@ -51,24 +52,23 @@ export default function AdminJuegosPage() {
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   const [triviaToReset, setTriviaToReset] = useState<Trivia | null>(null);
 
-  // TRIVIA MANAGEMENT
-  const handleSaveTrivia = () => {
+  const [newTriviaName, setNewTriviaName] = useState("");
+
+  const handleSaveTrivia = async () => {
     if (editingTrivia) {
       // Edit existing trivia
-      setTrivias(trivias.map(t => t.id === editingTrivia.id ? { ...t, name: newTriviaName } : t));
+      await addOrUpdateTrivia({ ...editingTrivia, name: newTriviaName });
     } else {
       // Add new trivia
-      const newTrivia: Trivia = {
-        id: Date.now().toString(),
+      const newTrivia: Omit<Trivia, 'id'> = {
         name: newTriviaName,
         questions: []
       };
-      setTrivias([...trivias, newTrivia]);
+      await addOrUpdateTrivia(newTrivia);
     }
     closeTriviaForm();
   };
 
-  const [newTriviaName, setNewTriviaName] = useState("");
 
   const openNewTriviaForm = () => {
     setEditingTrivia(null);
@@ -93,10 +93,9 @@ export default function AdminJuegosPage() {
     setIsDeleteConfirmOpen(true);
   }
 
-  const handleDeleteTrivia = () => {
+  const handleDeleteTrivia = async () => {
     if (triviaToDelete) {
-      setActiveTriviaIds(ids => ids.filter(id => id !== triviaToDelete.id));
-      setTrivias(prevTrivias => prevTrivias.filter(t => t.id !== triviaToDelete.id));
+      await deleteTrivia(triviaToDelete.id);
     }
     setIsDeleteConfirmOpen(false);
     setTriviaToDelete(null);
@@ -107,9 +106,9 @@ export default function AdminJuegosPage() {
     setIsResetConfirmOpen(true);
   };
 
-  const handleResetTrivia = () => {
+  const handleResetTrivia = async () => {
     if (triviaToReset) {
-      resetTriviaForAllUsers(triviaToReset.id);
+      await resetTriviaForAllUsers(triviaToReset.id);
     }
     setIsResetConfirmOpen(false);
     setTriviaToReset(null);
@@ -129,45 +128,40 @@ export default function AdminJuegosPage() {
     setIsQuestionFormOpen(true);
   };
 
-  const handleDeleteQuestion = (triviaId: string, questionId: string) => {
-     setTrivias(trivias.map(t => 
-      t.id === triviaId 
-        ? { ...t, questions: t.questions.filter(q => q.id !== questionId) } 
-        : t
-    ));
+  const handleDeleteQuestion = async (triviaId: string, questionId: string) => {
+     const trivia = trivias.find(t => t.id === triviaId);
+     if (!trivia) return;
+     const updatedQuestions = trivia.questions.filter(q => q.id !== questionId);
+     await addOrUpdateTrivia({ ...trivia, questions: updatedQuestions });
   };
 
-  const handleSaveQuestion = (question: Question) => {
+  const handleSaveQuestion = async (question: Question) => {
     if (!editingTrivia) return;
 
-    const questionData = { ...question, id: editingQuestion ? question.id : `${editingTrivia.id}-${Date.now()}` };
+    let updatedQuestions: Question[];
 
     if (editingQuestion) {
       // Edit
-      setTrivias(trivias.map(t => 
-        t.id === editingTrivia.id 
-          ? { ...t, questions: t.questions.map(q => q.id === questionData.id ? questionData : q) } 
-          : t
-      ));
+      updatedQuestions = editingTrivia.questions.map(q => q.id === question.id ? question : q);
     } else {
       // Add
-      setTrivias(trivias.map(t => 
-        t.id === editingTrivia.id 
-          ? { ...t, questions: [...t.questions, questionData] } 
-          : t
-      ));
+      const newQuestion = { ...question, id: `q-${Date.now()}` };
+      updatedQuestions = [...editingTrivia.questions, newQuestion];
     }
+    
+    await addOrUpdateTrivia({ ...editingTrivia, questions: updatedQuestions });
+    
     setIsQuestionFormOpen(false);
     setEditingQuestion(null);
     setEditingTrivia(null);
   };
   
-  const toggleTriviaState = (triviaId: string) => {
-    setActiveTriviaIds(prevIds => 
-      prevIds.includes(triviaId) 
-        ? prevIds.filter(id => id !== triviaId) // Deactivate
-        : [...prevIds, triviaId] // Activate
-    );
+  const toggleTriviaState = async (triviaId: string) => {
+    if (!globalConfig) return;
+    const isActive = globalConfig.activeTriviaIds.includes(triviaId);
+    await updateGlobalConfig({
+      activeTriviaIds: isActive ? arrayRemove(triviaId) as any : arrayUnion(triviaId) as any
+    });
   };
 
 
@@ -189,7 +183,7 @@ export default function AdminJuegosPage() {
           <CardContent>
             {trivias.length > 0 ? (
               trivias.map((trivia) => {
-                const isActive = activeTriviaIds.includes(trivia.id);
+                const isActive = globalConfig?.activeTriviaIds.includes(trivia.id) ?? false;
                 return (
                 <Card key={trivia.id} className="mb-6">
                   <CardHeader>

@@ -37,7 +37,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
 export default function PremiosPage() {
-  const { prizes, setPrizes, prizeUrlsEnabled, setPrizeUrlsEnabled } = useGame();
+  const { prizes, addOrUpdatePrize, deletePrize, globalConfig, updateGlobalConfig } = useGame();
   
   const [editingPrize, setEditingPrize] = useState<Prize | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -64,24 +64,23 @@ export default function PremiosPage() {
     setIsDeleteConfirmOpen(true);
   }
 
-  const handleDeletePrize = () => {
+  const handleDeletePrize = async () => {
     if (prizeToDelete) {
-      setPrizes(prizes.filter((p) => p.id !== prizeToDelete.id));
+      await deletePrize(prizeToDelete.id);
     }
     setIsDeleteConfirmOpen(false);
     setPrizeToDelete(null);
   };
   
-  const handleSavePrize = (prizeData: Prize) => {
-    if (editingPrize) {
-      // Edit existing prize
-      setPrizes(prizes.map(p => p.id === prizeData.id ? prizeData : p));
-    } else {
-      // Add new prize
-      setPrizes([...prizes, { ...prizeData, id: `prize-${Date.now()}` }]);
-    }
+  const handleSavePrize = async (prizeData: Omit<Prize, 'id'> & { id?: string }) => {
+    await addOrUpdatePrize(prizeData);
     closeForm();
   };
+
+  const handleTogglePrizeUrls = async (enabled: boolean) => {
+    await updateGlobalConfig({ prizeUrlsEnabled: enabled });
+  };
+
 
   return (
     <div className="container mx-auto grid gap-8">
@@ -111,11 +110,11 @@ export default function PremiosPage() {
                 <div className="flex items-center space-x-2">
                     <Switch
                         id="prize-url-switch"
-                        checked={prizeUrlsEnabled}
-                        onCheckedChange={setPrizeUrlsEnabled}
+                        checked={globalConfig?.prizeUrlsEnabled ?? false}
+                        onCheckedChange={handleTogglePrizeUrls}
                     />
                     <Label htmlFor="prize-url-switch" className="text-base">
-                        {prizeUrlsEnabled ? 'Enlaces de Premios Visibles' : 'Enlaces de Premios Ocultos'}
+                        {globalConfig?.prizeUrlsEnabled ? 'Enlaces de Premios Visibles' : 'Enlaces de Premios Ocultos'}
                     </Label>
                 </div>
             </CardContent>

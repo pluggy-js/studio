@@ -10,17 +10,23 @@ import {
 } from '@/components/ui/dialog';
 import { ChangePasswordForm } from '@/components/user/ChangePasswordForm';
 import { useGame } from '@/context/GameContext';
+import { useMemo } from 'react';
 
 export function ForcePasswordChange() {
-  const { player, changeUserPassword, showPasswordChange, setShowPasswordChange } = useGame();
+  const { player, users, changeUserPassword, showPasswordChange, setShowPasswordChange } = useGame();
 
-  if (!player || !showPasswordChange) {
+  const currentUser = useMemo(() => {
+      if (!player) return null;
+      return users.find(u => u.username === player.username);
+  }, [player, users]);
+
+  if (!player || !currentUser?.id || !showPasswordChange) {
     return null;
   }
 
-  const handlePasswordChanged = (newPassword: string) => {
-    if (player) {
-        changeUserPassword(player.username, newPassword);
+  const handlePasswordChanged = async (newPassword: string) => {
+    if (currentUser.id) {
+        await changeUserPassword(currentUser.id, newPassword);
     }
     setShowPasswordChange(false);
   };
@@ -46,5 +52,3 @@ export function ForcePasswordChange() {
     </Dialog>
   );
 }
-
-    

@@ -34,7 +34,7 @@ const passwordSchema = z.object({
 type PasswordFormValues = z.infer<typeof passwordSchema>;
 
 interface ChangePasswordFormProps {
-  onSave: (newPassword: string) => void;
+  onSave: (newPassword: string) => Promise<void>;
 }
 
 export function ChangePasswordForm({ onSave }: ChangePasswordFormProps) {
@@ -47,8 +47,8 @@ export function ChangePasswordForm({ onSave }: ChangePasswordFormProps) {
     },
   });
 
-  const onSubmit = (data: PasswordFormValues) => {
-    onSave(data.password);
+  const onSubmit = async (data: PasswordFormValues) => {
+    await onSave(data.password);
     toast({
       title: "¡Éxito!",
       description: "Tu contraseña ha sido actualizada.",

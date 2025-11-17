@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
 export default function DashboardHomePage() {
-  const { player, users, trivias, activeTriviaIds, setInitialScore, clearPreviousScore, raffleEnabled } = useGame();
+  const { player, users, trivias, globalConfig, setInitialScore, clearPreviousScore } = useGame();
   const router = useRouter();
 
   const handlePlay = (triviaId: string) => {
@@ -37,21 +37,24 @@ export default function DashboardHomePage() {
   }, [player, clearPreviousScore]);
 
 
-  const activeTrivias = trivias.filter(t => activeTriviaIds.includes(t.id));
+  const activeTrivias = useMemo(() => {
+      if (!globalConfig) return [];
+      return trivias.filter(t => globalConfig.activeTriviaIds.includes(t.id));
+  }, [trivias, globalConfig]);
 
   const currentUser = useMemo((): User | undefined => {
     if (!player) return undefined;
     return users.find(u => u.username === player.username);
   }, [player, users]);
 
-  if (!player || !currentUser) {
+  if (!player || !currentUser || !globalConfig) {
     return null;
   }
   
-  const fromScore = player.previousScore ?? player.score;
-  const toScore = player.score;
+  const fromScore = player.previousScore ?? currentUser.score;
+  const toScore = currentUser.score;
   
-  const completedTriviasCount = currentUser.completedTrivias?.filter(id => activeTriviaIds.includes(id)).length || 0;
+  const completedTriviasCount = currentUser.completedTrivias?.filter(id => globalConfig.activeTriviaIds.includes(id)).length || 0;
   const totalActiveTrivias = activeTrivias.length;
   const hasAvailableMissions = completedTriviasCount < totalActiveTrivias;
   
@@ -64,20 +67,20 @@ export default function DashboardHomePage() {
           <div className="flex justify-between items-center gap-4">
               <div>
                 <h1 className="text-xl sm:text-2xl font-bold">¡HOLA,</h1>
-                <p className="text-3xl sm:text-4xl font-extrabold text-amber-400">{player.username.toUpperCase()}!</p>
+                <p className="text-3xl sm:text-4xl font-extrabold text-amber-400">{currentUser.username.toUpperCase()}!</p>
               </div>
               <div className="relative bg-gradient-to-br from-primary/10 to-accent/10 p-3 rounded-xl text-center border-2 border-primary/50">
-                {player.raffleNumber ? (
+                {currentUser.raffleNumber ? (
                   <>
                     <Ticket className="h-8 w-8 mx-auto text-primary"/>
-                    <p className="text-2xl font-bold text-primary mt-1">#{String(player.raffleNumber).padStart(3, '0')}</p>
+                    <p className="text-2xl font-bold text-primary mt-1">#{String(currentUser.raffleNumber).padStart(3, '0')}</p>
                     <p className="text-xs text-muted-foreground font-semibold">Tu Nº de Sorteo</p>
                   </>
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full px-2">
                     <Ticket className="h-8 w-8 mx-auto text-muted-foreground/50"/>
                     <p className="text-xs font-semibold text-muted-foreground/80 mt-2 text-center">
-                      {raffleEnabled ? "¡Ya puedes elegir tu número!" : "Sorteo pronto"}
+                      {globalConfig.raffleEnabled ? "¡Ya puedes elegir tu número!" : "Sorteo pronto"}
                     </p>
                   </div>
                 )}

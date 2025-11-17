@@ -2,8 +2,7 @@
 "use client";
 
 import { useGame } from "@/context/GameContext";
-import { useEffect, useState, useMemo, useRef }
-from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -70,12 +69,12 @@ export default function GamePage() {
 
     return () => clearInterval(timer);
   }, [isAnswered, currentQuestion, timeLeft]);
+  
+  const handleTimeUp = async () => {
+    if (isAnswered) return; 
 
-  const handleTimeUp = () => {
-    if (isAnswered) return; // Prevent multiple executions
-
-    if(player && triviaId && currentQuestion) {
-      submitAnswer(player.username, triviaId, currentQuestion.id, null);
+    if(currentUser?.id && triviaId && currentQuestion) {
+      await submitAnswer(currentUser.id, triviaId, currentQuestion.id, null);
     }
     setIsAnswered(true);
   };
@@ -109,11 +108,11 @@ export default function GamePage() {
   }, [isAnswered]);
 
 
-  const handleAnswerClick = (option: string) => {
-    if (isAnswered || !player || !triviaId || !currentQuestion) return;
+  const handleAnswerClick = async (option: string) => {
+    if (isAnswered || !currentUser?.id || !triviaId || !currentQuestion) return;
 
     setSelectedAnswer(option);
-    submitAnswer(player.username, triviaId, currentQuestion.id, option); 
+    await submitAnswer(currentUser.id, triviaId, currentQuestion.id, option); 
     setIsAnswered(true);
   };
 
@@ -127,7 +126,6 @@ export default function GamePage() {
       return isCorrect ? "default" : "destructive";
     }
     
-    // Don't reveal the correct answer if the user chose the wrong one.
     if (selectedAnswer !== currentQuestion.correctAnswer && isCorrect) {
         return "outline";
     }

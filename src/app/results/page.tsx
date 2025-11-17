@@ -38,11 +38,14 @@ export default function ResultsPage() {
   }, [triviaResults, trivia]);
 
   useEffect(() => {
-    if (player && triviaId && triviaResults !== undefined) {
-      finalizeTrivia(player.username, triviaId);
+    if (currentUser?.id && triviaId && triviaResults !== undefined) {
+      const alreadyFinalized = currentUser.completedTrivias?.includes(triviaId);
+      if (!alreadyFinalized) {
+        finalizeTrivia(currentUser.id, triviaId);
+      }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [triviaId, player?.username, triviaResults]); // Dependency on player.username to ensure it runs when player is loaded
+  }, [triviaId, currentUser?.id, triviaResults]);
   
   useEffect(() => {
     if (!player) {
@@ -55,8 +58,6 @@ export default function ResultsPage() {
     router.push('/dashboard');
   };
 
-  // Render a loading state or null if critical data isn't available yet
-  // This prevents the main content from rendering on the server if player is null
   if (!player || !currentUser) {
     return <div className="flex min-h-screen items-center justify-center">Cargando...</div>;
   }
@@ -108,7 +109,7 @@ export default function ResultsPage() {
                             {wasCorrect === false && (
                                 <XCircle className="h-5 w-5 text-destructive" />
                             )}
-                            {wasCorrect === undefined && (
+                            {wasCorrect === undefined && ( // For unanswered questions
                                 <XCircle className="h-5 w-5 text-muted-foreground" />
                             )}
                           </div>

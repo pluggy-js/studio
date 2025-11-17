@@ -15,8 +15,9 @@ import { useState, useMemo } from 'react';
 
 
 export default function RafflePage() {
-  const { raffleEnabled, users, player, selectRaffleNumber } = useGame();
+  const { globalConfig, users, player, selectRaffleNumber } = useGame();
   const [selectedNumber, setSelectedNumber] = useState<number | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const currentUser = useMemo(() => {
     if (!player) return null;
@@ -24,11 +25,11 @@ export default function RafflePage() {
   }, [player, users]);
 
   const activeUsersCount = useMemo(() => {
-    return users.filter(user => user.role === 'user' && user.lastLogin !== null && user.userType === 'empleado').length;
+    return users.filter(user => user.role === 'user' && user.userType === 'empleado').length;
   }, [users]);
   
   const takenNumbers = useMemo(() => {
-    return users.map(u => u.raffleNumber).filter((n): n is number => n !== null);
+    return users.map(u => u.raffleNumber).filter((n): n is number => n !== null && n !== undefined);
   }, [users]);
 
   const handleSelectNumber = (num: number) => {
@@ -36,19 +37,21 @@ export default function RafflePage() {
     setSelectedNumber(num === selectedNumber ? null : num);
   }
   
-  const handleConfirmNumber = () => {
-    if (!selectedNumber || !player) return;
+  const handleConfirmNumber = async () => {
+    if (!selectedNumber || !currentUser?.id) return;
     
-    const success = selectRaffleNumber(player.username, selectedNumber);
+    setIsLoading(true);
+    const success = await selectRaffleNumber(currentUser.id, selectedNumber);
     if (!success) {
       alert("Este número acaba de ser tomado. Por favor, elige otro.");
-      // The context will update the `takenNumbers`, re-rendering the component
     }
+    setIsLoading(false);
   }
 
-  const isPlayerNumberValid = player?.raffleNumber && player.raffleNumber >= 1 && player.raffleNumber <= activeUsersCount;
+  const isPlayerNumberValid = currentUser?.raffleNumber && currentUser.raffleNumber >= 1;
 
   const raffleGrid = useMemo(() => {
+    if (activeUsersCount === 0) return [];
     return Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
         const isTaken = takenNumbers.includes(num);
         const isSelected = selectedNumber === num;
@@ -101,7 +104,7 @@ export default function RafflePage() {
             </CardHeader>
             <CardContent>
                 <Ticket className="h-12 w-12 mx-auto text-primary" />
-                <p className="text-6xl font-bold text-primary mt-2">#{player.raffleNumber}</p>
+                <p className="text-6xl font-bold text-primary mt-2">#{currentUser?.raffleNumber}</p>
             </CardContent>
         </Card>
       </div>
@@ -117,7 +120,7 @@ export default function RafflePage() {
         </p>
       </div>
 
-      {!raffleEnabled ? (
+      {!globalConfig?.raffleEnabled ? (
         <Card>
           <CardHeader>
             <CardTitle>¡Atentos!</CardTitle>
@@ -140,14 +143,14 @@ export default function RafflePage() {
                 </div>
                  {activeUsersCount === 0 && (
                     <p className="text-center text-muted-foreground py-8">
-                        No hay empleados activos para mostrar en el sorteo.
+                        No hay empleados para mostrar en el sorteo.
                     </p>
                 )}
             </CardContent>
             <CardContent>
-                <Button className="w-full" disabled={!selectedNumber} onClick={handleConfirmNumber}>
+                <Button className="w-full" disabled={!selectedNumber || isLoading} onClick={handleConfirmNumber}>
                     <Ticket className="mr-2 h-4 w-4" />
-                    {selectedNumber ? `Confirmar número ${selectedNumber}` : 'Elige un número'}
+                    {isLoading ? 'Confirmando...' : selectedNumber ? `Confirmar número ${selectedNumber}` : 'Elige un número'}
                 </Button>
             </CardContent>
         </Card>

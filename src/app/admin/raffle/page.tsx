@@ -17,21 +17,35 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
+import { doc, updateDoc, writeBatch } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 function RaffleAdminActions() {
-    const { resetRaffle, removeRaffleNumberByNumber } = useGame();
+    const { users, updateGlobalConfig } = useGame();
     const [numberToFree, setNumberToFree] = useState('');
     const [isFreeNumberDialogOpen, setIsFreeNumberDialogOpen] = useState(false);
 
-    const handleResetRaffle = () => {
-        resetRaffle();
+    const handleResetRaffle = async () => {
+        const batch = writeBatch(db);
+        users.forEach(user => {
+            if (user.id && user.raffleNumber !== null) {
+                const userRef = doc(db, "users", user.id);
+                batch.update(userRef, { raffleNumber: null });
+            }
+        });
+        await batch.commit();
     };
     
-    const handleFreeNumber = () => {
+    const handleFreeNumber = async () => {
         const num = parseInt(numberToFree, 10);
-        if (!isNaN(num) && num >= 1) {
-            removeRaffleNumberByNumber(num);
+        if (isNaN(num) || num < 1) return;
+
+        const userToUpdate = users.find(u => u.raffleNumber === num);
+        if (userToUpdate && userToUpdate.id) {
+            const userRef = doc(db, "users", userToUpdate.id);
+            await updateDoc(userRef, { raffleNumber: null });
         }
+        
         setIsFreeNumberDialogOpen(false);
         setNumberToFree('');
     };
@@ -109,10 +123,10 @@ function RaffleAdminActions() {
 }
 
 export default function AdminRafflePage() {
-  const { users, raffleEnabled, setRaffleEnabled } = useGame();
+  const { users, globalConfig, updateGlobalConfig } = useGame();
 
   const activeUsers = useMemo(() => {
-    return users.filter(user => user.role === 'user' && user.lastLogin !== null && user.userType === 'empleado');
+    return users.filter(user => user.role === 'user' && user.userType === 'empleado');
   }, [users]);
 
   const activeUsersCount = activeUsers.length;
@@ -120,7 +134,7 @@ export default function AdminRafflePage() {
   const raffleSelections = useMemo(() => {
     const selections = new Map<number, string>();
     users.forEach(user => {
-      if (user.raffleNumber !== null) {
+      if (user.raffleNumber !== null && user.raffleNumber !== undefined) {
         selections.set(user.raffleNumber, user.username);
       }
     });
@@ -128,6 +142,7 @@ export default function AdminRafflePage() {
   }, [users]);
 
   const raffleGrid = useMemo(() => {
+    if (activeUsersCount === 0) return [];
     return Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
         const userName = raffleSelections.get(num);
         return (
@@ -149,6 +164,9 @@ export default function AdminRafflePage() {
     });
   }, [activeUsersCount, raffleSelections]);
 
+  const handleRaffleToggle = async (enabled: boolean) => {
+      await updateGlobalConfig({ raffleEnabled: enabled });
+  }
 
   return (
     <div className="grid gap-8">
@@ -170,11 +188,11 @@ export default function AdminRafflePage() {
           <div className="flex items-center space-x-2">
             <Switch
               id="raffle-switch"
-              checked={raffleEnabled}
-              onCheckedChange={setRaffleEnabled}
+              checked={globalConfig?.raffleEnabled ?? false}
+              onCheckedChange={handleRaffleToggle}
             />
             <Label htmlFor="raffle-switch" className="text-base">
-              {raffleEnabled ? 'Sorteo Activo' : 'Sorteo Inactivo'}
+              {globalConfig?.raffleEnabled ? 'Sorteo Activo' : 'Sorteo Inactivo'}
             </Label>
           </div>
         </CardContent>
@@ -186,7 +204,7 @@ export default function AdminRafflePage() {
         <CardHeader>
           <CardTitle>Participantes del Sorteo</CardTitle>
           <CardDescription>
-            Se han generado {activeUsersCount} casilleros, uno por cada empleado activo. Los invitados no participan.
+            Se han generado {activeUsersCount} casilleros, uno por cada empleado. Los invitados no participan.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -195,7 +213,7 @@ export default function AdminRafflePage() {
             </div>
             {activeUsersCount === 0 && (
                 <p className="text-center text-muted-foreground py-8">
-                    No hay empleados activos para mostrar en el sorteo.
+                    No hay empleados para mostrar en el sorteo.
                 </p>
             )}
         </CardContent>
