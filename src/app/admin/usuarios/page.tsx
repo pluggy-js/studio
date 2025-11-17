@@ -162,10 +162,14 @@ const ManageRaffleCoinsForm = ({ userId }: { userId: string }) => {
 
 const TriviaPointsLimitManager = () => {
     const { globalConfig, updateGlobalConfig } = useGame();
-    const [limit, setLimit] = useState<string>(globalConfig?.triviaPointsLimit === null ? '' : String(globalConfig?.triviaPointsLimit));
+    const [limit, setLimit] = useState<string>('');
     
     useEffect(() => {
-        setLimit(globalConfig?.triviaPointsLimit === null || globalConfig?.triviaPointsLimit === undefined ? '' : String(globalConfig.triviaPointsLimit))
+        if (globalConfig?.triviaPointsLimit !== null && globalConfig?.triviaPointsLimit !== undefined) {
+            setLimit(String(globalConfig.triviaPointsLimit));
+        } else {
+            setLimit('');
+        }
     }, [globalConfig?.triviaPointsLimit])
 
     const handleSave = async () => {
@@ -206,13 +210,13 @@ const TriviaPointsLimitManager = () => {
                     </div>
                     <div className="flex gap-2 self-end">
                         <Button onClick={handleSave}>Guardar Límite</Button>
-                        <Button onClick={handleRemove} variant="ghost" disabled={globalConfig?.triviaPointsLimit === null}>
+                        <Button onClick={handleRemove} variant="ghost" disabled={globalConfig?.triviaPointsLimit === null || globalConfig?.triviaPointsLimit === undefined}>
                             <Unlock className="mr-2 h-4 w-4"/>
                             Quitar Límite
                         </Button>
                     </div>
                 </div>
-                {globalConfig?.triviaPointsLimit !== null && (
+                {globalConfig?.triviaPointsLimit !== null && globalConfig?.triviaPointsLimit !== undefined && (
                     <p className="text-sm text-muted-foreground mt-4">
                         El límite actual es de <span className="font-bold text-primary">{globalConfig?.triviaPointsLimit}</span> puntos de trivia.
                     </p>
@@ -525,7 +529,7 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                         filteredUsers.map((user) => {
                             if (!user.id) return null;
                             const triviaScore = getTriviaScore(user);
-                            const limitReached = globalConfig?.triviaPointsLimit !== null && triviaScore >= globalConfig?.triviaPointsLimit;
+                            const limitReached = globalConfig?.triviaPointsLimit !== null && globalConfig?.triviaPointsLimit !== undefined && triviaScore >= globalConfig.triviaPointsLimit;
                             return (
                             <Card key={user.id} className="p-4">
                                 <div className="flex justify-between items-start">
@@ -669,7 +673,7 @@ Puntos del Sorteo: ${user.raffleScore || 0}
                                 filteredUsers.map((user) => {
                                     if (!user.id) return null;
                                     const triviaScore = getTriviaScore(user);
-                                    const limitReached = globalConfig?.triviaPointsLimit !== null && triviaScore >= globalConfig?.triviaPointsLimit;
+                                    const limitReached = globalConfig?.triviaPointsLimit !== null && globalConfig?.triviaPointsLimit !== undefined && triviaScore >= globalConfig.triviaPointsLimit;
                                     return (
                                     <TableRow key={user.id}>
                                         <TableCell className="font-medium">{user.legajo}</TableCell>

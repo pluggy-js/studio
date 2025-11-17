@@ -41,7 +41,7 @@ const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
 
 export function PrizeForm({ prize, onSave, onCancel }: PrizeFormProps) {
   const defaultValues: Partial<PrizeFormValues> = prize
-    ? { ...prize }
+    ? { ...prize, productUrl: prize.productUrl || '', src: prize.src || '' }
     : {
         alt: "",
         description: "",

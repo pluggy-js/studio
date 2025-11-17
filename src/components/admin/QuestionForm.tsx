@@ -49,7 +49,7 @@ const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
 
 export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) {
   const defaultValues: Partial<QuestionFormValues> = question
-    ? { ...question, options: question.options.slice(0, 4) }
+    ? { ...question, options: question.options.slice(0, 4), imageUrl: question.imageUrl || '' }
     : {
         text: "",
         imageUrl: "",
@@ -271,5 +271,3 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     </Form>
   );
 }
-
-    
