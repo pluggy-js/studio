@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState } from "react";
@@ -135,18 +136,30 @@ export default function AdminJuegosPage() {
      await addOrUpdateTrivia({ ...trivia, questions: updatedQuestions });
   };
 
-  const handleSaveQuestion = async (question: Question) => {
+  const handleSaveQuestion = async (questionData: Question) => {
     if (!editingTrivia) return;
+
+    // Create a plain object to avoid Firestore "invalid nested entity" errors.
+    const cleanQuestion: Question = {
+      id: questionData.id,
+      text: questionData.text,
+      options: questionData.options,
+      correctAnswer: questionData.correctAnswer,
+      timer: questionData.timer,
+      points: questionData.points,
+      ...(questionData.imageUrl && { imageUrl: questionData.imageUrl }),
+    };
 
     let updatedQuestions: Question[];
 
     if (editingQuestion) {
-      // Edit
-      updatedQuestions = editingTrivia.questions.map(q => q.id === question.id ? question : q);
+      // Edit: Replace the existing question with the clean one.
+      updatedQuestions = editingTrivia.questions.map(q => 
+        q.id === cleanQuestion.id ? cleanQuestion : q
+      );
     } else {
-      // Add
-      const newQuestion = { ...question, id: `q-${Date.now()}` };
-      updatedQuestions = [...editingTrivia.questions, newQuestion];
+      // Add: Append the new clean question.
+      updatedQuestions = [...editingTrivia.questions, cleanQuestion];
     }
     
     await addOrUpdateTrivia({ ...editingTrivia, questions: updatedQuestions });
@@ -413,3 +426,5 @@ export default function AdminJuegosPage() {
     </div>
   );
 }
+
+    
