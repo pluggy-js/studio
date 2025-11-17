@@ -195,7 +195,7 @@ export default function GamePage() {
                         <XCircle className="h-4 w-4" />
                         <AlertTitle>¡Incorrecto!</AlertTitle>
                          <AlertDescription>
-                            La respuesta correcta era: {currentQuestion.correctAnswer}
+                            ¡No te preocupes! Sigue intentando.
                         </AlertDescription>
                     </Alert>
                 ) : (
@@ -203,7 +203,7 @@ export default function GamePage() {
                         <XCircle className="h-4 w-4" />
                         <AlertTitle>¡Tiempo!</AlertTitle>
                          <AlertDescription>
-                            Se acabó el tiempo. La respuesta correcta era: {currentQuestion.correctAnswer}
+                            Se acabó el tiempo. ¡Más rápido la próxima vez!
                         </AlertDescription>
                     </Alert>
                 )}
