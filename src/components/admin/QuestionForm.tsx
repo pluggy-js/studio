@@ -27,6 +27,9 @@ import {
 import type { Question } from "@/lib/types";
 import { PlusCircle, Trash2, Image as ImageIcon } from "lucide-react";
 import Image from "next/image";
+import { useState } from "react";
+import { storage } from "@/lib/firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 const questionSchema = z.object({
   id: z.string().optional(),
@@ -46,55 +49,12 @@ interface QuestionFormProps {
   onCancel: () => void;
 }
 
-const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
-const MAX_DIMENSION = 1280; // Max width/height of 1280px
-
-// Función para comprimir y redimensionar la imagen
-const compressImage = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = (event) => {
-      const img = document.createElement('img');
-      img.src = event.target?.result as string;
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let { width, height } = img;
-
-        if (width > height) {
-          if (width > MAX_DIMENSION) {
-            height *= MAX_DIMENSION / width;
-            width = MAX_DIMENSION;
-          }
-        } else {
-          if (height > MAX_DIMENSION) {
-            width *= MAX_DIMENSION / height;
-            height = MAX_DIMENSION;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          return reject(new Error('No se pudo obtener el contexto del canvas.'));
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-
-        // Comprimir a JPEG con calidad 0.8
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-        resolve(dataUrl);
-      };
-      img.onerror = (error) => reject(error);
-    };
-    reader.onerror = (error) => reject(error);
-  });
-};
-
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) {
-  
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(question?.src || null);
+
   const defaultValues: Partial<QuestionFormValues> = question
     ? { ...question, options: question.options.slice(0, 4), src: question.src || '' }
     : {
@@ -118,9 +78,19 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
   });
 
   const watchedOptions = form.watch("options");
-  const watchedImageSrc = form.watch("src");
   
   async function onSubmit(data: QuestionFormValues) {
+    let imageUrl = question?.src || '';
+
+    if (imageFile) {
+      const storageRef = ref(storage, `trivia-images/${Date.now()}-${imageFile.name}`);
+      await uploadBytes(storageRef, imageFile);
+      imageUrl = await getDownloadURL(storageRef);
+    } else if (!imagePreview) {
+      // If the preview is gone (user deleted it) and there's no new file, clear the src.
+      imageUrl = '';
+    }
+
     onSave({
       id: question?.id || `q-${Date.now()}`,
       text: data.text,
@@ -128,31 +98,26 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
       correctAnswer: data.correctAnswer,
       timer: data.timer,
       points: data.points,
-      src: data.src,
+      src: imageUrl,
     });
-}
+  }
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) {
-      form.setValue('src', '', { shouldValidate: true });
+      setImageFile(null);
+      setImagePreview(null);
       return;
     }
 
-    if (file.size > MAX_FILE_SIZE * 2) { // Permitir un tamaño original mayor antes de comprimir
-        form.setError("src", { message: "La imagen es demasiado grande (máx 8MB)." });
+    if (file.size > MAX_FILE_SIZE) {
+        form.setError("src", { message: "La imagen no debe pesar más de 5MB." });
         return;
     }
     
     form.clearErrors("src");
-
-    try {
-        const compressedDataUrl = await compressImage(file);
-        form.setValue("src", compressedDataUrl, { shouldValidate: true });
-    } catch (error) {
-        console.error("Error al comprimir la imagen:", error);
-        form.setError("src", { message: "No se pudo procesar la imagen." });
-    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
   };
 
 
@@ -173,53 +138,51 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
           )}
         />
         
-        <FormField
-          control={form.control}
-          name="src"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Imagen (Opcional)</FormLabel>
-              <FormControl>
-                <div>
-                   <Input 
-                      type="file" 
-                      id="image-upload" 
-                      className="hidden" 
-                      accept="image/png, image/jpeg, image/gif"
-                      onChange={handleFileChange}
-                    />
-                   <label 
-                      htmlFor="image-upload"
-                      className="cursor-pointer inline-flex items-center gap-2"
-                    >
-                      <Button type="button" variant="outline" asChild>
-                          <span>
-                            <ImageIcon className="mr-2"/>
-                            {watchedImageSrc ? 'Cambiar Imagen' : 'Subir Imagen'}
-                          </span>
-                      </Button>
-                   </label>
-                </div>
-              </FormControl>
-               {watchedImageSrc && (
-                 <div className="mt-4 relative w-full h-48 border rounded-lg overflow-hidden">
-                    <Image src={watchedImageSrc} alt="Vista previa" fill className="object-contain"/>
-                     <Button 
-                       type="button"
-                       variant="destructive"
-                       size="icon"
-                       className="absolute top-2 right-2 h-6 w-6"
-                       onClick={() => form.setValue('src', '', { shouldValidate: true })}
-                     >
-                       <Trash2 className="h-4 w-4"/>
-                     </Button>
-                 </div>
-               )}
-              <FormDescription>La imagen se comprimirá automáticamente.</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <FormItem>
+          <FormLabel>Imagen (Opcional)</FormLabel>
+          <FormControl>
+            <div>
+               <Input 
+                  type="file" 
+                  id="image-upload" 
+                  className="hidden" 
+                  accept="image/png, image/jpeg, image/gif"
+                  onChange={handleFileChange}
+                />
+               <label 
+                  htmlFor="image-upload"
+                  className="cursor-pointer inline-flex items-center gap-2"
+                >
+                  <Button type="button" variant="outline" asChild>
+                      <span>
+                        <ImageIcon className="mr-2"/>
+                        {imagePreview ? 'Cambiar Imagen' : 'Subir Imagen'}
+                      </span>
+                  </Button>
+               </label>
+            </div>
+          </FormControl>
+           {imagePreview && (
+             <div className="mt-4 relative w-full h-48 border rounded-lg overflow-hidden">
+                <Image src={imagePreview} alt="Vista previa" fill className="object-contain"/>
+                 <Button 
+                   type="button"
+                   variant="destructive"
+                   size="icon"
+                   className="absolute top-2 right-2 h-6 w-6"
+                   onClick={() => {
+                     setImageFile(null);
+                     setImagePreview(null);
+                     form.setValue('src', '');
+                   }}
+                 >
+                   <Trash2 className="h-4 w-4"/>
+                 </Button>
+             </div>
+           )}
+          <FormDescription>La imagen no debe pesar más de 5MB.</FormDescription>
+          <FormMessage>{form.formState.errors.src?.message}</FormMessage>
+        </FormItem>
 
 
         <div>
@@ -329,3 +292,5 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     </Form>
   );
 }
+
+    

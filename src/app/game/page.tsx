@@ -158,6 +158,7 @@ export default function GamePage() {
                     alt={`Imagen para la pregunta: ${currentQuestion.text}`}
                     fill
                     className="object-contain"
+                    priority
                 />
             </div>
            )}
@@ -213,3 +214,5 @@ export default function GamePage() {
     </main>
   );
 }
+
+    
