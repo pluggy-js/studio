@@ -68,8 +68,9 @@ export function LoginForm() {
 
       // 4. Guardar usuario en tu GameContext
       setPlayer({
+        id: userDoc.id,          
         username: user.username,
-        score: user.score,
+        score: user.score
       });
 
       // 5. Redirección según rol

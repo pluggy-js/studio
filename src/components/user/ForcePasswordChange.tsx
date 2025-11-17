@@ -25,8 +25,8 @@ export function ForcePasswordChange() {
   }
 
   const handlePasswordChanged = async (newPassword: string) => {
-    if (currentUser.id) {
-        await changeUserPassword(currentUser.id, newPassword);
+    if (player.username) {
+        await changeUserPassword(player.username, newPassword);
     }
     setShowPasswordChange(false);
   };

@@ -10,20 +10,15 @@ import { useMemo } from 'react';
 
 
 export default function UserSettingsPage() {
-    const { player, users, changeUserPassword } = useGame();
+    const { player, changeUserPassword } = useGame();
 
-    const currentUser = useMemo(() => {
-        if (!player) return null;
-        return users.find(u => u.username === player.username);
-    }, [player, users]);
-
-    if (!currentUser || !currentUser.id) {
+    if (!player || !player.username) {
         return null;
     }
 
     const handleChangePassword = async (newPassword: string) => {
-        if (!currentUser.id) return;
-        await changeUserPassword(currentUser.id, newPassword);
+        if (!player.username) return;
+        await changeUserPassword(player.username, newPassword);
     };
 
     return (

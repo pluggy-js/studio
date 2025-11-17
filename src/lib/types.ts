@@ -39,6 +39,7 @@ export type User = {
 };
 
 export type Player = {
+    id?: string;
     username: string;
     score: number;
     answers?: UserAnswers;
