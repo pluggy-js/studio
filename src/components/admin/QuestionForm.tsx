@@ -45,7 +45,7 @@ type QuestionFormValues = z.infer<typeof questionSchema>;
 
 interface QuestionFormProps {
   question: Question | null;
-  onSave: (data: Question) => void;
+  onSave: (data: Question) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -91,7 +91,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
       imageUrl = '';
     }
 
-    onSave({
+    await onSave({
       id: question?.id || `q-${Date.now()}`,
       text: data.text,
       options: data.options,
@@ -146,7 +146,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
                   type="file" 
                   id="image-upload" 
                   className="hidden" 
-                  accept="image/png, image/jpeg, image/gif"
+                  accept="image/png, image/jpeg, image/gif, image/webp"
                   onChange={handleFileChange}
                 />
                <label 
@@ -292,5 +292,3 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     </Form>
   );
 }
-
-    

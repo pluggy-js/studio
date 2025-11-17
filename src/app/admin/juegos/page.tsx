@@ -151,10 +151,8 @@ export default function AdminJuegosPage() {
       updatedQuestions = [...editingTrivia.questions, questionData];
     }
     
-    // The main change is here: wait for the database operation to complete.
     await addOrUpdateTrivia({ ...editingTrivia, questions: updatedQuestions });
     
-    // Only close and reset state AFTER the async operation is done.
     setIsQuestionFormOpen(false);
     setEditingQuestion(null);
     setEditingTrivia(null);
@@ -417,7 +415,3 @@ export default function AdminJuegosPage() {
     </div>
   );
 }
-
-    
-    
-    
