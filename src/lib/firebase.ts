@@ -8,7 +8,7 @@ const firebaseConfig = {
   apiKey: "AIzaSyDQzGyK7fdNVzowmf_48LZKpsjn3zPtEMY",
   authDomain: "ed-fiesta-app.firebaseapp.com",
   projectId: "ed-fiesta-app",
-  storageBucket: "ed-fiesta-app.firebasestorage.app",
+  storageBucket: "ed-fiesta-app.appspot.com",
   messagingSenderId: "195953170468",
   appId: "1:195953170468:web:51e056c35959aac23d60b1"
 };
