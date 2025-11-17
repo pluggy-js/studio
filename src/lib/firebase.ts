@@ -9,10 +9,11 @@ const firebaseConfig = {
   apiKey: "AIzaSyBCOYmjnsaJAKbsvP-0tD9_dWWigy9bXVc",
   authDomain: "edsafest-trivia-copy-657-f3bb7.firebaseapp.com",
   projectId: "edsafest-trivia-copy-657-f3bb7",
-  storageBucket: "edsafest-trivia-copy-657-f3bb7.appspot.com",
+  storageBucket: "edsafest-trivia-copy-657-f3bb7.firebasestorage.app",
   messagingSenderId: "846545090052",
   appId: "1:846545090052:web:4e97d5d2e5d9f50c15e751"
 };
+
 
 const app = initializeApp(firebaseConfig);
 
