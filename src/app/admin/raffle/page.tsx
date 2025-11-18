@@ -125,11 +125,9 @@ function RaffleAdminActions() {
 export default function AdminRafflePage() {
   const { users, globalConfig, updateGlobalConfig } = useGame();
 
-  const activeUsers = useMemo(() => {
-    return users.filter(user => user.role === 'user' && user.userType === 'empleado');
+  const activeEmployeeUsersCount = useMemo(() => {
+    return users.filter(user => user.role === 'user' && user.userType === 'empleado' && user.lastLogin !== null).length;
   }, [users]);
-
-  const activeUsersCount = activeUsers.length;
 
   const raffleSelections = useMemo(() => {
     const selections = new Map<number, string>();
@@ -142,8 +140,8 @@ export default function AdminRafflePage() {
   }, [users]);
 
   const raffleGrid = useMemo(() => {
-    if (activeUsersCount === 0) return [];
-    return Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
+    if (activeEmployeeUsersCount === 0) return [];
+    return Array.from({ length: activeEmployeeUsersCount }, (_, i) => i + 1).map(num => {
         const userName = raffleSelections.get(num);
         return (
           <div
@@ -162,7 +160,7 @@ export default function AdminRafflePage() {
           </div>
         );
     });
-  }, [activeUsersCount, raffleSelections]);
+  }, [activeEmployeeUsersCount, raffleSelections]);
 
   const handleRaffleToggle = async (enabled: boolean) => {
       await updateGlobalConfig({ raffleEnabled: enabled });
@@ -204,16 +202,16 @@ export default function AdminRafflePage() {
         <CardHeader>
           <CardTitle>Participantes del Sorteo</CardTitle>
           <CardDescription>
-            Se han generado {activeUsersCount} casilleros, uno por cada empleado. Los invitados no participan.
+            Se han generado {activeEmployeeUsersCount} casilleros, uno por cada empleado que ha iniciado sesión. Los invitados no participan.
           </CardDescription>
         </CardHeader>
         <CardContent>
             <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-4">
                 {raffleGrid}
             </div>
-            {activeUsersCount === 0 && (
+            {activeEmployeeUsersCount === 0 && (
                 <p className="text-center text-muted-foreground py-8">
-                    No hay empleados para mostrar en el sorteo.
+                    No hay empleados activos para mostrar en el sorteo.
                 </p>
             )}
         </CardContent>

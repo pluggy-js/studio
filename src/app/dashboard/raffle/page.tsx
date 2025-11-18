@@ -24,8 +24,8 @@ export default function RafflePage() {
     return users.find(u => u.username === player.username);
   }, [player, users]);
 
-  const activeUsersCount = useMemo(() => {
-    return users.filter(user => user.role === 'user' && user.userType === 'empleado').length;
+  const activeEmployeeUsersCount = useMemo(() => {
+    return users.filter(user => user.role === 'user' && user.userType === 'empleado' && user.lastLogin !== null).length;
   }, [users]);
   
   const takenNumbers = useMemo(() => {
@@ -51,8 +51,8 @@ export default function RafflePage() {
   const isPlayerNumberValid = currentUser?.raffleNumber && currentUser.raffleNumber >= 1;
 
   const raffleGrid = useMemo(() => {
-    if (activeUsersCount === 0) return [];
-    return Array.from({ length: activeUsersCount }, (_, i) => i + 1).map(num => {
+    if (activeEmployeeUsersCount === 0) return [];
+    return Array.from({ length: activeEmployeeUsersCount }, (_, i) => i + 1).map(num => {
         const isTaken = takenNumbers.includes(num);
         const isSelected = selectedNumber === num;
         return (
@@ -67,7 +67,7 @@ export default function RafflePage() {
             </Button>
         )
     });
-  }, [activeUsersCount, takenNumbers, selectedNumber]);
+  }, [activeEmployeeUsersCount, takenNumbers, selectedNumber]);
 
   if (currentUser?.userType === 'invitado') {
     return (
@@ -141,9 +141,9 @@ export default function RafflePage() {
                 <div className="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-10 lg:grid-cols-10 gap-2">
                     {raffleGrid}
                 </div>
-                 {activeUsersCount === 0 && (
+                 {activeEmployeeUsersCount === 0 && (
                     <p className="text-center text-muted-foreground py-8">
-                        No hay empleados para mostrar en el sorteo.
+                        No hay empleados activos para mostrar en el sorteo.
                     </p>
                 )}
             </CardContent>
