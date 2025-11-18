@@ -80,15 +80,12 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
   const watchedOptions = form.watch("options");
   
   async function onSubmit(data: QuestionFormValues) {
-    let finalImageUrl = question?.imageUrl || '';
+    let finalImageUrl = imagePreview || '';
 
     if (imageFile) {
       const storageRef = ref(storage, `trivia-images/${Date.now()}-${imageFile.name}`);
       await uploadBytes(storageRef, imageFile);
       finalImageUrl = await getDownloadURL(storageRef);
-    } else if (!imagePreview) {
-      // If the preview is gone (user deleted it) and there's no new file, clear the imageUrl.
-      finalImageUrl = '';
     }
 
     await onSave({
@@ -107,6 +104,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     if (!file) {
       setImageFile(null);
       setImagePreview(null);
+      form.setValue('imageUrl', '');
       return;
     }
 
