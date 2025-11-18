@@ -147,10 +147,11 @@ export default function GamePage() {
             <Progress value={progressPercentage} className="w-full mt-2" />
             <p className="text-center font-bold text-lg mt-2">{timeLeft}s</p>
           </div>
-          {currentQuestion.imageUrl && (
-            <div className="relative w-full h-48 md:h-72 mb-4 rounded-lg overflow-hidden">
-                <Image 
-                    src={currentQuestion.imageUrl}
+          {(currentQuestion.imageUrl || currentQuestion.src) && (
+    <div className="relative w-full h-48 md:h-72 mb-4 rounded-lg overflow-hidden">
+        <Image
+            src={currentQuestion.imageUrl ?? currentQuestion.src}
+
                     alt={`Imagen para la pregunta: ${currentQuestion.text}`}
                     fill
                     className="object-contain"

@@ -32,6 +32,8 @@ import {
 } from "firebase/firestore";
 
 const PLAYER_STORAGE_KEY = "edsafest_player";
+const CURRENT_QUESTION_INDEX_KEY = "edsafest_current_question_index";
+
 
 // === Helpers localStorage ===
 const getPlayerFromStorage = (): Player | null => {
@@ -48,9 +50,34 @@ const getPlayerFromStorage = (): Player | null => {
 const setPlayerToStorage = (player: Player | null) => {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player));
+    if (player) {
+      window.localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player));
+    } else {
+      window.localStorage.removeItem(PLAYER_STORAGE_KEY);
+    }
   } catch (error) {
     console.warn(`Error setting localStorage key “${PLAYER_STORAGE_KEY}”:`, error);
+  }
+};
+
+const getCurrentQuestionIndexFromStorage = (): number => {
+  if (typeof window === "undefined") return 0;
+  try {
+    const item = window.localStorage.getItem(CURRENT_QUESTION_INDEX_KEY);
+    const index = item ? parseInt(item, 10) : 0;
+    return !isNaN(index) ? index : 0;
+  } catch (error) {
+    console.warn(`Error reading localStorage key “${CURRENT_QUESTION_INDEX_KEY}”:`, error);
+    return 0;
+  }
+};
+
+const setCurrentQuestionIndexToStorage = (index: number) => {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CURRENT_QUESTION_INDEX_KEY, String(index));
+  } catch (error) {
+    console.warn(`Error setting localStorage key “${CURRENT_QUESTION_INDEX_KEY}”:`, error);
   }
 };
 
@@ -74,7 +101,7 @@ interface GameContextType {
   showPasswordChange: boolean;
   setShowPasswordChange: Dispatch<SetStateAction<boolean>>;
   currentQuestionIndex: number;
-  setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
+  setCurrentQuestionIndex: (indexOrUpdater: number | ((prevIndex: number) => number)) => void;
 
   // Admin actions
   addUser: (user: {
@@ -125,7 +152,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // === Local state ===
   const [player, _setPlayer] = useState<Player | null>(getPlayerFromStorage);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [currentQuestionIndex, _setCurrentQuestionIndex] = useState(getCurrentQuestionIndexFromStorage);
 
   // === Listeners Firestore ===
   useEffect(() => {
@@ -171,7 +198,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  // === setPlayer & password change modal ===
+  // === Enhanced State Setters for localStorage persistence ===
   const setPlayer = useCallback(
     (newPlayer: Player | null) => {
       setPlayerToStorage(newPlayer);
@@ -188,6 +215,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     },
     [users]
   );
+  
+  const setCurrentQuestionIndex = useCallback((indexOrUpdater: number | ((prevIndex: number) => number)) => {
+    _setCurrentQuestionIndex(prevIndex => {
+        const newIndex = typeof indexOrUpdater === 'function' ? indexOrUpdater(prevIndex) : indexOrUpdater;
+        setCurrentQuestionIndexToStorage(newIndex);
+        return newIndex;
+    });
+  }, []);
+
 
   // === Local UI helpers ===
   const setInitialScore = useCallback(() => {
@@ -448,5 +484,3 @@ export function useGame() {
   }
   return context;
 }
-
-    
