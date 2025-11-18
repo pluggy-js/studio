@@ -35,6 +35,7 @@ import { PrizeForm } from "@/components/admin/PrizeForm";
 import type { Prize } from "@/lib/types";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function PremiosPage() {
   const { prizes, addOrUpdatePrize, deletePrize, globalConfig, updateGlobalConfig } = useGame();
@@ -264,11 +265,14 @@ setIsDeleteConfirmOpen(true);
               {editingPrize ? "Editar Premio" : "Añadir Nuevo Premio"}
             </DialogTitle>
           </DialogHeader>
-          <PrizeForm
-            prize={editingPrize}
-            onSave={handleSavePrize}
-            onCancel={closeForm}
-          />
+           <ScrollArea className="max-h-[70vh] pr-6">
+              <PrizeForm
+                key={editingPrize?.id || 'new'}
+                prize={editingPrize}
+                onSave={handleSavePrize}
+                onCancel={closeForm}
+              />
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </div>
