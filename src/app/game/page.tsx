@@ -146,17 +146,18 @@ export default function GamePage() {
             <Progress value={progressPercentage} className="w-full mt-2" />
             <p className="text-center font-bold text-lg mt-2">{timeLeft}s</p>
           </div>
-          {currentQuestion.src && (
-             <div className="relative w-full h-48 md:h-72 mb-4 rounded-lg overflow-hidden">
-                <Image 
-                    src={currentQuestion.src}
-                    alt={`Imagen para la pregunta: ${currentQuestion.text}`}
-                    fill
-                    className="object-contain"
-                    priority
-                />
-            </div>
-           )}
+          {currentQuestion.imageUrl && (
+  <div className="relative w-full h-48 md:h-72 mb-4 rounded-lg overflow-hidden">
+    <Image 
+        src={currentQuestion.imageUrl}
+        alt={`Imagen para la pregunta: ${currentQuestion.text}`}
+        fill
+        className="object-contain"
+        priority
+    />
+  </div>
+)}
+
           <CardTitle className="text-2xl md:text-3xl text-center font-headline">
             {currentQuestion.text}
           </CardTitle>
