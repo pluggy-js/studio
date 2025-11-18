@@ -12,6 +12,7 @@ import { Progress } from '@/components/ui/progress';
 import { EdsaCoinIcon, MissionIcon } from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function DashboardHomePage() {
   const { player, users, trivias, globalConfig, setInitialScore, clearPreviousScore } = useGame();
@@ -69,7 +70,7 @@ export default function DashboardHomePage() {
                 <h1 className="text-xl sm:text-2xl font-bold">¡HOLA,</h1>
                 <p className="text-3xl sm:text-4xl font-extrabold text-amber-400">{currentUser.username.toUpperCase()}!</p>
               </div>
-              <div className="relative bg-gradient-to-br from-primary/10 to-accent/10 p-3 rounded-xl text-center border-2 border-primary/50">
+              <Link href="/dashboard/raffle" className="relative bg-gradient-to-br from-primary/10 to-accent/10 p-3 rounded-xl text-center border-2 border-primary/50 hover:from-primary/20 hover:to-accent/20 transition-colors cursor-pointer">
                 {currentUser.raffleNumber ? (
                   <>
                     <Ticket className="h-8 w-8 mx-auto text-primary"/>
@@ -84,7 +85,7 @@ export default function DashboardHomePage() {
                     </p>
                   </div>
                 )}
-              </div>
+              </Link>
           </div>
       </div>
       
