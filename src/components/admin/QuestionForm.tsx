@@ -34,7 +34,7 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 const questionSchema = z.object({
   id: z.string().optional(),
   text: z.string().min(10, "La pregunta debe tener al menos 10 caracteres."),
-  src: z.string().optional().or(z.literal('')),
+  imageUrl: z.string().optional().or(z.literal('')),
   options: z.array(z.string().min(1, "La opción no puede estar vacía.")).min(2, "Debe haber al menos 2 opciones.").max(4, "No puede haber más de 4 opciones."),
   correctAnswer: z.string().min(1, "Debes seleccionar una respuesta correcta."),
   timer: z.coerce.number().min(5, "El tiempo mínimo es 5 segundos.").max(120, "El tiempo máximo es 120 segundos."),
@@ -53,13 +53,13 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(question?.src || null);
+  const [imagePreview, setImagePreview] = useState<string | null>(question?.imageUrl || null);
 
   const defaultValues: Partial<QuestionFormValues> = question
-    ? { ...question, options: question.options.slice(0, 4), src: question.src || '' }
+    ? { ...question, options: question.options.slice(0, 4), imageUrl: question.imageUrl || '' }
     : {
         text: "",
-        src: "",
+        imageUrl: "",
         options: ["", ""],
         correctAnswer: "",
         timer: 30,
@@ -80,15 +80,15 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
   const watchedOptions = form.watch("options");
   
   async function onSubmit(data: QuestionFormValues) {
-    let imageUrl = question?.src || '';
+    let finalImageUrl = question?.imageUrl || '';
 
     if (imageFile) {
       const storageRef = ref(storage, `trivia-images/${Date.now()}-${imageFile.name}`);
       await uploadBytes(storageRef, imageFile);
-      imageUrl = await getDownloadURL(storageRef);
+      finalImageUrl = await getDownloadURL(storageRef);
     } else if (!imagePreview) {
-      // If the preview is gone (user deleted it) and there's no new file, clear the src.
-      imageUrl = '';
+      // If the preview is gone (user deleted it) and there's no new file, clear the imageUrl.
+      finalImageUrl = '';
     }
 
     await onSave({
@@ -98,7 +98,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
       correctAnswer: data.correctAnswer,
       timer: data.timer,
       points: data.points,
-      src: imageUrl,
+      imageUrl: finalImageUrl,
     });
   }
 
@@ -111,11 +111,11 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
     }
 
     if (file.size > MAX_FILE_SIZE) {
-        form.setError("src", { message: "La imagen no debe pesar más de 5MB." });
+        form.setError("imageUrl", { message: "La imagen no debe pesar más de 5MB." });
         return;
     }
     
-    form.clearErrors("src");
+    form.clearErrors("imageUrl");
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
   };
@@ -173,7 +173,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
                    onClick={() => {
                      setImageFile(null);
                      setImagePreview(null);
-                     form.setValue('src', '');
+                     form.setValue('imageUrl', '');
                    }}
                  >
                    <Trash2 className="h-4 w-4"/>
@@ -181,7 +181,7 @@ export function QuestionForm({ question, onSave, onCancel }: QuestionFormProps) 
              </div>
            )}
           <FormDescription>La imagen no debe pesar más de 5MB.</FormDescription>
-          <FormMessage>{form.formState.errors.src?.message}</FormMessage>
+          <FormMessage>{form.formState.errors.imageUrl?.message}</FormMessage>
         </FormItem>
 
 
